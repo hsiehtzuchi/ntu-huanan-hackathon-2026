@@ -462,7 +462,9 @@ def answer(text, uid="web", private=True, allow_model=True, call=None, cache_dir
     ask_segs = segs or hint  # 模型判燈看得到 165 手法段，但沒亮燈時不准拿它回答
     # 第 55 輪 JUDGE_54 第 1 件：會落到帳務退路或查不到那句的，一對一先送模型，低於門檻的段也給它看；閒聊照舊不送
     # ponytail: 只排除閒聊那句，多送的是帳務和防詐問句；名額忙照舊直接回退路
-    missed = not ask_segs and miss(n)[0] != CHAT
+    # 12/04 使用者：網站一樣要接llm啊，現在問他問題他都不回。一對一（LINE 和網站）閒聊和一般問題也送模型，不再只回固定那句；
+    # BRAIN_CHAT=0 照舊只回固定句（舊測試在 conftest 關掉）
+    missed = not ask_segs and (miss(n)[0] != CHAT or (private and os.environ.get("BRAIN_CHAT", "1") != "0"))
     if missed and private:
         ask_segs = kb.search(text, k=3)
     out, via = None, "kb"
