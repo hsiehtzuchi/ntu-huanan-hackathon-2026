@@ -776,3 +776,26 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
   .phase-result .chart { height: 250px; }
   .phase-result .stat-liquid .stat-value { font-size: 30px; }
 }
+
+/* 資料來源：先給基本樣式，Hyper 再調 */
+.card-refs { margin-top: 6px; font-size: 12px; opacity: .85; }
+.card-ref { margin: 2px 0; }
+.ref-src { color: inherit; text-decoration: underline; }
+.refs-open { position: fixed; left: 10px; bottom: 6px; z-index: 60; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(138, 127, 117, .45); background: transparent; color: inherit; cursor: pointer; }
+.refs-modal { max-width: 720px; text-align: left; }
+.refs-list { max-height: 58vh; overflow: auto; padding-left: 18px; font-size: 13px; }
+.ref-item { margin: 6px 0; }
+.ref-title { font-weight: 700; }
+
+/* 選項不只兩個時：便條紙顏色照順序三色循環（第 1、4 個同色，以此類推）；
+   3、5、6 個排三欄，4 個排 2×2；手機一律一欄 */
+.card-options .option:nth-child(3n+1) { background: var(--note-a); }
+.card-options .option:nth-child(3n+2) { background: var(--note-b); }
+.card-options .option:nth-child(3n) { background: #e6f1de; }
+.card-options:has(.option:nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+.card-options:has(.option:nth-child(4)):not(:has(.option:nth-child(5))) { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 801px) { .card-options .option:nth-child(3n) { transform: rotate(-1deg); } }
+@media (max-width: 800px) {
+  .card-options:has(.option:nth-child(3)) { grid-template-columns: 1fr; }
+  .card-options .option { transform: none; }
+}

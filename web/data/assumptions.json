@@ -93,40 +93,48 @@
     {
       "t": "45 到 47 歲的股災和反彈重演 2008 到 2010 年：-43%、+83%、+14%",
       "src": "臺灣證券交易所 發行量加權股價報酬指數（含息）",
-      "file": "data/stats/twse_tr.json"
+      "file": "data/stats/twse_tr.json",
+      "url": "https://www.twse.com.tw/zh/indices/taiex/mfi94u.html"
     },
     {
       "t": "市場平均名目報酬 6%，比 2004 到 2025 年台股含息年化 11.5% 保守",
       "src": "臺灣證券交易所；6% 是示範假設",
-      "file": "data/stats/twse_tr.json"
+      "file": "data/stats/twse_tr.json",
+      "url": "https://www.twse.com.tw/zh/indices/taiex/mfi94u.html"
     },
     {
       "t": "實質加薪每年約 1%，加到 45 歲",
       "src": "行政院主計總處 113 年受僱員工薪資中位數",
-      "file": "data/stats/stats.json"
+      "file": "data/stats/stats.json",
+      "url": "https://www.dgbas.gov.tw/News_Content.aspx?n=3602&s=235514"
     },
     {
       "t": "通膨 2%",
       "src": "行政院主計總處 CPI（113 年 2.18%、114 年 1.66%）",
-      "file": "data/stats/stats.json"
+      "file": "data/stats/stats.json",
+      "url": "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2726/cpispl.xls"
     },
     {
       "t": "房貸利率 2.309%",
       "src": "內政部 房價負擔能力統計 115 年第 2 季",
-      "file": "data/stats/stats.json"
+      "file": "data/stats/stats.json",
+      "url": "https://pip.moi.gov.tw/Upload/CustomFile/Doc/115Q2%E6%88%BF%E5%83%B9%E8%B2%A0%E6%93%94%E8%83%BD%E5%8A%9B%E7%99%BC%E5%B8%83%E5%85%A7%E5%AE%B9.pdf"
     },
     {
       "t": "勞保勞退估計每月 2 萬（勞保公式：45,800 × 30 年 × 1.55% ≈ 2.1 萬）",
-      "src": "勞工保險條例（簡化估算）"
+      "src": "勞工保險條例（簡化估算）",
+      "url": "https://www.bli.gov.tw/0017389.html"
     },
     {
       "t": "退休後撐 20 年（平均壽命 81.27 歲，女性 84.75 歲）",
-      "src": "內政部 114 年簡易生命表"
+      "src": "內政部 114 年簡易生命表",
+      "url": "https://www.moi.gov.tw/News_Content.aspx?n=2&s=340439"
     },
     {
       "t": "人設 D、E 的薪水、房租、生活費照統計中位數；A、B、C 附對照",
       "src": "主計總處薪資和家庭收支調查、內政部租金統計",
-      "file": "data/stats/stats.json"
+      "file": "data/stats/stats.json",
+      "url": "https://www.dgbas.gov.tw/News_Content.aspx?n=3602&s=235514"
     },
     {
       "t": "單一標的波動、房價漲幅、保費、信貸利率是示範假設；模擬報酬不代表未來績效",

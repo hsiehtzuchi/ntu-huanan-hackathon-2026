@@ -147,6 +147,8 @@ function wireStaticButtons() {
     });
   }
   $('cta-close').addEventListener('click', () => show($('cta-overlay'), false));
+  $('refs-open').addEventListener('click', () => S.data && openRefs());
+  $('refs-close').addEventListener('click', () => show($('refs-overlay'), false));
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') show($('cta-overlay'), false);
   });
@@ -475,6 +477,39 @@ function renderDebuffs(list) {
   }
 }
 
+// 卡片上的「現實中」：統計事實和出處；網址只收 http(s)
+function refLink(r) {
+  const a = h('a', 'ref-src', r.source);
+  if (/^https?:\/\//.test(r.url || '')) Object.assign(a, { href: r.url, target: '_blank', rel: 'noopener' });
+  return a;
+}
+
+function renderRefs(box, refs) {
+  box.replaceChildren();
+  for (const r of refs || []) {
+    const p = h('p', 'card-ref', `現實中：${r.fact}　`);
+    p.appendChild(refLink(r));
+    box.appendChild(p);
+  }
+}
+
+function openRefs() {
+  const list = $('refs-list');
+  list.replaceChildren();
+  const add = (title, text, ref) => {
+    const li = h('li', 'ref-item');
+    li.appendChild(h('div', 'ref-title', title));
+    li.appendChild(h('div', 'ref-text', text));
+    if (ref) li.appendChild(refLink(ref));
+    list.appendChild(li);
+  };
+  for (const c of S.data.cards) for (const r of c.ref || []) add(c.title, r.fact, r);
+  for (const s of S.data.assumptions.sources || []) add('遊戲假設', s.t, { source: s.src, url: s.url });
+  add('原始資料', '主計總處、內政部、證交所的原始統計和抓取日期', { source: 'GitHub：data/stats/',
+    url: 'https://github.com/hsiehtzuchi/ntu-huanan-hackathon-2026/tree/main/data/stats' });
+  show($('refs-overlay'));
+}
+
 // 開局「跟同齡、同城市的人比」，數字出處在 assumptions.peers（主計總處）
 function renderPeers(list) {
   const box = $('peers');
@@ -630,6 +665,7 @@ function askCard(year, runId) {
   $('card-age').textContent = `${year.age} 歲 · 關鍵抉擇`;
   $('card-title').textContent = card.title;
   $('card-text').textContent = card.text;
+  renderRefs($('card-refs'), []);  // 現實中的機率等選完、這一年過了才揭曉
   const fx = safeDescribe(card.effects, S.sim && S.sim.salary);
   $('card-effects').textContent = fx ? `本年：${fx}` : '';
   show($('card-effects'), !!fx);
@@ -647,7 +683,7 @@ function askCard(year, runId) {
     card.options.forEach((opt, i) => {
       const b = h('button', `btn option option-${i}`);
       b.type = 'button';
-      b.appendChild(h('span', 'option-key', i === 0 ? 'A' : 'B'));
+      b.appendChild(h('span', 'option-key', String.fromCharCode(65 + i)));  // A、B、C、D…，選項幾個都標得對
       b.appendChild(h('span', 'option-label', opt.label));
       b.addEventListener('click', () => resolve(runId === S.runId ? i : null), { once: true });
       opts.appendChild(b);
@@ -669,6 +705,7 @@ function showCardOutcome(year, choice, before, after, runId) {
   parts.push(`可動用資產 ${fm(before.liquid)} → ${fm(after.liquid)}（${dLiquid >= 0 ? '+' : ''}${fm(dLiquid)}）`);
   $('card-result-delta').textContent = parts.join('　｜　');
   $('card-result-delta').dataset.tone = dLiquid >= 0 ? 'good' : 'bad';
+  renderRefs($('card-refs'), card && card.ref);
   show($('card-result'));
   return new Promise((resolve) => {
     const done = () => { show($('card-overlay'), false); resolve(); };
