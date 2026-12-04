@@ -230,6 +230,37 @@ const CUSTOM_FIELDS = [
   ['spendRatio', '月光程度（可支配所得花掉幾 %）', 0, 100, 5],
 ];
 
+// 每次打開自訂都先填一組隨機但彼此相稱的人生：月薪跟著年紀走，房租和生活費從月薪推，存款看工作了幾年
+function randomCustom(cities) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  const round = (v, step) => Math.round(v / step) * step;
+  const age = Math.floor(r(22, 46));
+  const salary = Math.min(150000, Math.max(26000, round((30000 + (age - 22) * 1500) * r(0.75, 1.5), 1000)));
+  const city = cities.length ? cities[Math.floor(Math.random() * cities.length)] : undefined;
+  const rent = Math.random() < 0.2 ? 0 : Math.max(5000, round(salary * r(0.15, 0.3) * (city === '臺北市' ? 1.2 : 1), 500));
+  const living = Math.max(12000, Math.min(round(salary * r(0.3, 0.45), 1000), round(salary * 0.9 - rent, 1000)));
+  return {
+    age,
+    salary,
+    cash: Math.max(10000, round(salary * r(1, 2 + (age - 22) / 2), 10000)),
+    invest: Math.random() < 0.4 ? 0 : round(salary * r(1, 1 + (age - 22)), 10000),
+    rent,
+    living,
+    spendRatio: round(r(60, 95), 5),
+    holding: Math.random() < 0.3 ? 'single' : 'diversified',
+    city,
+  };
+}
+
+function fillCustomForm() {
+  const form = $('custom-form');
+  const cities = form.elements.city ? [...form.elements.city.options].map((o) => o.value).filter((c) => c !== '全國') : [];
+  const v = randomCustom(cities);
+  for (const [key] of CUSTOM_FIELDS) form.elements[key].value = v[key];
+  form.elements.holding.value = v.holding;
+  if (v.city) form.elements.city.value = v.city;
+}
+
 function buildCustomForm() {
   const form = $('custom-form');
   form.replaceChildren();
@@ -317,6 +348,8 @@ function setupSpeed() {
 
 function selectPersona(id) {
   S.runId++; // 取消還在跑的 Open Finance 匯入動畫，不然會用舊人設開局
+  // 從別的人設切過來才重抽；玩完回到選單時保留玩家填過的值
+  if (id === CUSTOM_ID && S.personaId !== CUSTOM_ID) fillCustomForm();
   S.personaId = id;
   for (const node of document.querySelectorAll('.persona-card')) {
     node.classList.toggle('selected', node.dataset.id === id);
