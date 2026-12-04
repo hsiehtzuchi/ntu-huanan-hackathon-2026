@@ -47,6 +47,7 @@ function readParams() {
   const speed = Number(q.get('speed'));
   return {
     seed,
+    seedGiven: seedRaw !== null && seedRaw !== '',
     speed: Number.isFinite(speed) && speed > 0 ? speed : 700,
     autoplay: q.get('autoplay') === '1',
     persona: q.get('persona'),
@@ -125,7 +126,9 @@ async function boot() {
   }
   S.fallback = await fetchJson('./data/fallback.json', null);
   wireStaticButtons();
+  preparePresets();
   renderPersonas();
+  loadPersonaTexts();
   buildLifeSettings();
   const okIds = [...S.data.personas.slice(0, PRESET_COUNT).map((p) => p.id), CUSTOM_ID];
   // 網址指定 C、D、E 這類沒放在開局的人設也照樣能跑，彩排用
@@ -190,6 +193,71 @@ function applyLifeSettings() {
 const PRESET_COUNT = 2; // 開局只放前兩個預設人設，第三格是自訂；其他人設留在 personas.json 給測試和 sweep 用
 const CUSTOM_ID = 'custom';
 
+// 預設人設的數字每次開頁在原本附近抽一組（月薪、存款、房租一起動，彼此還是相稱）；
+// 網址有 ?seed= 是彩排或上台，數字照 personas.json，命運和 README 寫的結果才對得上
+function jitterPersona(p) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  const round = (v, step) => Math.round(v / step) * step;
+  const age = Math.max(20, p.age + Math.floor(r(-1, 3)));
+  const salary = round(p.salary * r(0.85, 1.2), 1000);
+  const cash = Math.max(10000, round(p.cash * r(0.6, 1.5), 10000));
+  const invest = p.invest > 0 ? Math.max(10000, round(p.invest * r(0.6, 1.5), 10000)) : 0;
+  const rent = round(p.rent * r(0.85, 1.2), 500);
+  const living = Math.max(12000, Math.min(round(p.living * r(0.9, 1.1), 1000), round(salary - rent, 1000)));
+  // 帳戶按比例縮放，最後一個帳戶吸收四捨五入的差額，加總才會等於現金＋投資
+  const scaleAccounts = (accs, total, old) => accs.map((a, i) => ({ ...a,
+    balance: i < accs.length - 1 ? round(a.balance * total / (old || 1), 1000)
+      : total - accs.slice(0, -1).reduce((t, x) => t + round(x.balance * total / (old || 1), 1000), 0) }));
+  return {
+    ...p,
+    age,
+    salary,
+    ...(p.graduate ? { graduate: { age: age + 1, salary: round(p.graduate.salary * r(0.9, 1.15), 1000) } } : {}),
+    cash,
+    invest,
+    rent,
+    living,
+    spendRatio: Math.min(1, Math.max(0.5, Math.round((p.spendRatio + r(-0.05, 0.05)) * 100) / 100)),
+    accounts: [...scaleAccounts(p.accounts.filter((a) => !a.invest), cash, p.cash),
+      ...scaleAccounts(p.accounts.filter((a) => a.invest), invest, p.invest)],
+  };
+}
+
+function fillPersonaTpl(tpl, p) {
+  const vals = { age: String(p.age), salary: fm(p.salary), cash: fm(p.cash), invest: fm(p.invest) };
+  return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m));
+}
+
+function preparePresets() {
+  S.data.personas = S.data.personas.map((p, i) => {
+    if (i >= PRESET_COUNT) return p;
+    const q = S.params.seedGiven ? p : jitterPersona(p);
+    return { ...q, label: fillPersonaTpl(q.labelTpl || q.label, q), blurb: fillPersonaTpl(q.blurbTpl || q.blurb, q) };
+  });
+}
+
+// 模型只寫身分和一句介紹，數字照上面抽好的；沒回來就一直用模板文字
+async function loadPersonaTexts() {
+  const presets = S.data.personas.slice(0, PRESET_COUNT);
+  const body = await postApi('/api/personas', {
+    personas: presets.map((p) => ({ id: p.id, age: p.age, salary: p.salary, graduateSalary: p.graduate ? p.graduate.salary : 0,
+      cash: p.cash, invest: p.invest, rent: p.rent, living: p.living, spendRatio: p.spendRatio, holding: p.holding, city: p.city || '' })),
+  });
+  if (!body) return;
+  for (const it of body.items) {
+    const i = S.data.personas.findIndex((p) => p.id === it.id);
+    if (i < 0 || i >= PRESET_COUNT || typeof it.title !== 'string' || typeof it.blurb !== 'string') continue;
+    // 換成新物件：已經開局的 S.persona 還是原本那個，不會半路改名
+    const p = { ...S.data.personas[i], label: `${S.data.personas[i].age} 歲${it.title}`, blurb: it.blurb };
+    S.data.personas[i] = p;
+    const node = document.querySelector(`.persona-card[data-id="${p.id}"]`);
+    if (!node) continue;
+    node.querySelector('.persona-label').textContent = p.label;
+    node.querySelector('.persona-blurb').textContent = p.blurb;
+    node.title = 'AI 依這組數字寫的人設介紹，數字由遊戲抽好';
+  }
+}
+
 function renderPersonas() {
   const list = $('persona-list');
   list.replaceChildren();
@@ -229,6 +297,37 @@ const CUSTOM_FIELDS = [
   ['living', '每月基本生活費（元）', 0, 300000, 1000],
   ['spendRatio', '月光程度（可支配所得花掉幾 %）', 0, 100, 5],
 ];
+
+// 每次打開自訂都先填一組隨機但彼此相稱的人生：月薪跟著年紀走，房租和生活費從月薪推，存款看工作了幾年
+function randomCustom(cities) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  const round = (v, step) => Math.round(v / step) * step;
+  const age = Math.floor(r(22, 46));
+  const salary = Math.min(150000, Math.max(26000, round((30000 + (age - 22) * 1500) * r(0.75, 1.5), 1000)));
+  const city = cities.length ? cities[Math.floor(Math.random() * cities.length)] : undefined;
+  const rent = Math.random() < 0.2 ? 0 : Math.max(5000, round(salary * r(0.15, 0.3) * (city === '臺北市' ? 1.2 : 1), 500));
+  const living = Math.max(12000, Math.min(round(salary * r(0.3, 0.45), 1000), round(salary * 0.9 - rent, 1000)));
+  return {
+    age,
+    salary,
+    cash: Math.max(10000, round(salary * r(1, 2 + (age - 22) / 2), 10000)),
+    invest: Math.random() < 0.4 ? 0 : round(salary * r(1, 1 + (age - 22)), 10000),
+    rent,
+    living,
+    spendRatio: round(r(60, 95), 5),
+    holding: Math.random() < 0.3 ? 'single' : 'diversified',
+    city,
+  };
+}
+
+function fillCustomForm() {
+  const form = $('custom-form');
+  const cities = form.elements.city ? [...form.elements.city.options].map((o) => o.value).filter((c) => c !== '全國') : [];
+  const v = randomCustom(cities);
+  for (const [key] of CUSTOM_FIELDS) form.elements[key].value = v[key];
+  form.elements.holding.value = v.holding;
+  if (v.city) form.elements.city.value = v.city;
+}
 
 function buildCustomForm() {
   const form = $('custom-form');
@@ -317,6 +416,8 @@ function setupSpeed() {
 
 function selectPersona(id) {
   S.runId++; // 取消還在跑的 Open Finance 匯入動畫，不然會用舊人設開局
+  // 從別的人設切過來才重抽；玩完回到選單時保留玩家填過的值
+  if (id === CUSTOM_ID && S.personaId !== CUSTOM_ID) fillCustomForm();
   S.personaId = id;
   for (const node of document.querySelectorAll('.persona-card')) {
     node.classList.toggle('selected', node.dataset.id === id);
@@ -367,6 +468,7 @@ function enterGame(persona) {
   S.strategy = E.resolveStrategy('default', persona, data.assumptions);
   S.timeline = E.makeTimeline(S.params.seed, persona, data);
   S.choices = {};
+  S.shownCards = {};
   S.sim = E.createState(persona, S.strategy, data.assumptions);
   S.result = null;
   S.huanan = null;
@@ -631,7 +733,7 @@ async function startLife() {
     const { state, log } = S.E.simulateYear(S.sim, S.strategy, year, choice, S.data);
     S.sim = state;
     const snap = S.E.snapshot(state);
-    appendLog(withEventText(log, year));
+    appendLog(withCardText(withEventText(log, year)));
     appendWageFact(log.age, snap.salary);
     S.chart.addPoint('red', { x: snap.age, y: snap.liquid });
     updateStatus(snap);
@@ -686,6 +788,7 @@ function prefetchEventTexts(persona) {
   S.eventToken = token;
   S.eventTexts = new Map();
   const tl = S.E.makeTimeline(S.params.seed, persona, S.data);
+  prefetchCardTexts(persona, tl, token); // 卡片比日常事件重要，先排進 Bedrock 節流
   const years = [];
   for (const y of tl) {
     const ev = !y.cardId && y.eventId && S.data.events.find((e) => e.id === y.eventId);
@@ -713,6 +816,63 @@ function withEventText(log, year) {
   return { ...log, text: t + (rest && !rest.startsWith('。') ? `。${rest}` : rest), ai: true };
 }
 
+// ----- 關鍵卡文案（LLM）-----
+// 卡片哪年出現、選了錢怎麼變都由引擎和 cards.json 決定；模型只依人設改寫文字，原文的數字由伺服器原封不動填回。
+// 第一批只送前兩張，比較快回來；卡片打開那一刻還沒回來就用原文，打開後就不再換，免得選到一半字變了。
+const CARD_CHUNKS = [2, 3, 3];
+
+function prefetchCardTexts(persona, tl, token) {
+  S.cardTexts = new Map();
+  const ids = [...new Set(tl.filter((y) => y.cardId).map((y) => y.cardId))];
+  const cards = ids.map(cardById).filter((c) => c && !c.opening);
+  let i = 0;
+  for (const n of CARD_CHUNKS) {
+    const batch = cards.slice(i, i + n);
+    i += n;
+    if (!batch.length) break;
+    postApi('/api/cards', {
+      persona: persona.label,
+      city: persona.city || '',
+      cards: batch.map((c) => ({ id: c.id, title: c.title, text: c.text, options: c.options.map((o) => ({ label: o.label, result: o.result })) })),
+    }).then((body) => {
+      if (!body || S.eventToken !== token) return;
+      for (const it of body.items) {
+        const card = it && cardById(it.id);
+        const ok = card && typeof it.title === 'string' && typeof it.text === 'string' && Array.isArray(it.options)
+          && it.options.length === card.options.length
+          && it.options.every((o) => o && typeof o.label === 'string' && typeof o.result === 'string');
+        if (ok) S.cardTexts.set(it.id, { title: it.title, text: it.text, options: it.options, ai: true });
+      }
+    });
+  }
+}
+
+// 這張卡畫面上用的字：打開過就固定用那一版，時間軸、兩個宇宙比對、診斷書都跟著它
+function cardView(card) {
+  if (!S.shownCards[card.id]) S.shownCards[card.id] = (S.cardTexts && S.cardTexts.get(card.id)) || card;
+  return S.shownCards[card.id];
+}
+
+// 引擎的卡片日誌是「標題：選項。結果」接著數字；把開頭那段換成畫面上那一版
+function withCardText(log) {
+  const year = S.timeline.find((y) => y.age === log.age);
+  const card = year && year.cardId && cardById(year.cardId);
+  const view = card && S.shownCards[card.id];
+  if (!view || view === card) return log;
+  for (let i = 0; i < card.options.length; i++) {
+    const orig = `${card.title}：${card.options[i].label}。${card.options[i].result}`;
+    if (log.text.startsWith(orig)) {
+      const text = `${view.title}：${view.options[i].label}。${view.options[i].result}` + log.text.slice(orig.length);
+      return { ...log, text, ai: true };
+    }
+  }
+  return log;
+}
+
+function withCardLogs(result) {
+  return { ...result, logs: result.logs.map(withCardText) };
+}
+
 function cardById(id) {
   return S.data.cards.find((c) => c.id === id);
 }
@@ -720,9 +880,10 @@ function cardById(id) {
 function askCard(year, runId) {
   const card = cardById(year.cardId);
   if (!card) return Promise.resolve(0);
+  const view = cardView(card);
   $('card-age').textContent = `${year.age} 歲 · 關鍵抉擇`;
-  $('card-title').textContent = card.title;
-  $('card-text').textContent = card.text;
+  $('card-title').textContent = view.title;
+  $('card-text').textContent = view.text;
   renderRefs($('card-refs'), []);  // 現實中的機率等選完、這一年過了才揭曉
   const fx = safeDescribe(card.effects, S.sim && S.sim.salary);
   $('card-effects').textContent = fx ? `本年：${fx}` : '';
@@ -738,7 +899,7 @@ function askCard(year, runId) {
   void $('life-card').offsetWidth;
   $('life-card').classList.add('card-enter');
   return new Promise((resolve) => {
-    card.options.forEach((opt, i) => {
+    view.options.forEach((opt, i) => {
       const b = h('button', `btn option option-${i}`);
       b.type = 'button';
       b.appendChild(h('span', 'option-key', String.fromCharCode(65 + i)));  // A、B、C、D…，選項幾個都標得對
@@ -752,7 +913,7 @@ function askCard(year, runId) {
 
 function showCardOutcome(year, choice, before, after, runId) {
   const card = cardById(year.cardId);
-  const opt = card && card.options[choice];
+  const opt = card && cardView(card).options[choice];
   show($('card-options'), false);
   show($('card-peek'), false);
   $('card-result-text').textContent = opt ? `你選了「${opt.label}」。${opt.result}` : '';
@@ -869,7 +1030,12 @@ function diagnosisPayload(result) {
     target: result.target,
     gap: result.gap,
     fiAge: result.fiAge,
-    choices: (result.choices || []).map((c) => ({ age: c.age, title: c.title, label: c.label })),
+    choices: (result.choices || []).map((c) => {
+      const card = cardById(c.cardId);
+      const view = card && S.shownCards[card.id];
+      const i = card ? card.options.findIndex((o) => o.label === c.label) : -1;
+      return view && i >= 0 ? { age: c.age, title: view.title, label: view.options[i].label } : { age: c.age, title: c.title, label: c.label };
+    }),
   };
 }
 
@@ -1013,7 +1179,7 @@ async function rerunHuanan(btn) {
   }
   if (runId !== S.runId) return;
   renderComparison(S.result, S.huanan);
-  showUniverses(S.result, S.huanan);
+  showUniverses(withCardLogs(S.result), withCardLogs(S.huanan));
 }
 
 // 重開華南配置之後，人生時間軸換成兩個宇宙並排；可以切回只看原本的逐年紀錄
