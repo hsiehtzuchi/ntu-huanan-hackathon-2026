@@ -1,48 +1,115 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>人生模擬器</title>
-  <link rel="stylesheet" href="style.css">
+  <title>財務平行宇宙 Money Multiverse</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main>
-    <h1>人生模擬器</h1>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◐</span>
+      <span class="brand-zh">財務平行宇宙</span>
+      <span class="brand-en">Money Multiverse</span>
+    </div>
+    <div class="topbar-note">華南銀行 × Open Finance ｜ 所有金額以今天的錢計算</div>
+  </header>
 
-    <form id="start">
-      <label for="name">幫這一世取個名字</label>
-      <input id="name" maxlength="20" placeholder="例如：陳小明" autocomplete="off">
-      <button type="submit">出生</button>
-    </form>
-
-    <section id="game" hidden>
-      <header>
-        <span id="who"></span>
-        <span id="age"></span>
-      </header>
-      <dl id="stats"></dl>
-
-      <article id="card">
-        <p id="event"></p>
-        <div id="choices"></div>
-        <p id="result" hidden></p>
-        <p id="deltas" hidden></p>
-        <button id="next" hidden>過一年</button>
-        <p id="source" hidden>這一年用的是內建事件</p>
-      </article>
-
-      <div id="dead" hidden>
-        <p id="epitaph"></p>
-        <button id="again">再活一次</button>
-      </div>
-
-      <h2>人生紀錄</h2>
-      <ol id="log" reversed></ol>
+  <!-- Screen 1: persona select -->
+  <main id="screen-select" class="screen">
+    <section class="hero">
+      <h1>同一套命運，兩種人生。</h1>
+      <p class="hero-sub">選一個人生起點，匯入跨行資產，看 40 年後的你會在哪裡。</p>
     </section>
-
-    <p id="error" role="alert" hidden></p>
+    <section id="persona-list" class="persona-list" aria-label="選擇人設"></section>
+    <section class="import-row">
+      <button id="btn-import" class="btn btn-primary btn-big" type="button">
+        <span class="btn-icon">⇄</span> Open Finance 跨行匯入
+      </button>
+      <span class="sim-tag">模擬整合多行資產</span>
+    </section>
+    <section id="import-panel" class="import-panel hidden" aria-live="polite">
+      <div class="import-head">
+        <span class="import-title">Open Finance 跨行匯入中…</span>
+        <span class="sim-tag">模擬整合多行資產（示範資料）</span>
+      </div>
+      <ul id="import-list" class="import-list"></ul>
+      <div id="import-total" class="import-total hidden"></div>
+    </section>
   </main>
-  <script src="app.js"></script>
+
+  <!-- Screen 2+3: the life run & result -->
+  <main id="screen-game" class="screen hidden">
+    <div class="col col-left">
+      <section id="result-pane" class="panel result-pane hidden"></section>
+      <section class="panel narration-panel">
+        <div class="panel-label">開局旁白 <span id="narration-source" class="source-tag"></span></div>
+        <p id="narration" class="narration"></p>
+      </section>
+      <section class="panel log-panel">
+        <div class="panel-label">人生時間軸</div>
+        <ol id="log" class="log"></ol>
+      </section>
+    </div>
+    <div class="col col-right">
+      <section id="status" class="panel status"></section>
+      <section id="debuffs" class="debuffs" aria-label="財務 Debuff"></section>
+      <section class="panel chart-panel">
+        <div class="chart-head">
+          <span class="panel-label">可動用資產（以今天的錢計算）</span>
+          <span class="legend">
+            <span class="lg lg-red">原本的你</span>
+            <span class="lg lg-green">華南防禦配置</span>
+            <span class="lg lg-target">退休目標</span>
+          </span>
+        </div>
+        <div id="chart" class="chart"></div>
+      </section>
+      <section id="stage" class="stage"></section>
+    </div>
+  </main>
+
+  <!-- Card overlay (Reigns style) -->
+  <div id="card-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="life-card" id="life-card">
+      <div class="card-age" id="card-age"></div>
+      <h2 class="card-title" id="card-title"></h2>
+      <p class="card-text" id="card-text"></p>
+      <p class="card-effects" id="card-effects"></p>
+      <div class="card-options" id="card-options"></div>
+      <div class="card-result hidden" id="card-result">
+        <p class="card-result-text" id="card-result-text"></p>
+        <p class="card-result-delta" id="card-result-delta"></p>
+        <button class="btn btn-ghost" id="card-continue" type="button">繼續人生 ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game over overlay -->
+  <div id="gameover-overlay" class="overlay overlay-danger hidden" role="dialog" aria-modal="true">
+    <div class="gameover">
+      <div class="gameover-big">GAME OVER</div>
+      <div class="gameover-sub" id="gameover-age"></div>
+      <p class="gameover-reason" id="gameover-reason"></p>
+      <button class="btn btn-danger btn-big" id="gameover-continue" type="button">看人生結算</button>
+    </div>
+  </div>
+
+  <!-- Demo CTA modal -->
+  <div id="cta-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="cta-modal">
+      <div class="cta-badge">示範用畫面</div>
+      <h2>在華南開啟此配置</h2>
+      <ul id="cta-gear" class="gear-list"></ul>
+      <p class="cta-note">正式上線後將串接華南 SnY 數位帳戶，一鍵完成高利活存、定期定額與保障規劃的申辦。本畫面僅為黑客松示範，不構成投資建議。</p>
+      <button class="btn btn-green btn-big" id="cta-close" type="button">我知道了</button>
+    </div>
+  </div>
+
+  <div id="seed-tag" class="seed-tag"></div>
+  <div id="boot-error" class="boot-error hidden"></div>
+
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

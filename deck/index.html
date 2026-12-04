@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>財務平行宇宙 Money Multiverse</title>
+<style>
+:root{--red:#c62828;--green:#1b8a4b;--ink:#14213d;--mute:#5b6577;--bg:#f6f8fb;--line:#d9dfe9}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d1626;overflow:hidden;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:var(--bg)}
+.slide{position:absolute;inset:0;padding:70px 100px 80px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.tag{font-size:26px;letter-spacing:.2em;color:var(--mute);font-weight:700;margin-bottom:14px}
+h1{font-size:64px;line-height:1.2;margin-bottom:34px}
+h1 em{font-style:normal;color:var(--red)}
+h1 b{color:var(--green)}
+.bar{position:absolute;left:0;top:0;width:100%;height:14px;background:linear-gradient(90deg,var(--red) 50%,var(--green) 50%)}
+.cols{display:flex;gap:36px;flex:1}
+.card{flex:1;background:#fff;border:2px solid var(--line);border-radius:20px;padding:34px 36px;font-size:34px;line-height:1.5}
+.card h2{font-size:38px;margin-bottom:14px}
+.card.r{border-color:var(--red)}.card.r h2{color:var(--red)}
+.card.g{border-color:var(--green)}.card.g h2{color:var(--green)}
+.big{font-size:44px;line-height:1.5}
+.sub{font-size:30px;color:var(--mute);line-height:1.5}
+.ph{background:#fff3b0;border:2px dashed #b58900;padding:0 10px;border-radius:8px;font-weight:700;color:#7a5c00}
+.flow{display:flex;align-items:stretch;gap:18px;flex:1}
+.step{flex:1;background:#fff;border:2px solid var(--line);border-radius:20px;padding:28px;font-size:30px;line-height:1.5}
+.step .n{font-size:26px;font-weight:800;color:var(--mute)}
+.step h2{font-size:38px;margin:6px 0 12px}
+.arr{align-self:center;font-size:52px;color:var(--mute)}
+.box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px 26px;font-size:30px;line-height:1.45}
+.box h3{font-size:34px;margin-bottom:8px}
+.fun{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1.2}
+.fun div{color:#fff;font-weight:700;font-size:32px;text-align:center;padding:16px 10px;border-radius:12px}
+.kpi li{margin-bottom:10px;list-style:none;font-size:30px;line-height:1.4}
+.kpi li::before{content:"▸ ";color:var(--green)}
+#num{position:absolute;right:40px;bottom:26px;font-size:28px;color:var(--mute);font-weight:700}
+#hint{position:absolute;left:40px;bottom:26px;font-size:22px;color:#9aa3b2}
+.foot{font-size:24px;color:var(--mute);margin-top:14px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="bar"></div>
+
+<section class="slide on">
+  <div class="tag">01 ‧ 痛點</div>
+  <h1>年輕人開了 SnY，<em>卻不理你的理財推薦</em></h1>
+  <div class="cols">
+    <div class="card r"><h2>華南的處境</h2>SnY 累積大量年輕客群，但多半停在「數位活存戶」，很難走到定期定額、財管、保障。</div>
+    <div class="card r"><h2>年輕人的反應</h2>排斥理專推銷，看不懂資產配置圖表。道理都懂，就是無感。</div>
+    <div class="card r"><h2>傳統廣告的極限</h2>靜態推銷的點擊率<span style="font-weight:800">普遍很低</span>。說教沒用，要讓人自己「痛」一次。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">02 ‧ 產品</div>
+  <h1>《財務平行宇宙》：3 分鐘，<b>活一次 40 年</b></h1>
+  <div class="flow">
+    <div class="step"><div class="n">STEP 1</div><h2>Open Finance 建角</h2>匯入跨行資產，轉成 RPG 狀態列，自動貼上「閒置現金」「預備金不足」等 Debuff。</div>
+    <div class="arr">›</div>
+    <div class="step"><div class="n">STEP 2</div><h2>40 年快轉＋5 張關鍵卡</h2>每 0.35 秒一年。26、32、38、45、52 歲暫停，二選一，評審現場決定。</div>
+    <div class="arr">›</div>
+    <div class="step" style="border-color:var(--green)"><div class="n">STEP 3</div><h2 style="color:var(--green)">平行宇宙重開</h2>同一套命運、換華南配置再跑一遍。紅線對綠線，差距一眼看懂。</div>
+  </div>
+  <div class="big" style="margin-top:26px">Demo 結果：資產多出 <span class="ph">【待填】萬</span>，提早 <span class="ph">【待填】</span> 年達成退休目標</div>
+</section>
+
+<section class="slide">
+  <div class="tag">03 ‧ 技術架構</div>
+  <h1>計算與敘事分離：<b>LLM 不算錢</b></h1>
+  <div class="cols" style="gap:24px">
+    <div class="box" style="flex:1.15;border-color:var(--green)">
+      <h3 style="color:var(--green)">確定性引擎（瀏覽器）</h3>
+      複利、通膨、房貸、醫療、扣款，全部純函式計算。<br>
+      <b>同一個 seed 的 timeline</b>：第二輪只換配置，命運不變。<br>
+      斷網也能完整跑完。
+    </div>
+    <div class="box" style="flex:1">
+      <h3>LLM 只做兩件事</h3>
+      ① 開局旁白　② 終局診斷書<br>
+      AWS Bedrock，結果快取，出事就切本地 fallback 文案。<br>
+      只引用引擎給的數字，不推薦個股、不保證報酬。
+    </div>
+    <div class="box" style="flex:1">
+      <h3>Open Finance</h3>
+      匯入跨行餘額成為初始狀態。<br>
+      <b>Demo 以模擬資料示範</b>，另有 3 組人設一鍵切換。
+    </div>
+  </div>
+  <div class="sub" style="margin-top:22px">資料流：Open Finance → 引擎（算錢）→ 數字 → LLM（說人話）→ 畫面</div>
+</section>
+
+<section class="slide">
+  <div class="tag">04 ‧ 商業轉換</div>
+  <h1>在「痛感最強」的那一頁，<b>直接銜接開戶</b></h1>
+  <div class="cols" style="gap:30px">
+    <div class="fun">
+      <div style="background:#5b6577;width:100%">玩家玩完 40 年</div>
+      <div style="background:var(--red);width:88%">結算頁：退休缺口／破產痛點</div>
+      <div style="background:#2f7d5b;width:76%">看見華南配置的綠線反轉</div>
+      <div style="background:var(--green);width:64%">一鍵開啟：SnY 高利活存・定期定額・保障</div>
+    </div>
+    <div class="box" style="flex:1">
+      <h3>要追蹤的 KPI</h3>
+      <ul class="kpi">
+        <li>玩完率（開局→結算）</li>
+        <li>重開按鈕點擊率</li>
+        <li>CTA 點擊→申辦完成率</li>
+        <li>SnY 活存戶→定期定額轉換率</li>
+        <li>與靜態廣告點擊率對照</li>
+      </ul>
+      <div class="sub" style="margin-top:8px">目標值：<span class="ph">【待填】</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">05 ‧ Why us / Ask</div>
+  <h1>讓評審自己按下去，<b>看著紅線被救回來</b></h1>
+  <div class="cols">
+    <div class="card"><h2>為什麼是我們</h2>
+      ‧ 現場可互動，不是又一個聊天機器人<br>
+      ‧ 損失規避：先痛、再給解法<br>
+      ‧ 引擎確定性，合規風險可控<br>
+      ‧ 3 分鐘的完整體驗已能現場跑
+    </div>
+    <div class="card g"><h2>我們想請華南</h2>
+      ‧ 開放沙盒帳戶資料，替換模擬匯入<br>
+      ‧ 確認 SnY 利率與保障商品參數<br>
+      ‧ 與合規一起審文案，小規模 A/B 測試<br>
+      <div class="sub" style="margin-top:10px">首批試跑名額：<span class="ph">【待填】</span></div>
+    </div>
+  </div>
+  <div class="foot">demo 內利率、保費、退休參數均為假設值，上線前以華南實際商品為準。</div>
+</section>
+
+<div id="hint">← → 或點擊換頁</div>
+<div id="num">1 / 5</div>
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')],num=document.getElementById('num'),st=document.getElementById('stage');
+let i=0;
+function go(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));num.textContent=(i+1)+' / '+slides.length;}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);st.style.transform='translate(-50%,-50%) scale('+s+')';}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1)}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1)}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);});
+addEventListener('click',e=>go(e.clientX<innerWidth*0.25?i-1:i+1));
+</script>
+</body>
+</html>

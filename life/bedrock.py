@@ -18,6 +18,13 @@ GAP = max(1.2, float(os.environ.get("BEDROCK_SLOT_GAP", "2.0") or 2.0))
 LOCK = os.environ.get("BEDROCK_SLOT_LOCK", "/tmp/hackathon_bedrock_slot.lock")
 TIMEOUT = 120
 
+# 這台開發機的金鑰只存在 ~/.aws 的 hackathon profile（沒有 default）。環境裡沒有任何憑證設定時才改用它；
+# Docker、EC2 沒有這個 profile，照樣走 AWS 預設順序。
+if not any(k in os.environ for k in ("AWS_PROFILE", "AWS_ACCESS_KEY_ID")):
+    _creds = os.path.expanduser("~/.aws/credentials")
+    if os.path.exists(_creds) and "[hackathon]" in open(_creds, encoding="utf-8").read():
+        os.environ["AWS_PROFILE"] = "hackathon"
+
 
 def take_slot(lock=LOCK, gap=GAP, now=time.time, sleep=time.sleep):
     """排到下一個請求名額才回來；上次請求的時間記在鎖檔裡。"""

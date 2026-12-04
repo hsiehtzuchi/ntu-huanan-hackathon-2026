@@ -1,0 +1,67 @@
+{
+  "_note": "所有金額都是新台幣、換算成今天的錢（實質）。引擎用名目利率減 inflation 算實質報酬。標『假設』的數字上台前要確認。",
+  "inflation": 0.02,
+  "retireAge": 65,
+  "salaryGrowth": 0.01,
+  "salaryGrowthUntilAge": 55,
+  "rates": {
+    "normal": 0.005,
+    "sny": 0.015,
+    "_sny": "假設：SnY 高利活存年利率，上台前查華南官網實際利率",
+    "debt": 0.08,
+    "_debt": "信貸、卡費週轉混合年利率（名目）"
+  },
+  "market": {
+    "diversified": { "mean": 0.06, "sd": 0.15, "label": "分散型 ETF" },
+    "single": { "mean": 0.06, "sd": 0.28, "label": "單一標的" },
+    "_mean": "名目年報酬；引擎用 mean − inflation",
+    "scripted": { "45": -0.3, "46": 0.25, "47": 0.15 },
+    "_scripted": "這些年紀的分散型 ETF 名目報酬寫死，其他年紀用 seed 抽；單一標的用同一個 z"
+  },
+  "house": {
+    "price": 6000000,
+    "downRatio": 0.2,
+    "mortgageRate": 0.022,
+    "mortgageYears": 30,
+    "growth": 0.03,
+    "familyPayment": 10000,
+    "_familyPayment": "頭期款不夠的部分跟爸媽借，無息，每月還這麼多"
+  },
+  "insurance": { "premium": 1500, "coverage": 0.8, "_": "假設：基礎醫療險每月保費、實支實付理賠比例" },
+  "debtLimitMonths": 12,
+  "_debtLimitMonths": "負債超過幾個月的月薪就算現金流斷裂、Game Over",
+  "agingHealthFrom": 45,
+  "agingHealth": 1,
+  "retirement": {
+    "replacement": 0.7,
+    "pension": 20000,
+    "years": 20,
+    "_": "退休目標 = (55 歲時的預估月薪 × replacement − pension 勞保勞退估計) × 12 × years；pension 是假設"
+  },
+  "strategies": {
+    "default": {
+      "name": "原本的你",
+      "cashRate": "normal",
+      "autoInvest": 0,
+      "emergencyMonths": 0,
+      "insured": false,
+      "holding": "persona",
+      "autoDiscipline": false
+    },
+    "huanan": {
+      "name": "華南防禦配置",
+      "cashRate": "sny",
+      "autoInvest": 8000,
+      "emergencyMonths": 6,
+      "insured": true,
+      "holding": "diversified",
+      "autoDiscipline": true,
+      "gear": [
+        "閒置活存移入 SnY 高利活存",
+        "每月 8,000 元定期定額分散型 ETF",
+        "保留 6 個月緊急預備金",
+        "基礎醫療防線（實支實付）"
+      ]
+    }
+  }
+}
