@@ -844,3 +844,6 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
   .compare-odds { font-size: 14px; }
   .chip-badge { font-size: 13px; }
 }
+
+/* 時間軸裡揭曉的現實數字（lemonilemon 15:3x 加的，15:37 合併時被蓋掉，補回） */
+.log-fact { opacity: .85; font-style: italic; }
