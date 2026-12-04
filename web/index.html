@@ -94,6 +94,7 @@
       <div class="card-result hidden" id="card-result">
         <p class="card-result-text" id="card-result-text"></p>
         <p class="card-result-delta" id="card-result-delta"></p>
+        <div class="card-refs" id="card-refs"></div>
         <button class="btn btn-ghost" id="card-continue" type="button">繼續人生 ▸</button>
       </div>
     </div>
@@ -120,6 +121,16 @@
     </div>
   </div>
 
+  <div id="refs-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="cta-modal refs-modal">
+      <h2>資料來源</h2>
+      <p class="cta-note">遊戲裡的金額、機率和年紀盡量照官方統計設定，每一條都列在下面。統計是全國或縣市的平均，同一個縣市裡不同的人差很多，所以只能當近似值，不等於你個人的機率；查不到官方數字的地方標成示範假設。報酬率不代表未來績效。</p>
+      <ul id="refs-list" class="refs-list"></ul>
+      <button class="btn btn-ghost" id="refs-close" type="button">關閉</button>
+    </div>
+  </div>
+
+  <button id="refs-open" class="refs-open" type="button">資料來源</button>
   <div id="seed-tag" class="seed-tag"></div>
   <div id="boot-error" class="boot-error hidden"></div>
 

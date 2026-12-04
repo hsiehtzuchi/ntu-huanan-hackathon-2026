@@ -776,3 +776,22 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
   .phase-result .chart { height: 250px; }
   .phase-result .stat-liquid .stat-value { font-size: 30px; }
 }
+
+/* 資料來源：先給基本樣式，Hyper 再調 */
+.card-refs { margin-top: 6px; font-size: 12px; opacity: .85; }
+.card-ref { margin: 2px 0; }
+.ref-src { color: inherit; text-decoration: underline; }
+.refs-open { position: fixed; left: 10px; bottom: 6px; z-index: 60; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(138, 127, 117, .45); background: transparent; color: inherit; cursor: pointer; }
+.refs-modal { max-width: 720px; text-align: left; }
+.refs-list { max-height: 58vh; overflow: auto; padding-left: 18px; font-size: 13px; }
+.ref-item { margin: 6px 0; }
+.ref-title { font-weight: 700; }
+
+/* 三選一的卡：第三張便條紙和三欄排版；手機照舊一欄 */
+.option-2 { background: #e6f1de; }
+.card-options:has(.option-2) { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 801px) { .option-2 { transform: rotate(-1deg); } }
+@media (max-width: 800px) {
+  .card-options:has(.option-2) { grid-template-columns: 1fr; }
+  .option-2 { transform: none; }
+}
