@@ -47,7 +47,7 @@ function readParams() {
   const speed = Number(q.get('speed'));
   return {
     seed,
-    speed: Number.isFinite(speed) && speed > 0 ? speed : 350,
+    speed: Number.isFinite(speed) && speed > 0 ? speed : 700,
     autoplay: q.get('autoplay') === '1',
     persona: q.get('persona'),
   };
@@ -103,7 +103,7 @@ function bootError(msg) {
 // ---------- boot ----------
 async function boot() {
   S.params = readParams();
-  $('seed-tag').textContent = `seed ${S.params.seed}`;
+  $('seed-tag').textContent = `命運 #${S.params.seed}`;
   try {
     S.E = await import('./engine.js');
   } catch (err) {
@@ -631,7 +631,8 @@ function renderRerunStage() {
   btn.id = 'btn-rerun';
   btn.addEventListener('click', () => rerunHuanan(btn), { once: true });
   box.appendChild(btn);
-  box.appendChild(h('div', 'rerun-note', '同一個 seed：一模一樣的生病、股災、年終。唯一的差別是理財配置。'));
+  box.appendChild(h('div', 'rerun-note', `同一條命運 #${S.params.seed}：一模一樣的生病、股災、年終。唯一的差別是理財配置。`));
+  box.appendChild(h('div', 'rerun-note', `把這條命運丟給朋友挑戰：${location.origin}${location.pathname}?seed=${S.params.seed}`));
   const row = h('div', 'btn-row');
   row.appendChild(resetButton());
   box.appendChild(row);
