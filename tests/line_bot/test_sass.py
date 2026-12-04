@@ -56,6 +56,7 @@ def test_site_reply_must_name_the_domain(tmp_path):
     good = "這個 web.hanlve-touzi.tw 好像有在 165 的名單上呢，想請您幫忙確認一下～"
     assert sass.say(SITE, FALLBACK, call=model(good), cache_dir=tmp_path) == good
     assert sass.say(SITE, FALLBACK, call=model("這網站做得真用心呢～"), cache_dir=tmp_path / "b") == FALLBACK
+    assert sass.say(SITE, FALLBACK, call=model(good + "也可以看 safe-check.tw"), cache_dir=tmp_path / "c") == FALLBACK
 
 
 @pytest.mark.parametrize("bad", [
@@ -63,6 +64,7 @@ def test_site_reply_must_name_the_domain(tmp_path):
     "老師真厲害～ 11/5 最低 1,455，您用 1,440 買到，賺了 20% 呢。",  # 編出事實段沒有的數字
     "老師，1,455 和 1,440 對不起來，你這騙子。",  # 罵人
     "老師 1,455 和 1,440 的事，詳見 https://x.tw",  # 網址
+    "老師，當天最低 1,455，您用 1,440 買到真厲害，請到 evil.tw 看詳情。",  # 沒寫 http 的網域
     "老師 11/5 用 1,455 買到，證交所說最低 1,440 喔，好厲害～",  # 宣稱價和當天價對調
     "老師真厲害～ 11/5 用 1,440 買到台積電，當天才 1,455 呢。",  # 當天價沒接在最低後面
     "老師，1,455 和 1,440 對不起來，這是在騙人吧。",  # 指控

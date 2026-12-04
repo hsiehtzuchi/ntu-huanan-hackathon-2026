@@ -148,6 +148,29 @@ def test_kit_assets_served_and_cannot_escape(site):
         assert req(url + bad)[0] == 404, bad
 
 
+def test_img_webp_served_cached_a_week_and_cannot_escape(site):
+    """首頁照片放 static/img/，兩種寬都回 image/webp、快取一週；路徑跳不出去，沒登記的副檔名不送。"""
+    url = site()
+    for path in ("/img/hero_hands_1344.webp", "/img/hero_hands_720.webp"):
+        r = urllib.request.urlopen(url + path, timeout=5)
+        assert r.status == 200 and r.headers["Content-Type"] == "image/webp" and r.read()[:4] == b"RIFF", path
+        assert r.headers["Cache-Control"] == "public, max-age=604800", path
+    for bad in ("/img/../app.py", "/img/%2e%2e/app.py", "/img/nope.webp", "/img/", "/img/hero_hands_1344.png",
+                "/img/hero_hands_1344.webp.bak"):
+        assert req(url + bad)[0] == 404, bad
+
+
+def test_assets_skip_symlink_pointing_outside(tmp_path, monkeypatch):
+    """static/img 裡的符號連結指到資料夾外，就算副檔名是 .webp 也不登記（Bedrock Codex 12/04 審查）。"""
+    (tmp_path / "img").mkdir()
+    (tmp_path / "img" / "ok.webp").write_bytes(b"RIFF")
+    secret = tmp_path / "secret.txt"
+    secret.write_text("x")
+    (tmp_path / "img" / "leak.webp").symlink_to(secret)
+    monkeypatch.setattr(app, "STATIC", tmp_path)
+    assert list(app.assets("img")) == ["/img/ok.webp"]
+
+
 def test_source_takes_last_forwarded_for_so_it_cannot_be_faked():
     """Funnel 把真的來源加在最後；前面的值是使用者自己可以亂填的。"""
     class H:

@@ -15,9 +15,10 @@
 <style>
   /* 顏色、字、圓角、按鈕都吃 kit 和 site.css；這裡只有這頁才有的版面：左邊本人的網銀，右邊女兒手機上那則 LINE */
   main > #bank { height: auto; min-height: 100svh; }  /* 兩欄操作畫面比一屏長，讓它往下長，不切掉 */
+  @media (min-width: 640px) { main > #bank { padding-bottom: var(--s-7); } }  /* 字放大到 17px 以上、行高 1.6 後，底下少留一點，第一屏還是剛好一屏 */
   #bank > .wrap { display: block; height: auto; }
-  .sim { line-height: 1.5; color: var(--p-muted); margin: var(--s-3) 0 var(--s-4); max-width: 40em; }
-  .cols { margin-top: var(--s-5); align-items: start; }  /* 兩欄照 kit 的 12 欄格線，1024 以上並排 */
+  .sim { line-height: 1.6; color: var(--p-muted); margin: var(--s-3) 0 var(--s-4); max-width: 40em; }
+  .cols { margin-top: var(--s-4); align-items: start; }  /* 兩欄照 kit 的 12 欄格線，1024 以上並排 */
   @media (max-width: 1023px) { .fam:has(#none:not([hidden])) { display: none; } }  /* 疊成一欄時，女兒還沒收到通知就先不佔位置 */
   .lab { font: 600 var(--t-card)/1.35 var(--font-text); color: var(--p-ink); margin: 0 0 var(--s-3); }  /* 小標：和內文同一個墨色，靠字重分層 */
   .list { background: var(--p-surface); border-radius: var(--r-md); padding: var(--s-1) var(--s-4); margin-bottom: var(--s-3); }
@@ -32,7 +33,7 @@
   input.t:focus-visible { outline: none; }  /* 欄位本身只靠游標，和 iOS 設定一樣；外框畫在整格上 */
   .list:has(input.t:focus-visible) { outline: 3px solid var(--p-action); outline-offset: 2px; }
   .money { display: flex; align-items: center; gap: var(--s-2); padding-bottom: var(--s-2); }
-  .rule { line-height: 1.5; color: var(--p-muted); margin: 0 0 var(--s-3); }
+  .rule { line-height: 1.6; color: var(--p-muted); margin: 0 0 var(--s-3); }
   .full { width: 100%; }
   .btn:disabled { opacity: .5; cursor: default; }
   .out { padding: var(--s-4); }
@@ -48,10 +49,10 @@
   .phone .chat { padding: var(--s-4); }
   #msg { display: flex; flex-direction: column; gap: var(--s-3); }
   .empty { color: var(--p-muted); margin: 0; }
-  .who { font-size: 17px; line-height: 1.45; color: var(--p-muted); }
-  .only { line-height: 1.5; color: var(--p-muted); }
+  .who { font-size: 17px; line-height: 1.6; color: var(--p-muted); }
+  .only { line-height: 1.6; color: var(--p-muted); }
   .acts { display: grid; gap: var(--s-2); }
-  .foot { line-height: 1.5; color: var(--p-muted); margin: var(--s-3) 0; }
+  .foot { line-height: 1.6; color: var(--p-muted); margin: var(--s-3) 0; }
 </style>
 </head>
 <body>

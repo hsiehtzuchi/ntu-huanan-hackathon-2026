@@ -1,78 +1,103 @@
-/* 防詐小幫手網站的共用設定，五頁都在 kit 的 system.css、cards.css、motion.css、layout.css 之後載入。
-   規則寫在 docs/web/設計系統.md：顏色照 iOS 系統色；標題用系統內建的宋體，內文用蘋方，都不從網路載字；圓角 round。
+/* 防詐小幫手網站的共用設定，六頁都在 kit 的 system.css、cards.css、motion.css、layout.css 之後載入。
+   規則寫在 work/web_style/風格規格.md：淺色頁是暖紙底配深字，首頁第一屏和結尾是帶青的黑底配米色字、金色按鈕；
+   標題和內文都用本機的黑體，標題用粗體（12/04 使用者：大標題不可以用這種字型，選黑體粗體），都不從網路載字；全站最小字 17px，可點的東西至少 44px 高。
    頁面自己只寫版面裡 kit 沒有的東西，顏色、字級、圓角、按鈕一律用這裡和 kit 的變數。 */
 :root {
-  --p-bg: #f2f2f7; --p-surface: #ffffff; --p-ink: #1c1c1e; --p-muted: #5e5e63;
-  --p-accent: #0a60d6; --p-accent-ink: #ffffff; --p-action: #0a60d6; --p-action-ink: #ffffff;
-  --p-inv-bg: #1c1c1e; --p-inv-surface: #28282a; --p-inv-ink: #f2f2f7; --p-inv-muted: #99999d;
-  --p-inv-accent: #f2f2f7; --p-inv-accent-ink: #1c1c1e; --p-inv-action: #f2f2f7; --p-inv-action-ink: #1c1c1e;
-  /* 標題：細的宋體，像報紙和銀行年報的標題；Windows 和 Android 沒有宋體時退回各自的明體或襯線字 */
-  --font-display: "Songti TC", "Songti SC", "Noto Serif TC", "Source Han Serif TC", PMingLiU, serif;
-  --font-text: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: 0;
+  --c-night: #0f1416; --c-night-2: #182226; --c-rice: #f4efe4; --c-rice-muted: #b9b2a3; --c-gold: #e3b65c; --c-on-gold: #1d1a15;
+  --c-sun: #f08a4b; --c-paper: #f6f0e4; --c-paper-2: #fffaf1; --c-ink: #1d1a15; --c-ink-muted: #5a5348; --c-sun-deep: #a9461a;
+  --c-danger: #b3261e; --c-danger-night: #ff8f80; --c-safe: #1f7a45; --c-safe-night: #7fd1a8; --c-focus: #ffd27a;
+  /* 淺色頁：紙底深字，連結和主要按鈕用深橘配白字；反面（深色區）是夜色底、金色按鈕 */
+  --p-bg: #f6f0e4; --p-surface: #fffaf1; --p-ink: #1d1a15; --p-muted: #5a5348;
+  --p-accent: #a9461a; --p-accent-ink: #ffffff; --p-action: #a9461a; --p-action-ink: #ffffff;
+  --p-inv-bg: #0f1416; --p-inv-surface: #182226; --p-inv-ink: #f4efe4; --p-inv-muted: #b9b2a3;
+  --p-inv-accent: #e3b65c; --p-inv-accent-ink: #1d1a15; --p-inv-action: #e3b65c; --p-inv-action-ink: #1d1a15;
+  /* 標題：本機黑體粗體（蘋方、思源黑體、微軟正黑體），沒有就退回系統無襯線字；內文：同一套黑體 */
+  --font-display: "PingFang TC", "Noto Sans TC", "Source Han Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-text: "Noto Sans TC", "Source Han Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-num: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --display-weight: 700;
+  --display-tracking: -0.01em;
   --display-tracking-xl: 0;
   /* 燈號：只用在圓點和一行字，不鋪整塊 */
-  --red: #c4281c; --yellow: #8a5a00; --green: #248a3d;
+  --red: #b3261e; --yellow: #8a5a00; --green: #1f7a45;
+  /* 按鈕：主要 56 高、次要 48 高，圓角 12 */
+  --btn-h: 56px; --btn-h-2: 48px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1); --d-enter: 700ms; --delay-step: 120ms;
 }
-/* 長輩看的頁面：內文至少 17px，小字至少 15px */
-:root { --t-body: 17px; --t-small: 15px; --t-label: 15px; }
-body { font-size: var(--t-body); caret-color: var(--p-action); }
-/* 中文標題：kit 的行高照拉丁字母排，中文字會擠在一起；字距放一點點，宋體細筆畫才看得清 */
-h1, .t-h1 { line-height: 1.22; letter-spacing: .02em; }
-h2, .t-h2 { line-height: 1.3; letter-spacing: .02em; }
-h3, .t-h3 { line-height: 1.4; }
+/* 首頁：底是夜色，反面是紙色；kit 的地面變數跟著換，導覽列、第一屏、結尾都是深底 */
+html.night {
+  --p-bg: #0f1416; --p-surface: #182226; --p-ink: #f4efe4; --p-muted: #b9b2a3;
+  --p-accent: #e3b65c; --p-accent-ink: #1d1a15; --p-action: #e3b65c; --p-action-ink: #1d1a15;
+  --p-inv-bg: #f6f0e4; --p-inv-surface: #fffaf1; --p-inv-ink: #1d1a15; --p-inv-muted: #5a5348;
+  --p-inv-accent: #a9461a; --p-inv-accent-ink: #ffffff; --p-inv-action: #a9461a; --p-inv-action-ink: #ffffff;
+}
+html[data-radius="round"] { --r-sm: 6px; --r-md: 12px; --r-lg: 20px; --r-btn: 12px; }
+/* 長輩看的頁面：內文至少 17px，全站最小字也是 17px */
+:root { --t-body: 17px; --t-small: 17px; --t-label: 17px; }
+body { font-size: var(--t-body); line-height: 1.7; letter-spacing: .01em; caret-color: var(--p-action); }
+/* 中文標題：字距保持 0，行高照中文字放寬 */
+h1, .t-h1 { line-height: 1.15; letter-spacing: 0; }
+h2, .t-h2 { line-height: 1.25; letter-spacing: 0; }
+h3, .t-h3 { line-height: 1.35; letter-spacing: 0; }
+p, li { line-height: 1.7; }
 .nav__logo { font-weight: 600; letter-spacing: .04em; }
+/* kit 的導覽字是 15px、36 高；長輩要 17px、44 高才看得清按得到 */
+.nav__link { height: 44px; font-size: 17px; }
+.nav__actions .btn { font-size: 17px; }
+.btn { font-weight: 600; }
+.btn--secondary { height: max(var(--btn-h-2), 44px); }
+.nav__actions .btn, .composer .btn { height: 48px; }
 /* kit 照拉丁字母大寫高度切 h1 上緣，中文字比大寫高，會凸出欄頂；改照字型上緣切 */
 /* 查訊息、對帳單、照片三頁的左欄標題也一樣，才會和右邊的框同一條頂線 */
 .hero-copy > h1:first-child, .hero-text > .intro > h1:first-child { text-box: trim-start text alphabetic; }
-:focus-visible { outline: 3px solid var(--p-action); outline-offset: 2px; }
-/* 各頁共用：淺底卡片、補充字（17px，不再用 15px） */
-.pad, .box { background: var(--p-surface); border-radius: var(--r-lg); padding: var(--s-5); }
-.note { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.5; color: var(--p-muted); }
-::selection { background: color-mix(in srgb, var(--p-action) 22%, transparent); }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+html[data-tone="dark"] .nav :focus-visible, .ground-inverse :focus-visible, html.night main > section:not(.ground-inverse) :focus-visible, html.night footer :focus-visible { outline-color: var(--c-focus); }
+/* 各頁共用：淺底卡片、補充字（17px） */
+.pad, .box { background: var(--surface); border-radius: var(--r-lg); padding: var(--s-5); }
+.note { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); }
+::selection { background: color-mix(in srgb, var(--action) 22%, transparent); }
 
-/* 對話：首頁的畫面和 /ask 共用同一套泡泡，照 iOS 訊息 App：白底、收到的灰泡泡、送出的藍泡泡 */
-:root { --bubble: #e9e9eb; }
-.chat-frame { display: flex; flex-direction: column; min-height: 0; background: var(--p-surface);
-  border: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); border-radius: var(--r-lg); overflow: hidden; }
+/* 對話：首頁的示意框和 /ask 共用同一套泡泡；顏色跟著所在的地面走，深色區裡的淺色框也對 */
+:root, .ground-base, .ground-surface, .ground-inverse { --bubble: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.chat-frame { display: flex; flex-direction: column; min-height: 0; background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); border-radius: var(--r-lg); overflow: hidden; }
 .chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-5); }
 .msg { max-width: 86%; padding: var(--s-3) var(--s-4); border-radius: 20px; white-space: pre-wrap; overflow-wrap: anywhere;
   font-size: 17px; line-height: 1.5; }
-.msg.me { align-self: flex-end; background: var(--p-action); color: var(--p-action-ink); }
-.msg.bot { align-self: flex-start; background: var(--bubble); color: var(--p-ink); }
+.msg.me { align-self: flex-end; background: var(--action); color: var(--action-ink); }
+.msg.bot { align-self: flex-start; background: var(--bubble); color: var(--ink); }
 .light { display: flex; align-items: center; gap: var(--s-2); font-weight: 500; }
 .light::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
 .light.red { color: var(--red); } .light.yellow { color: var(--yellow); } .light.green { color: var(--green); }
-.src { margin-top: var(--s-2); font-size: 15px; line-height: 1.5; color: var(--p-muted); }
-.src a { color: var(--p-action); }
+.src { margin-top: var(--s-2); font-size: 17px; line-height: 1.5; color: var(--muted); }
+.src a { color: var(--action); }
 
 /* 輸入列：首頁和 /ask 共用。左邊加號傳圖、中間打字、右邊送出，整條是一個白底圓角框 */
-.composer { display: flex; align-items: flex-end; gap: var(--s-2); padding: var(--s-2); background: var(--p-surface);
-  border: 1px solid color-mix(in srgb, var(--p-ink) 14%, transparent); border-radius: 28px;
+.composer { display: flex; align-items: flex-end; gap: var(--s-2); padding: var(--s-2); background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 28px;
   box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(0 0 0 / .12); }
-.composer:focus-within { border-color: var(--p-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-action) 22%, transparent); }
+.composer:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 22%, transparent); }
 .composer textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 168px; padding: 10px var(--s-2); border: 0; outline: 0; resize: none;
-  background: transparent; color: var(--p-ink); font: inherit; font-size: 17px; line-height: 24px; }
-.composer textarea::placeholder { color: var(--p-muted); }
+  background: transparent; color: var(--ink); font: inherit; font-size: 17px; line-height: 24px; }
+.composer textarea::placeholder { color: var(--muted); }
 .composer .btn { flex: none; }
 .plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer;
-  background: color-mix(in srgb, var(--p-ink) 6%, transparent); color: var(--p-ink); }
-.plus:hover { background: color-mix(in srgb, var(--p-ink) 11%, transparent); }
-.plus:focus-visible { outline: 3px solid var(--p-action); outline-offset: 2px; }
+  background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.plus:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.plus:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
 /* 線條圖示和導覽列的選單鍵同一種筆畫：1.6 粗、圓頭，跟著字的顏色 */
 .plus svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 :is(.plus, .btn):disabled { opacity: .5; cursor: default; }
 
 /* /ask 的整頁對話：小幫手的話不包泡泡，直接排在欄裡；你送的是右邊的灰泡泡 */
 .talk .msg { max-width: 100%; padding: 0; border-radius: 0; background: none; white-space: normal; }
-.talk .msg.me { max-width: min(80%, 32em); padding: var(--s-3) var(--s-4); border-radius: 22px; background: var(--bubble); color: var(--p-ink); white-space: pre-wrap; }
+.talk .msg.me { max-width: min(80%, 32em); padding: var(--s-3) var(--s-4); border-radius: 22px; background: var(--bubble); color: var(--ink); white-space: pre-wrap; }
 .talk .msg.bot { align-self: stretch; }
 .talk .msg.bot > * + * { margin-top: var(--s-2); }
 .talk .msg.pic { padding: 0; background: none; }
-.talk .msg.pic img { display: block; max-width: min(240px, 60vw); max-height: 320px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); }
-.talk .msg.wait { color: var(--p-muted); }
+.talk .msg.pic img { display: block; max-width: min(240px, 60vw); max-height: 320px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.talk .msg.wait { color: var(--muted); }
 /* 新訊息淡入往上 8px，0.3 秒，全站同一條減速曲線；要減少動態時直接出現 */
 :root { --ease: cubic-bezier(.22, 1, .36, 1); }
 .talk .msg { transition: opacity .3s var(--ease), translate .3s var(--ease); }
@@ -80,30 +105,93 @@ h3, .t-h3 { line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .talk .msg { transition: none; } }
 .talk .msg .ttl { font-weight: 500; }
 .talk .msg .call { margin-top: var(--s-3); }
-.talk .msg.result { padding: var(--s-5); border-radius: var(--r-lg); background: var(--p-surface); border: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); }
+.talk .msg.result { padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 .talk .msg.result .light { font-size: 19px; }
 .talk .msg ul { margin: 0; padding: 0; list-style: none; }
 .talk .msg .why li { padding-left: 1.1em; text-indent: -1.1em; }
 .talk .msg .why li::before { content: "・"; }
 .talk .msg .money { font-weight: 500; font-variant-numeric: tabular-nums; }
-.talk .trades, .talk .checks { border-top: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); }
+.talk .trades, .talk .checks { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 .talk .trades li, .talk .checks li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); flex-wrap: wrap;
-  padding: var(--s-3) 0; border-bottom: 1px solid color-mix(in srgb, var(--p-ink) 8%, transparent); }
-.talk .trades small, .talk .checks small { display: block; flex-basis: 100%; color: var(--p-muted); font-size: 15px; }
+  padding: var(--s-3) 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.talk .trades small, .talk .checks small { display: block; flex-basis: 100%; color: var(--muted); font-size: 17px; }
 .talk .trades li > div { flex: 1; min-width: 0; }
 .talk .got { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--green); }
 .talk .got.bad { color: var(--red); } .talk .got.low { color: var(--yellow); }
-.talk .checks i { font-style: normal; color: var(--p-muted); }
+.talk .checks i { font-style: normal; color: var(--muted); }
 .talk .checks li.hit i { color: var(--yellow); font-weight: 500; }
 #quick { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 #quick:empty { display: none; }
 #quick .btn { flex: none; }
 
 /* 3D 盾牌的掛載點：另一條線接 three.js；沒接上、沒有 WebGL 或要減少動態時，這裡只是一面靜止的盾牌輪廓 */
-:is([data-fx="shield"], [data-fx-shield]) { pointer-events: none; color: var(--p-action);
+:is([data-fx="shield"], [data-fx-shield]) { pointer-events: none; color: var(--action);
   --shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'%3E%3Cpath d='M32 3 6 13v19c0 17 11 30 26 37 15-7 26-20 26-37V13L32 3Z' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='m21 36 8 8 14-16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 :is([data-fx="shield"], [data-fx-shield]):empty::before { content: ""; display: block; width: 100%; height: 100%; background: currentColor; opacity: .55;
   -webkit-mask: var(--shield) center / contain no-repeat; mask: var(--shield) center / contain no-repeat; }
 html[data-light="red"] [data-fx="shield"] { color: var(--red); }
 html[data-light="yellow"] [data-fx="shield"] { color: var(--yellow); }
 html[data-light="green"] [data-fx="shield"] { color: var(--green); }
+/* Safari 縮到 50% 時視窗等於 1600 以上高，每屏照 100svh 會拉成一大片空白：視窗特別高時每屏最高 1000px */
+@media (min-height: 1101px) {
+  main > :is(section, .section), footer.closing { max-height: calc(var(--h, 1) * 1000px); }
+}
+/* 320 寬的手機：鍵上的字可以換行，撥打華南客服那顆才不會撐出畫面 */
+@media (max-width: 359px) {
+  .btn { white-space: normal; height: auto; min-height: 48px; padding-block: var(--s-2); line-height: 1.3; text-align: center; }
+}
+
+/* 首頁的捲動 3D 故事（fx/scroll3d.js，規格 work/web_style/scroll3d_規格.md）。
+   html.s3d：舞台模式，canvas 固定滿版在字卡底下，七幕照順序往下捲，每幕的字卡在左下（手機在下方滿寬）。
+   沒有 s3d（沒有 WebGL2、著色器失敗、context 遺失、要減少動態）：同一份 HTML 照一般頁面往下排，不留空白。 */
+.s3d-stage, .s3d-glass { display: none; }
+html:not(.s3d) main > .s3d-glass { display: none; }  /* 640 到 1279 寬 system.css 把每段排成 flex，權重比較高，一般頁面要壓回去，不然留一屏空白 */
+.s3d-hero > .layer::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgb(15 20 22 / calc(var(--s3d-dim, 0) * .8)) 0 0),
+    linear-gradient(90deg, rgb(15 20 22 / .92) 0, rgb(15 20 22 / .78) 38%, rgb(15 20 22 / .15) 72%, rgb(15 20 22 / 0) 100%); }
+@media (max-width: 1023px) {
+  .s3d-hero > .layer::after { background: linear-gradient(rgb(15 20 22 / calc(var(--s3d-dim, 0) * .8)) 0 0),
+    linear-gradient(180deg, rgb(15 20 22 / .9) 0, rgb(15 20 22 / .82) 60%, rgb(15 20 22 / .4) 100%); }
+}
+.s3d-hero .hero-copy { max-width: 620px; }
+.s3d-card { box-sizing: border-box; width: 100%; max-width: 500px; padding: var(--s-6); color: var(--ink);
+  background: rgb(12 14 20 / .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 20px; }
+.s3d-card > * + * { margin-top: var(--s-4); }
+.s3d-card > .btn { margin-top: var(--s-5); }
+.s3d-card h2 { font-size: clamp(28px, 2.4vw + 10px, 40px); line-height: 1.25; }
+.s3d-card p { font-size: 18px; line-height: 1.7; }
+@media (max-width: 639px) { .s3d-card { max-width: none; padding: var(--s-5); } }
+/* 一般頁面：每站一段，高度照內容 */
+html:not(.s3d) main > .s3d-scene, html:not(.s3d) footer.s3d-scene { height: auto; min-height: 0; max-height: none; padding: var(--s-8) 0; }
+html:not(.s3d) main > .s3d-scene > .wrap, html:not(.s3d) footer.s3d-scene > .wrap { height: auto; }
+html:not(.s3d) footer.s3d-scene > .wrap { row-gap: var(--s-6); }
+/* 舞台模式 */
+html.s3d .s3d-stage { display: block; position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+html.s3d .s3d-canvas { display: block; width: 100%; height: 100%; }
+html.s3d main > .s3d-hero { isolation: auto; }  /* 不自成一層：照片 0、canvas 1、字 2 才排得進同一疊 */
+html.s3d .s3d-hero > .layer { position: fixed; }
+html.s3d :is(main > section, footer.closing) > .wrap { position: relative; z-index: 2; }  /* 字永遠在 3D 上面 */
+html.s3d main > .s3d-glass { display: block; height: 100vh; height: 100svh; max-height: none; min-height: 0; padding: 0; }
+/* 每站 120 屏高；這一站正中對齊畫面正中時，字卡剛好在畫面左下（離底 24px） */
+html.s3d main > .s3d-scene { display: block; height: 120vh; height: 120svh; max-height: none; min-height: 0;
+  padding: var(--nav) 0 calc(10svh + 24px + var(--bar)); }
+html.s3d main > .s3d-scene > .wrap { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+/* 最後一站是頁尾：一屏高，捲到底時字卡在左下，下面一行隱私說明 */
+html.s3d footer.s3d-scene { display: block; height: 100vh; height: 100svh; max-height: none; min-height: 0; padding: var(--nav) 0 calc(24px + var(--bar)); }
+html.s3d footer.s3d-scene > .wrap { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--s-3); height: 100%; }
+html.s3d footer.s3d-scene .closing__links { padding: var(--s-2) var(--s-4); background: rgb(12 14 20 / .86); border-radius: 12px; }
+html.s3d footer.s3d-scene .closing__cta { flex: none; }
+/* 右側的點：第幾幕，點了平滑捲過去；點的熱區 44x44 */
+.s3d-dots[hidden] { display: none; }
+.s3d-dots { position: fixed; z-index: 3; right: var(--s-3); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; }
+.s3d-dots a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.s3d-dots a::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: rgb(12 14 20 / .6); transition: transform .2s var(--ease-out), background-color .2s; }
+.s3d-dots a[aria-current]::before { background: var(--accent); border-color: var(--accent); transform: scale(1.35); }
+.s3d-dots a:focus-visible { outline: 3px solid var(--c-focus); outline-offset: -4px; }
+.s3d-dots span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 手機：點排成一橫列放在頂欄下面，第一幕的字往下讓一列，點不壓到字也不擋字卡的鍵 */
+@media (max-width: 639px) {
+  .s3d-dots { top: var(--nav); right: auto; left: 50%; transform: translateX(-50%); flex-direction: row; }
+  html.s3d main > .s3d-hero { padding-top: calc(var(--nav) + 44px + var(--s-4)); }
+}

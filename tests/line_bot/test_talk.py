@@ -105,10 +105,12 @@ def test_normal_chats_never_light():
     assert len(NORMAL) == 20 and lit == []
 
 
-def test_group_yellow_silent_pushes_family_without_text():
+def test_group_yellow_replies_then_pushes_family_without_text():
+    """12/04 使用者選黃燈也出聲：群組先回燈號，再推播家人，推播照舊不帶群組原文。"""
     api, guard = bot.Api(token=None), bot.Guard(family=DAUGHTER)
     bot.handle({"events": [text(YELLOW_TEXT)]}, api, clock=at(NOW), guard=guard)
-    (path, payload), = api.sent
+    (reply, rp), (path, payload) = api.sent
+    assert reply.endswith("/reply") and rp["messages"][0]["text"].startswith("黃燈")
     assert path == "/v2/bot/message/push" and payload["to"] == DAUGHTER
     t = payload["messages"][0]["text"]
     assert "穩賺" not in t and "只剩" not in t and YELLOW_TEXT not in t  # 只講類別，不帶群組原文
@@ -119,14 +121,14 @@ def test_group_yellow_pushes_once_per_gap():
     api, guard = bot.Api(token=None), bot.Guard(family=DAUGHTER)
     for dt in (0, 60, bot.NOTIFY_GAP + 1):
         bot.handle({"events": [text(YELLOW_TEXT)]}, api, clock=at(NOW + dt), guard=guard)
-    assert len(api.sent) == 2
+    assert [q.get("to") for _, q in api.sent].count(DAUGHTER) == 2  # 群組每次都回燈號，推播家人照間隔
 
 
 def test_group_yellow_no_family_logs_only(caplog):
     api = bot.Api(token=None)
     with caplog.at_level(logging.INFO, logger="line_bot"):
         bot.handle({"events": [text(YELLOW_TEXT)]}, api, clock=at(NOW), guard=bot.Guard(family=None))
-    assert api.sent == []
+    assert [p for p, _ in api.sent] == ["/v2/bot/message/reply"]  # 只回群組，沒有家人可推
     assert "light=yellow" in caplog.text and "穩賺" not in caplog.text
 
 

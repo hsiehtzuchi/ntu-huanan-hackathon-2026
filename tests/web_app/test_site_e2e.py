@@ -45,8 +45,8 @@ setTimeout(dump, 55000);  // 卡住也把走到哪一步吐出來
   out.add = add.getAttribute('href'); out.addTop = add.getBoundingClientRect().bottom <= h.innerHeight;
   out.qr = hd.querySelector('.qr img').naturalWidth; out.homeSmall = small(hd, 'main a, footer a, #hplus, #hsend, #hq');
   out.askHref = hd.querySelector('.hero a[href="/ask"]').getAttribute('href');
-  out.tools = [...hd.querySelectorAll('#tools a.card')].map(a => a.getAttribute('href'));
-  out.homeFx = hd.querySelectorAll('[data-fx="shield"][aria-hidden="true"]').length;
+  out.tools = [...hd.querySelectorAll('.tool a.tool__go')].map(a => a.getAttribute('href'));  // 四件事一屏一件，每屏一顆按鈕
+  out.homeFx = hd.querySelectorAll('[data-s3d-mount][aria-hidden="true"]').length;  // 首頁改成捲動 3D 故事，盾牌只留在 /ask
   out.homeFake = hd.querySelectorAll('.hero .chat-frame, .hero .msg').length;  // 下面工具卡的燈號樣子不算
   out.homePlaceholder = hd.getElementById('hq').placeholder;
   out.homeTyping = 0; hd.addEventListener('helper:typing', () => out.homeTyping++);
@@ -208,6 +208,14 @@ def test_pages_never_put_images_in_browser_storage():
         assert set(re.findall(r"sessionStorage\.\w+\(([^,)]*)", js)) <= {"'helper:q'"}, name
 
 
+def test_home_form_never_puts_text_in_url():
+    """Codex 審 f495177 第 1 件：沒跑 JS 時表單原生 GET 送出，有名字的欄位會變成 /ask?q=字，進網址和伺服器紀錄"""
+    html = (ROOT / "src" / "web_app" / "static" / "home.html").read_text(encoding="utf-8")
+    form = re.search(r'<form id="hf".*?</form>', html, re.S).group(0)
+    form = re.sub(r"<!--.*?-->", "", form, flags=re.S)
+    assert re.search(r'action="/ask"', form) and not re.search(r"\sname=", form), form
+
+
 def test_ask_sends_one_request_at_a_time(got):
     """評審 r_webA 第 3 件：請求中快速鍵、送出、加號全停用；交錯按圖片重查、直接叫 ask 和 image、連點都只送一次"""
     assert got["busyQuickOff"] and got["busySendOff"] and got["afterOn"]
@@ -273,5 +281,8 @@ def test_home_and_ask_load_the_3d_shield(site, path, size):
     # 只驗接上：掛載點從 data-fx-shield 改回 data-fx，shield.js 載進來、mount() 把宿主設成 position: relative。
     # 畫出 canvas 或 SVG 要等看得見的通知，無頭 Chrome 虛擬時間下時有時無，那段在 test_shield_e2e 的測試頁驗
     dom = chrome("--dump-dom", f"--window-size={size}", "--virtual-time-budget=15000", site + path).stdout
+    if path == "/":  # 首頁改成 fx/scroll3d.js：掛載點在、引擎跑過（html 上有 data-s3d 狀態）；鏡頭和退路在 test_scroll3d_e2e 驗
+        assert re.search(r'<div class="s3d-stage" data-s3d-mount="" aria-hidden="true"', dom) and re.search(r'<html[^>]*data-s3d="', dom), dom[:1500]
+        return
     host = re.search(r'<div class="fx fx--(?:home|ask)"[^>]*>', dom)
     assert host and 'data-fx="shield"' in host.group(0) and "position: relative" in host.group(0), (host and host.group(0)) or dom[-2000:]

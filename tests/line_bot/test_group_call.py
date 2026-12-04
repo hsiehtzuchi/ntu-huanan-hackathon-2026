@@ -58,8 +58,8 @@ YELLOW = "老師帶單保證獲利，上個月獲利20%"
 
 def test_claim_with_scam_talk_pushes_family_and_replies():
     api = run([text(YELLOW)], bot.Guard(group_mode=True, family="Udaughter"))
-    (r, (rp,)), (p, (pp,)) = [(path, p["messages"]) for path, p in api.sent]
-    assert r.endswith("/reply") and "8.9 倍" in rp["text"]  # 先回群組
+    (r, (lp, rp)), (p, (pp,)) = [(path, p["messages"]) for path, p in api.sent]
+    assert r.endswith("/reply") and lp["text"].startswith("黃燈") and "8.9 倍" in rp["text"]  # 先回群組燈號和算報酬（12/04 黃燈也出聲）
     assert p.endswith("/push") and "已經在群組提醒" in pp["text"]
 
 
@@ -104,3 +104,29 @@ def test_group_mode_off_claim_silent():
                                "上個月沒賺20%", "上個月獲利-20%", "上週聊到收益。20%的人到場", "上個月虧了20%"])
 def test_normal_money_talk_stays_silent(t):
     assert run([text(t)]).sent == []
+
+
+@pytest.mark.parametrize("t", ["我上個月獲利200%", YELLOW])
+def test_group_warnings_come_with_scuba_cat(t):
+    """12/04 使用者：我說獲利200%你也要回…還有我的scuba cat呢。群組出聲警告第二則是梗圖；沒有公開網址不配。"""
+    g = bot.Guard(group_mode=True)
+    g.base = "https://bot.example"
+    msgs = [m for _, p in run([text(t)], g).sent if p.get("replyToken") for m in p["messages"]]
+    assert msgs[1]["type"] == "flex" and msgs[1]["contents"]["hero"]["url"] == "https://bot.example/meme.png"
+    assert all(m["type"] == "text" for _, p in run([text(t)]).sent for m in p["messages"])
+
+
+def test_green_called_has_no_cat():
+    g = bot.Guard(group_mode=True)
+    g.base = "https://bot.example"
+    assert all(m["type"] == "text" for _, p in run([text("說明")], g).sent for m in p["messages"])
+
+
+
+def test_line_redelivery_same_event_replies_once():
+    """12/04 使用者：同一則訊息發了兩次。LINE 重送同一個 webhookEventId 只回一次。"""
+    e = text("我上個月獲利200%") | {"webhookEventId": "01HTESTDUP"}
+    api = bot.Api(token=None)
+    bot.handle({"events": [e]}, api, lambda: NOW, bot.Guard(group_mode=True))
+    bot.handle({"events": [e | {"deliveryContext": {"isRedelivery": True}}]}, api, lambda: NOW + 62, bot.Guard(group_mode=True))
+    assert len(api.sent) == 1
