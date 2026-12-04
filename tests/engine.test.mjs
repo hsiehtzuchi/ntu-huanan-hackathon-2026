@@ -347,3 +347,32 @@ test("huanan pays the cheaper loan rate on debt", () => {
   assert.equal(st.debtRate, A.rates.hnLoan);
   assert.equal(E.resolveStrategy("default", p, A).debtRate, A.rates.debt);
 });
+
+test("an event whose requires fails is replaced by its timeline alternative", () => {
+  const p = persona("A");
+  const d = { ...data, events: [
+    { id: "tuition", ages: [0, 99], requires: { kids: true }, text: "補習費", effects: { cash: -60_000 } },
+    { id: "trip", ages: [0, 99], text: "出國", effects: { cash: -1 } },
+  ] };
+  const tl = E.makeTimeline(1, p, d);
+  const y = tl.find((x) => x.eventId === "tuition");
+  assert.equal(y.altEventId, "trip");
+  assert.equal(tl.find((x) => x.eventId === "trip").altEventId, null);
+  const strat = E.resolveStrategy("default", p, A);
+  const run = (over) => E.simulateYear(stateAt(p, strat, y.age, over), strat, y, null, d).log.text;
+  assert.match(run({ kids: true }), /^補習費/);
+  assert.match(run({}), /^出國/);
+});
+
+test("marriage card sets married and kids; requires checks renting and minInvest", () => {
+  const p = persona("A");
+  const strat = E.resolveStrategy("default", p, A);
+  const card = { age: 30, z: 0, eventId: null, cardId: "marriage" };
+  const kids = E.simulateYear(stateAt(p, strat, 30), strat, card, 0, data).state;
+  assert.ok(kids.married && kids.kids);
+  const none = E.simulateYear(stateAt(p, strat, 30), strat, card, 2, data).state;
+  assert.ok(none.married && !none.kids);
+  assert.ok(E.meetsRequires({ renting: true, minInvest: 300_000 }, { renting: true, invest: 300_000 }));
+  assert.ok(!E.meetsRequires({ renting: true }, { renting: false }));
+  assert.ok(!E.meetsRequires({ minInvest: 300_000 }, { invest: 299_999 }));
+});

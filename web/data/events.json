@@ -115,6 +115,7 @@
    35,
    52
   ],
+  "requires": {"kids": true},
   "text": "小孩要上補習班，一個學期學費繳下去",
   "effects": {
    "cash": -60000,
@@ -244,6 +245,7 @@
    22,
    64
   ],
+  "requires": {"married": false},
   "text": "過年回老家，紅包包給晚輩，長輩又催你結婚",
   "effects": {
    "cash": -20000,
@@ -329,6 +331,7 @@
    22,
    45
   ],
+  "requires": {"renting": true},
   "text": "房東通知續約要漲房租，講得很理直氣壯",
   "effects": {
    "cash": -24000,
@@ -476,6 +479,7 @@
    34,
    50
   ],
+  "requires": {"kids": true},
   "text": "小孩要上才藝班，鋼琴、游泳一起報",
   "effects": {
    "cash": -40000,
@@ -585,6 +589,7 @@
    30,
    64
   ],
+  "requires": {"minInvest": 300000},
   "text": "配息入帳，這筆錢剛好夠請全家吃一頓好的",
   "effects": {
    "cash": 12000,
@@ -761,6 +766,7 @@
    22,
    40
   ],
+  "requires": {"renting": true},
   "text": "換租屋處，押金兩個月加搬家費一次付清",
   "effects": {
    "cash": -40000,
@@ -773,6 +779,7 @@
    35,
    64
   ],
+  "requires": {"minInvest": 500000},
   "text": "股利一次入帳超過 2 萬，被扣了 2.11% 二代健保補充保費",
   "effects": {
    "cash": -600,
