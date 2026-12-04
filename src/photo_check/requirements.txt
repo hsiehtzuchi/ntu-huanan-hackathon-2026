@@ -1,2 +1,0 @@
-pillow>=11
-# 偵測模型另外裝，沒裝 check() 自動跳過：torch==2.5.1 timm safetensors；權重路徑用環境變數 PHOTO_MODEL_WEIGHTS 指定
