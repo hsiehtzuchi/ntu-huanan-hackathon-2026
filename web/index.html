@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>人生模擬器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>人生模擬器</h1>
+
+    <form id="start">
+      <label for="name">幫這一世取個名字</label>
+      <input id="name" maxlength="20" placeholder="例如：陳小明" autocomplete="off">
+      <button type="submit">出生</button>
+    </form>
+
+    <section id="game" hidden>
+      <header>
+        <span id="who"></span>
+        <span id="age"></span>
+      </header>
+      <dl id="stats"></dl>
+
+      <article id="card">
+        <p id="event"></p>
+        <div id="choices"></div>
+        <p id="result" hidden></p>
+        <p id="deltas" hidden></p>
+        <button id="next" hidden>過一年</button>
+        <p id="source" hidden>這一年用的是內建事件</p>
+      </article>
+
+      <div id="dead" hidden>
+        <p id="epitaph"></p>
+        <button id="again">再活一次</button>
+      </div>
+
+      <h2>人生紀錄</h2>
+      <ol id="log" reversed></ol>
+    </section>
+
+    <p id="error" role="alert" hidden></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

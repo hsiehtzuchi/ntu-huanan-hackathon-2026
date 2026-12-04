@@ -1,0 +1,49 @@
+:root {
+  --bg: #f6f1e7;
+  --card: #fffdf8;
+  --ink: #2b2620;
+  --muted: #7a6f62;
+  --accent: #c0562b;
+  font-family: "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+body { margin: 0; }
+main { max-width: 560px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 28px; margin: 0 0 20px; }
+h2 { font-size: 18px; margin: 28px 0 8px; color: var(--muted); }
+
+form#start { display: grid; gap: 10px; }
+input { font: inherit; font-size: 18px; padding: 10px 12px; border: 1px solid #d8cfc2; border-radius: 8px; }
+
+button {
+  font: inherit; font-size: 17px; padding: 10px 16px; border: 0; border-radius: 8px;
+  background: var(--accent); color: #fff; cursor: pointer;
+}
+button:disabled { opacity: .5; cursor: default; }
+
+header { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; font-weight: 600; }
+#age { font-size: 16px; color: var(--muted); font-weight: 400; }
+
+#stats { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 14px 0; align-items: center; }
+#stats dt { color: var(--muted); }
+#stats dd { margin: 0; display: flex; gap: 8px; align-items: center; }
+#stats meter { flex: 1; height: 14px; }
+#stats span { width: 2.5em; text-align: right; font-variant-numeric: tabular-nums; }
+
+#card, #dead { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+#event { font-size: 19px; line-height: 1.6; margin-top: 0; }
+#choices { display: grid; gap: 8px; }
+#choices button { background: #fff; color: var(--ink); border: 1px solid #d8cfc2; text-align: left; }
+#result { line-height: 1.6; }
+#deltas { color: var(--muted); }
+#source { font-size: 13px; color: var(--muted); margin-bottom: 0; }
+#epitaph { font-size: 19px; line-height: 1.6; margin-top: 0; }
+
+#log { padding-left: 0; list-style: none; line-height: 1.6; }
+#log li { padding: 6px 0; border-bottom: 1px solid #e6ddd0; }
+#log b { color: var(--accent); margin-right: 4px; }
+
+#error { color: #a11; }
+[hidden] { display: none !important; }
