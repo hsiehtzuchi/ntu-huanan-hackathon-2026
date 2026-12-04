@@ -118,10 +118,11 @@ export function formatMoney(n)                             // → "128 萬" / "3
 
 ## 後端 API
 
-兩個都是 `POST`、JSON。成功 `200 {text, source: "bedrock"|"cache"}`；失敗或 `LIFE_OFFLINE=1` 沒快取 `503 {error}`，前端改用 fallback。
+三個都是 `POST`、JSON。旁白和診斷書成功 `200 {text, source: "bedrock"|"cache"}`；事件文案成功 `200 {items, source}`；失敗或 `LIFE_OFFLINE=1` 沒快取 `503 {error}`，前端改用 fallback。預設模型是 Haiku 4.5（快），`LIFE_MODEL` 可以換。
 
 - `/api/narration`：`{persona: 字串, age, cash, invest, monthlyFlow, debuffs: [字串]}` → 3–5 句開局旁白。
 - `/api/diagnosis`：`{persona, grade, title, endAge, bankrupt, reason, liquid, target, gap, fiAge, choices: [{age, title, label}]}` → 3–5 句毒舌但精準的人生財務診斷書。
+- `/api/events`：`{persona, city, years: [{age, base, effect}]}`（一次最多 12 年）→ `items: [{age, text}]`。`base` 是引擎抽好的日常事件原句、`effect` 是 `describeEffects` 的字串；模型只改寫成貼近人設的一句話（不准有數字、最多 32 字，不合格的那年丟掉）。前端在 Open Finance 匯入時就分批送（6、9、9、9…年），回來的年份把時間軸上的原句換掉，數字效果照接在後面；沒回來的照用原句。事件和數字完全不變，`runLife` 結果一樣。
 
 LLM 規則：台灣繁中；只能引用送進去的數字，不自己算；不推薦個股、不保證報酬；可以講緊急預備金、保障、定期定額紀律、高利活存這類通則。輸入先白名單過濾、字串截長、數字要有限。回應快取在 `cache/llm/<sha256>.json`（key = 種類＋模型＋提示詞），彩排過的劇情現場秒回、斷網也能用。叫 Bedrock 用 `life/bedrock.py`（hackathon profile、全機節流）。
 
