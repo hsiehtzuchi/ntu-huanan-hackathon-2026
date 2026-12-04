@@ -309,3 +309,25 @@ test("the hackathon opening card sits in the first year without shifting anythin
     assert.equal(tl.filter((y) => y.cardId === "hackathon").length, 1);
   }
 });
+
+test("huanan never ends worse than default for the preset personas A, B, C, E", () => {
+  const rng = E.makeRng(11);
+  for (const id of ["A", "B", "C", "E"]) {
+    const p = persona(id);
+    for (let seed = 1; seed <= 40; seed++) {
+      const tl = E.makeTimeline(seed, p, data);
+      const choices = Object.fromEntries(data.cards.map((c) => [c.id, Math.floor(rng() * c.options.length)]));
+      const d = E.runLife(p, "default", tl, choices, data);
+      const h = E.runLife(p, "huanan", tl, choices, data);
+      assert.ok(!h.bankrupt || (d.bankrupt && h.endAge >= d.endAge), `${id} seed ${seed} bankrupt earlier`);
+      if (h.bankrupt === d.bankrupt && h.endAge === d.endAge) assert.ok(h.years.at(-1).liquid >= d.years.at(-1).liquid, `${id} seed ${seed}`);
+    }
+  }
+});
+
+test("huanan pays the cheaper loan rate on debt", () => {
+  const p = persona("A");
+  const st = E.resolveStrategy("huanan", p, A);
+  assert.equal(st.debtRate, A.rates.hnLoan);
+  assert.equal(E.resolveStrategy("default", p, A).debtRate, A.rates.debt);
+});
