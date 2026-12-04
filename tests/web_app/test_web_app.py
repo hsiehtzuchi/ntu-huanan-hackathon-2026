@@ -18,12 +18,13 @@ from line_bot import bot  # noqa: E402
 from web_app import app  # noqa: E402
 
 BANNED = re.compile(r"示範|模擬|乾跑|假資料|demo|測試模式|127\.0\.0\.1|localhost", re.I)
-SECRET_TEXT = "我的帳號 0912345678 老師叫我轉帳"
+SECRET_TEXT = "我的電話 0912345678，華南有哪些防詐服務"
+ASKED = "華南有哪些防詐服務"  # 規則沒中、交大腦的一句
 
 
 def fake_answer(text, uid="web", private=True, allow_model=True, **kw):
     fake_answer.calls.append((text, uid, private, allow_model))
-    return {"text": "回答", "light": "yellow", "category": "投資詐騙", "why": "", "next": "", "answer": "回答",
+    return {"text": "黃燈　有地方怪怪的，先查證\n為什麼：x\n下一步：y\n回答\n來源：https://165.npa.gov.tw/", "light": "yellow", "category": "投資詐騙", "why": "", "next": "", "answer": "回答",
             "sources": [{"title": "165", "url": "https://165.npa.gov.tw/", "fetched": ""}],
             "quick": [], "desk": False, "via": "model", "ms": 1}
 
@@ -33,6 +34,8 @@ def site(monkeypatch):
     fake_answer.calls = []
     monkeypatch.setattr(brain, "answer", fake_answer)
     monkeypatch.setattr(app, "_last", {})
+    monkeypatch.setattr(bot, "_brain_last", {})
+    monkeypatch.delenv("LINE_BRAIN", raising=False)  # conftest 關掉大腦；網站問的要走到大腦（假的）
     servers = []
 
     def start(token=None):
@@ -61,12 +64,12 @@ def test_home_and_ask_pages_served_live_and_dry(site, token):
     for path, must in (("/", "在網站上問"), ("/ask", "/api/ask")):
         code, page = req(url + path)
         assert code == 200 and must in page.decode()
-    assert req(url + "/line_qr.svg")[0] == 404  # 12/04 LINE 條碼拿掉
+    assert req(url + "/line_qr.svg")[0] == 404  # 12/04 LINE 取消（PR #14），加好友條碼拿掉了
 
 
-def test_home_links_ask_not_line():
+def test_home_links_line_and_ask():
     page = (app.STATIC / "home.html").read_text(encoding="utf-8")
-    assert "line.me" not in page and 'href="/ask"' in page
+    assert "line.me" not in page and 'href="/ask"' in page  # 12/04 使用者取消 LINE 機器人
     for name in ("檢查一則訊息", "對帳單截圖", "人物照片"):
         assert name in page
 
@@ -78,20 +81,20 @@ def test_product_pages_have_no_banned_words():
 
 def test_ask_calls_same_brain_private_with_model(site):
     url = site("fake-token")
-    code, out = req(url + "/api/ask", {"text": "老師叫我轉帳", "uid": "abc"})
-    assert code == 200 and json.loads(out)["light"] == "yellow"
-    assert fake_answer.calls == [("老師叫我轉帳", "web:abc", True, True)]
+    code, out = req(url + "/api/ask", {"text": ASKED, "uid": "abc"})
+    assert code == 200 and json.loads(out)["light"] == "yellow" and json.loads(out)["via"] == "model"
+    assert fake_answer.calls == [(ASKED, "web:abc", True, True)]
 
 
 def test_ask_rate_limited_per_source_three_seconds(site, monkeypatch):
     url, t = site(), [100.0]
     monkeypatch.setattr(app, "clock", lambda: t[0])
-    assert req(url + "/api/ask", {"text": "a"})[0] == 200
+    assert req(url + "/api/ask", {"text": ASKED, "uid": "a"})[0] == 200
     t[0] += 1
-    assert req(url + "/api/ask", {"text": "b"})[0] == 429
-    assert req(url + "/api/ask", {"text": "c"}, {"X-Forwarded-For": "1.2.3.4"})[0] == 200  # 別的來源不受影響
+    assert req(url + "/api/ask", {"text": ASKED, "uid": "b"})[0] == 429
+    assert req(url + "/api/ask", {"text": ASKED, "uid": "c"}, {"X-Forwarded-For": "1.2.3.4"})[0] == 200  # 別的來源不受影響
     t[0] += 2.1
-    assert req(url + "/api/ask", {"text": "d"})[0] == 200
+    assert req(url + "/api/ask", {"text": ASKED, "uid": "d"})[0] == 200
     assert len(fake_answer.calls) == 3
 
 
@@ -106,11 +109,9 @@ def test_ask_rejects_too_long(site):
 
 
 def test_ask_lists_each_source_url_once(site, monkeypatch):
-    s = [{"title": "165", "url": "https://165.npa.gov.tw/", "fetched": ""},
-         {"title": "165 反詐騙", "url": "https://165.npa.gov.tw/", "fetched": ""},
-         {"title": "華南", "url": "https://www.hncb.com.tw/", "fetched": ""}]
-    monkeypatch.setattr(brain, "answer", lambda *a, **k: {**fake_answer(*a, **k), "sources": s})
-    code, out = req(site() + "/api/ask", {"text": "你好"})
+    s = "回答\n來源：https://165.npa.gov.tw/\n來源：https://165.npa.gov.tw/\n來源：https://www.hncb.com.tw/"
+    monkeypatch.setattr(brain, "answer", lambda *a, **k: {**fake_answer(*a, **k), "text": s, "light": None})
+    code, out = req(site() + "/api/ask", {"text": ASKED})
     assert [x["url"] for x in json.loads(out)["sources"]] == ["https://165.npa.gov.tw/", "https://www.hncb.com.tw/"]
 
 
@@ -118,7 +119,7 @@ def test_ask_brain_error_gives_friendly_503(site, monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("壞了")
     monkeypatch.setattr(brain, "answer", boom)
-    code, out = req(site() + "/api/ask", {"text": "你好"})
+    code, out = req(site() + "/api/ask", {"text": ASKED})
     assert code == 503 and "165" in json.loads(out)["error"]
 
 

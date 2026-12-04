@@ -30,6 +30,12 @@
   #dock { padding: var(--s-2) 0 max(var(--s-6), env(safe-area-inset-bottom)); background: var(--p-bg); }
   #dock > .col { display: flex; flex-direction: column; gap: var(--s-3); }
   .note { margin: 0; }
+  .talk .msg .ans { white-space: pre-line; }
+  .talk .msg .chart { display: block; max-width: 100%; height: auto; border-radius: var(--r-2, 12px); }
+  .talk .msg .card { display: flex; flex-direction: column; gap: var(--s-3); }
+  .talk .msg .card p { margin: 0; }
+  .talk .msg .card .btn-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .talk .msg .card .btn { min-height: 44px; }
   .side { display: none; }
   @media (min-width: 1200px) {
     /* 照 kit 的 12 欄：對話佔 7 欄，右欄從第 8 欄開始；輸入列橫跨整個容器 */
@@ -123,7 +129,6 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const col = document.querySelector('#log > .col'), SORRY = '連不上小幫手，請稍後再試；急的話先撥 165 反詐騙專線。';
 // 3D 盾牌另外接在 data-fx 掛載點；這頁只派事件：判出燈號 helper:light、打字 helper:typing
 const light = l => { document.documentElement.dataset.light = l || ''; document.dispatchEvent(new CustomEvent('helper:light', {detail: {light: l || null}})); };
-const ASK_LIGHT = {red: '紅燈　很可能是詐騙', yellow: '黃燈　有地方怪怪的，先查證', green: '綠燈　沒看到詐騙的說法'};
 const OPEN = [
   {label: '查一則訊息或網址', run: () => { const q = $('q'); q.value = '幫我看這則訊息是不是詐騙：'; fit(); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }},
   {label: '看對帳單或轉帳截圖', run: () => pick('')},
@@ -135,7 +140,7 @@ const pick = as => { want = as; $('file').click(); };
 const add = node => { col.append(node); node.scrollIntoView({block: 'start', behavior: 'smooth'}); return node; };
 const bot = (cls = '', text = '') => el('div', 'msg bot ' + cls, text);
 // 一次只送一個請求：送出、加號、會送請求的快速鍵一起停用；撥號和連結不送請求，照樣能按
-const busy = on => { inflight = on; [$('send'), $('plus'), ...$('quick').querySelectorAll('button')].forEach(b => { b.disabled = on; }); };
+const busy = on => { inflight = on; [$('send'), $('plus'), ...$('quick').querySelectorAll('button'), ...col.querySelectorAll('.card button')].forEach(b => { b.disabled = on; }); };
 
 function quick(list) {
   $('quick').replaceChildren(...list.map(q => {
@@ -145,7 +150,8 @@ function quick(list) {
       return a;
     }
     const b = el('button', 'btn btn--secondary', q.label || q); b.type = 'button';
-    b.onclick = q.run || (q.as ? () => last && image(last, q.as, true) : () => ask(q));
+    b.onclick = q.run || (q.pick ? () => pick('') : q.postback ? () => ask(q.label, q.postback)
+      : q.as ? () => last && image(last, q.as, true) : () => ask(q.text || q));
     b.disabled = inflight;  // 請求中畫出來的鍵也先停用，等 busy(false) 再開
     return b;
   }));
@@ -161,18 +167,29 @@ function sources(list) {
   return s;
 }
 
-function answer(r) {  // /api/ask：和 LINE 一對一同一支 cs_brain answer()，欄位照它
-  const m = bot(r.desk ? 'desk' : '');
-  if (r.desk) m.append(el('div', 'ttl', '轉華南客服'));
-  if (r.light) {
-    m.append(el('div', 'light ' + r.light, `${ASK_LIGHT[r.light]}，像${r.category}`));
-    m.append(el('p', 'why', '為什麼：' + r.why), el('p', 'why', '下一步：' + r.next));
-  }
-  if (r.answer) m.append(el('p', 'ans', r.answer));
-  if (r.desk) { const a = el('a', 'btn btn--primary call', '撥華南客服 (02)2181-0101'); a.href = 'tel:0221810101'; m.append(a); }
-  if (r.sources.length) m.append(sources(r.sources));
-  add(m); light(r.light);
-  quick(r.desk ? r.quick.filter(q => q.uri !== 'tel:0221810101') : r.quick);  // 轉客服卡裡已有撥號鍵
+function card(c) {  // LINE 的按鈕卡：一句話加幾顆鍵；撥號是連結，能在網站按的 postback 送回 /api/ask
+  const box = el('div', 'card'), row = el('div', 'btn-row');
+  box.append(el('p', '', c.text));
+  row.append(...c.actions.map(x => {
+    if (x.uri) { const a = el('a', 'btn btn--primary', x.label); a.href = x.uri; return a; }
+    const b = el('button', 'btn btn--secondary', x.label); b.type = 'button'; b.disabled = inflight;
+    b.onclick = x.pick ? () => pick('') : x.postback ? () => ask(x.label, x.postback) : () => ask(x.text || x.label);
+    return b;
+  }));
+  box.append(row); return box;
+}
+
+function answer(r) {  // /api/ask：和 LINE 一對一走同一支 bot.handle，messages 是 LINE 要回的那幾則，照順序畫在同一個泡泡
+  const m = bot();
+  r.messages.forEach((x, i) => {
+    if (x.type === 'image') { const img = el('img'); img.src = x.url; img.alt = '線圖'; img.className = 'chart'; m.append(img); return; }
+    if (x.type === 'buttons') return m.append(card(x));
+    let body = x.body;
+    if (!i && r.light) { const [top, ...rest] = body.split('\n'); m.append(el('div', 'light ' + r.light, top)); body = rest.join('\n'); }
+    if (body.trim()) m.append(el('p', 'ans', body.trim()));
+    if (x.sources.length) m.append(sources(x.sources));
+  });
+  add(m); light(r.light); quick(r.quick);
 }
 
 function trade(t) {
@@ -223,11 +240,11 @@ async function image(f, as = '', again = false) {  // 一次一張，5 MB 以內
   } finally { busy(false); $('file').value = ''; }
 }
 
-async function ask(text) {
+async function ask(text, postback) {  // postback：按 LINE 那幾顆鍵（再查一則、已經給了…），text 是鍵上的字
   text = text.trim(); if (!text || inflight) return;  // 還在等上一個回覆，連點或交錯都不再送
-  add(el('div', 'msg me', text)); $('q').value = ''; fit(); busy(true);
+  add(el('div', 'msg me', text)); if (!postback) { $('q').value = ''; fit(); } busy(true);
   try {
-    const res = await fetch('/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text, uid})});
+    const res = await fetch('/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text, uid, postback})});
     const r = await res.json();
     if (!res.ok) throw {friendly: r.error};  // 太快、太長、忙不過來，伺服器給的那句白話
     answer(r);
