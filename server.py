@@ -16,8 +16,9 @@ sys.path.insert(0, ROOT)  # 讓 python3 -I server.py 也找得到 life
 
 from life import story  # noqa: E402
 
-ROUTES = {"/api/narration": "narration", "/api/diagnosis": "diagnosis", "/api/events": "events", "/api/cards": "cards"}
-LISTS = {"events": story.generate_events, "cards": story.generate_cards}  # 回 {items} 的 API
+ROUTES = {"/api/narration": "narration", "/api/diagnosis": "diagnosis", "/api/events": "events", "/api/cards": "cards",
+          "/api/personas": "personas"}
+LISTS = {"events": story.generate_events, "cards": story.generate_cards, "personas": story.generate_personas}  # 回 {items} 的 API
 MAX_BODY = 64 * 1024
 
 

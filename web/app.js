@@ -47,6 +47,7 @@ function readParams() {
   const speed = Number(q.get('speed'));
   return {
     seed,
+    seedGiven: seedRaw !== null && seedRaw !== '',
     speed: Number.isFinite(speed) && speed > 0 ? speed : 700,
     autoplay: q.get('autoplay') === '1',
     persona: q.get('persona'),
@@ -125,7 +126,9 @@ async function boot() {
   }
   S.fallback = await fetchJson('./data/fallback.json', null);
   wireStaticButtons();
+  preparePresets();
   renderPersonas();
+  loadPersonaTexts();
   buildLifeSettings();
   const okIds = [...S.data.personas.slice(0, PRESET_COUNT).map((p) => p.id), CUSTOM_ID];
   // 網址指定 C、D、E 這類沒放在開局的人設也照樣能跑，彩排用
@@ -189,6 +192,71 @@ function applyLifeSettings() {
 // ---------- screen 1: persona select ----------
 const PRESET_COUNT = 2; // 開局只放前兩個預設人設，第三格是自訂；其他人設留在 personas.json 給測試和 sweep 用
 const CUSTOM_ID = 'custom';
+
+// 預設人設的數字每次開頁在原本附近抽一組（月薪、存款、房租一起動，彼此還是相稱）；
+// 網址有 ?seed= 是彩排或上台，數字照 personas.json，命運和 README 寫的結果才對得上
+function jitterPersona(p) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  const round = (v, step) => Math.round(v / step) * step;
+  const age = Math.max(20, p.age + Math.floor(r(-1, 3)));
+  const salary = round(p.salary * r(0.85, 1.2), 1000);
+  const cash = Math.max(10000, round(p.cash * r(0.6, 1.5), 10000));
+  const invest = p.invest > 0 ? Math.max(10000, round(p.invest * r(0.6, 1.5), 10000)) : 0;
+  const rent = round(p.rent * r(0.85, 1.2), 500);
+  const living = Math.max(12000, Math.min(round(p.living * r(0.9, 1.1), 1000), round(salary - rent, 1000)));
+  // 帳戶按比例縮放，最後一個帳戶吸收四捨五入的差額，加總才會等於現金＋投資
+  const scaleAccounts = (accs, total, old) => accs.map((a, i) => ({ ...a,
+    balance: i < accs.length - 1 ? round(a.balance * total / (old || 1), 1000)
+      : total - accs.slice(0, -1).reduce((t, x) => t + round(x.balance * total / (old || 1), 1000), 0) }));
+  return {
+    ...p,
+    age,
+    salary,
+    ...(p.graduate ? { graduate: { age: age + 1, salary: round(p.graduate.salary * r(0.9, 1.15), 1000) } } : {}),
+    cash,
+    invest,
+    rent,
+    living,
+    spendRatio: Math.min(1, Math.max(0.5, Math.round((p.spendRatio + r(-0.05, 0.05)) * 100) / 100)),
+    accounts: [...scaleAccounts(p.accounts.filter((a) => !a.invest), cash, p.cash),
+      ...scaleAccounts(p.accounts.filter((a) => a.invest), invest, p.invest)],
+  };
+}
+
+function fillPersonaTpl(tpl, p) {
+  const vals = { age: String(p.age), salary: fm(p.salary), cash: fm(p.cash), invest: fm(p.invest) };
+  return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m));
+}
+
+function preparePresets() {
+  S.data.personas = S.data.personas.map((p, i) => {
+    if (i >= PRESET_COUNT) return p;
+    const q = S.params.seedGiven ? p : jitterPersona(p);
+    return { ...q, label: fillPersonaTpl(q.labelTpl || q.label, q), blurb: fillPersonaTpl(q.blurbTpl || q.blurb, q) };
+  });
+}
+
+// 模型只寫身分和一句介紹，數字照上面抽好的；沒回來就一直用模板文字
+async function loadPersonaTexts() {
+  const presets = S.data.personas.slice(0, PRESET_COUNT);
+  const body = await postApi('/api/personas', {
+    personas: presets.map((p) => ({ id: p.id, age: p.age, salary: p.salary, graduateSalary: p.graduate ? p.graduate.salary : 0,
+      cash: p.cash, invest: p.invest, rent: p.rent, living: p.living, spendRatio: p.spendRatio, holding: p.holding, city: p.city || '' })),
+  });
+  if (!body) return;
+  for (const it of body.items) {
+    const i = S.data.personas.findIndex((p) => p.id === it.id);
+    if (i < 0 || i >= PRESET_COUNT || typeof it.title !== 'string' || typeof it.blurb !== 'string') continue;
+    // 換成新物件：已經開局的 S.persona 還是原本那個，不會半路改名
+    const p = { ...S.data.personas[i], label: `${S.data.personas[i].age} 歲${it.title}`, blurb: it.blurb };
+    S.data.personas[i] = p;
+    const node = document.querySelector(`.persona-card[data-id="${p.id}"]`);
+    if (!node) continue;
+    node.querySelector('.persona-label').textContent = p.label;
+    node.querySelector('.persona-blurb').textContent = p.blurb;
+    node.title = 'AI 依這組數字寫的人設介紹，數字由遊戲抽好';
+  }
+}
 
 function renderPersonas() {
   const list = $('persona-list');

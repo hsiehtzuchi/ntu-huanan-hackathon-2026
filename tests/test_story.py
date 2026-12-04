@@ -164,3 +164,23 @@ def test_cards_cache_and_offline(tmp_path):
     assert src2 == "cache" and items2 == items and len(calls) == 1
     with pytest.raises(story.StoryError):
         story.generate_cards(dict(CARDS, persona="別人"), offline=True, cache_dir=str(tmp_path), model_name="m")
+
+
+PERSONAS = {"personas": [
+    {"id": "A", "age": 24, "salary": 65000, "cash": 200000, "invest": 0, "rent": 15000, "living": 33000,
+     "spendRatio": 0.95, "holding": "diversified", "city": "臺北市", "label": "不該送"},
+    {"id": "B", "age": 22, "salary": 28000, "graduateSalary": 36000, "cash": 20000, "invest": 150000,
+     "rent": 8000, "living": 18000, "spendRatio": 0.9, "holding": "single", "city": "新北市"},
+]}
+
+
+def test_personas_prompt_and_parse():
+    c = story.sanitize_personas(PERSONAS)
+    assert "label" not in c["personas"][0] and c["personas"][0]["graduateSalary"] == 0
+    p = story.build_personas_prompt(c)
+    assert "6.5 萬" in p and "明年畢業後月薪 3.6 萬" in p and "全押單一標的" in p and "95%" in p and "不該送" not in p
+    out = '[{"id": "A", "title": "台北租屋的工程師", "blurb": "薪水進帳就像過路財神。"},' \
+          '{"id": "B", "title": "大學生", "blurb": "存款 15 萬全押一檔"}, {"id": "Z", "title": "x", "blurb": "y"}]'
+    assert story.parse_personas(out, ["A", "B"]) == [{"id": "A", "title": "台北租屋的工程師", "blurb": "薪水進帳就像過路財神"}]
+    with pytest.raises(story.StoryError):
+        story.sanitize_personas({"personas": [{}]})
