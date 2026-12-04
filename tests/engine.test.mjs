@@ -56,7 +56,8 @@ test("scripted crash ages get the scripted return", () => {
   const s = stateAt(p, strat, 45, { invest: 1_000_000, cash: 500_000 });
   const out = E.simulateYear(s, strat, plainYear(45, tl.find((t) => t.age === 45).z), null, data);
   close(out.state.invest, 1_000_000 * (1 + A.market.scripted["45"] - A.inflation));
-  assert.ok(out.log.notes.some((n) => n.includes("下跌 32%")));
+  const drop = Math.round((A.inflation - A.market.scripted["45"]) * 100);
+  assert.ok(out.log.notes.some((n) => n.includes(`下跌 ${drop}%`)));
 });
 
 test("interactive loop equals runLife", () => {
