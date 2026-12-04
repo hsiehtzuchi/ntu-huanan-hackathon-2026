@@ -58,16 +58,15 @@ def req(url, data=None, headers=None):
 @pytest.mark.parametrize("token", [None, "fake-token"])
 def test_home_and_ask_pages_served_live_and_dry(site, token):
     url = site(token)
-    for path, must in (("/", "加 LINE 好友"), ("/ask", "/api/ask")):
+    for path, must in (("/", "在網站上問"), ("/ask", "/api/ask")):
         code, page = req(url + path)
         assert code == 200 and must in page.decode()
-    code, svg = req(url + "/line_qr.svg")
-    assert code == 200 and b"<svg" in svg
+    assert req(url + "/line_qr.svg")[0] == 404  # 12/04 LINE 條碼拿掉
 
 
-def test_home_links_line_and_ask():
+def test_home_links_ask_not_line():
     page = (app.STATIC / "home.html").read_text(encoding="utf-8")
-    assert "https://line.me/R/ti/p/@555msalb" in page and 'href="/ask"' in page
+    assert "line.me" not in page and 'href="/ask"' in page
     for name in ("檢查一則訊息", "對帳單截圖", "人物照片"):
         assert name in page
 

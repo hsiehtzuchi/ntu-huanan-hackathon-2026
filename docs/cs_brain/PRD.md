@@ -3,7 +3,7 @@
 2026-12-03 第 1 輪寫。來源：work/loops/cs-brain/BRIEF.md。
 
 ## 放在華南哪裡、和誰不同、會改哪個數字（第 8 輪，畫面上的說明卡寫一樣的內容）
-- 放在哪裡：華南 LINE 官方帳號的一對一對話和官網客服。家人群組裡只跑本機規則，不送模型。
+- 放在哪裡：官網客服；12/04 起 LINE 官方帳號入口取消。家人群組裡只跑本機規則，不送模型。
 - 和誰不同：165 防詐客服在打詐儀錶板上回答詐騙問題，不知道客戶正要去銀行辦什麼，出處 https://165.npa.gov.tw/#/article/A/1747 ；國泰世華阿發只答本行官網相關的服務，個人交易轉真人，出處 https://www.cathay-cube.com.tw/cathaybk/personal/digital-service/intro/chatbot 原文第 187、203 行，在 work/研究/R6_kb_raw/c_cathay_bot.md，c_ 頁只當比較出處，不進知識庫。這裡是在客戶問銀行的事的那一刻，認出他是被詐騙方教著來問的，例如老師叫他調高額度、教他行員問就說是繳學費。
 - 華南的數字：華南銀行信用卡 24 小時監控，112 年度到發文時擋下超過 5,000 筆偽冒交易，防堵可能損失 7.2 億元。出處 k_hnfhc_6no 第 40 行，https://www.hnfhc.com.tw/HNFHC/info/d_in.do?id=577ea522c20000011e7a 。這是 112 年度的數字，不是今年。
 - 我們跑出來的數字，考題在 tests/cs_brain/probes_coached.json，由 tests/cs_brain/test_bank_r6.py 重跑鎖住：

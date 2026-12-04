@@ -5,12 +5,12 @@
 一對一沒中規則、也不用問一句的，交給 cs_brain 回答附出處：本機知識庫加 Bedrock 模型，送前遮個資，8 秒沒回退回本機答案；LINE_BRAIN=0 關掉，回 PRIVATE_MISS。
 金鑰只讀環境變數 LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN；沒有存取權杖就乾跑，要送的內容放進 Api.sent。
 擋錢：POST /bank 收華南那邊的匯款和改規則事件，照 src/guard/rules.py 判斷，擋下就推播給綁定的家人。
-家人：阿嬤一對一打綁定家人拿 6 碼，家人打這 6 碼就綁好，存在 LINE_BIND_FILE，預設 ~/.config/line/family.json；沒綁過用 LINE_FAMILY_USER_ID。有 LINE_OWNER_USER_ID 就只有那位能拿碼。
+家人：用 LINE_FAMILY_USER_ID；綁定碼功能 12/04 隨 LINE 機器人一起拿掉。
 網銀頁：GET /guard.html?bot=1&key=… 同源出頁，GET /bank/<編號> 給頁面問狀態，key 每次開機亂數，只印在終端機。
 梗圖：群組紅燈第二則的動圖是 GET /meme.png，有 LINE_MEME_APNG 用那張，沒有用 demo/web/meme_placeholder.png。
 用法：LINE_GROUP_MODE=1 python3 -I src/line_bot/bot.py [埠]   預設 8774，只聽 127.0.0.1，對外由通道轉進來。
 群組：LINE_GROUP_MODE=1 才看群組文字和圖片、紅燈才在群組出聲；沒設群組完全不出聲，Demo 要設。
-乾跑時 http://127.0.0.1:8774/line_group.html 是仿 LINE 群組頁；/ 和 /ask 是網站，歸 src/web_app，頁面的動作打 POST /demo，走同一支 handle 和 bank。
+/ 和 /ask 這些是網站，歸 src/web_app；仿 LINE 群組頁 12/04 拿掉，POST /demo 留著沒有頁面在打。
 """
 import base64
 import hashlib
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import site_check  # noqa: E402
 import verdict  # noqa: E402
 from guard import rules  # noqa: E402
-from line_bot import bind, sass, statement, talk  # noqa: E402
+from line_bot import sass, statement, talk  # noqa: E402
 from line_bot.check_page import NAME, check_page, day, fmt  # noqa: E402
 from web_app import app as web_app  # noqa: E402
 
@@ -348,9 +348,6 @@ class Guard:
         self.family, self.owner, self.rule = family, owner, rule
         self.bind_file, self.codes, self.bad, self.owner_id = bind_file, {}, {}, owner_id  # codes：綁定碼 → (阿嬤, 發碼時間)；bad：誰 → 打錯的時間
         self.fixed_owner = owner_id  # LINE_OWNER_USER_ID：寫死的阿嬤，沒綁過也只有她能拿碼
-        got = bind.load(bind_file) if bind_file else (None, None)
-        if got[1] and owner_id in (None, got[0]):  # 綁過家人就用綁的，LINE_FAMILY_USER_ID 只當備援；不是寫死的阿嬤綁的不算
-            self.owner_id, self.family = got
         self.key = secrets.token_urlsafe(16)  # 網銀頁打 /bank 的鑰匙，瀏覽器拿不到頻道密鑰簽名；開機印在終端機一次，不進 log
         self.show_follow = show_follow  # 上線時抄女兒編號用：下一個加好友的人編號印在終端機一次，不進 log
         self.known, self.holds, self.notified = {}, {}, {}  # notified：群組 → 上次通知家人的時間
@@ -558,30 +555,6 @@ def send(api, event, messages, clock):
         api.post("/v2/bot/message/push", {"to": _target(event["source"]), "messages": messages})
 
 
-def on_bind(e, api, clock, guard, text):
-    """一對一打綁定家人或 6 碼才處理，回 True；綁定檔只寫編號和時間。"""
-    who, w = (e.get("source") or {}).get("userId"), bind.words(text)
-    if w == bind.ASK:
-        mine = guard.owner_id in (None, who)  # 有主人以後只有主人能換家人
-        say = bind.GIVE.format(c=bind.give(guard.codes, who, clock())) if mine else bind.OWNED
-    elif bind.is_code(w):
-        say, owner = bind.redeem(guard, w, who, clock())
-        if owner:
-            old, guard.owner_id, guard.family = guard.family, owner, who
-            guard.codes.clear()  # 有主人以前別人拿的碼一起作廢；主人一次只有一組，剛用掉
-            if old and old != who:  # 舊家人知道自己被換掉，不是本人換的會打電話問
-                api.post("/v2/bot/message/push", {"to": old, "messages": [
-                    {"type": "text", "text": bind.OLD_FAMILY.format(o=guard.owner)}]})
-            if guard.bind_file:
-                bind.save(guard.bind_file, owner, who, clock())
-            api.post("/v2/bot/message/push", {"to": owner, "messages": [{"type": "text", "text": bind.DONE_OWNER}]})
-    else:
-        return False
-    send(api, e, [{"type": "text", "text": say.format(o=guard.owner)}], clock)
-    log.info("event=bind")
-    return True
-
-
 GROUP_CALL_RE = re.compile(r"(?:小幫手)?\s*(說明|怎麼用|你是誰|小幫手|help)[\s!！?？。.]*", re.I)  # 群組不認你好、早安、謝謝，長輩天天打
 
 
@@ -602,8 +575,6 @@ def on_event(e, api, clock, guard):
     elif kind == "leave":
         return on_leave(e, api, guard)
     elif kind == "message" and msg.get("type") == "text":
-        if private and on_bind(e, api, clock, guard, msg.get("text", "")):
-            return
         t = msg.get("text", "")
         case = judge_text(t, private)
         # 求救不給燈號，判不出來的事不說沒事；話術亮燈又說錢已經出去也算（評審第 29 輪第 3 件）
@@ -855,8 +826,6 @@ def on_postback(e, api, clock, guard):
                else [{"type": "text", "text": sos_steps(q.get("how"))}, SOS_CARD])
         send(api, e, say, clock)
         return sos_family(api, guard, e, clock()) if act == "sos" else None
-    if act == "bind":  # 圖文選單的綁定家人；群組裡按不給碼，免得碼貼在群組
-        return on_bind(e, api, clock, guard, bind.ASK) if (e.get("source") or {}).get("type") == "user" else None
     if act == "notify_family":
         say = notify_family(api, guard, _target(e.get("source") or {}), clock(), "貼了 165 列為涉詐的網址")
         return send(api, e, [{"type": "text", "text": say}], clock)
@@ -929,8 +898,7 @@ def page_files():
 @cache
 def web_files():
     """乾跑時 GET 給得出的檔：仿 LINE 群組頁、它用的背景和玻璃、示範圖。白名單以外一律 404。"""
-    page = WEB / "line_group.html"
-    return {"/": page, "/line_group.html": page, "/bg.jpg": WEB / "bg.jpg",
+    return {"/bg.jpg": WEB / "bg.jpg",
             "/vendor/liquid-glass.js": WEB / "vendor" / "liquid-glass.js",
             **{f"/cases/{p.name}": p for p in CASES.glob("*.png")}}
 
