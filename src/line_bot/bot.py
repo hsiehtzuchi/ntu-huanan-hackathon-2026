@@ -1,6 +1,7 @@
 """LINE 群組防詐機器人：收 webhook、驗簽章、看文字網址和對帳單截圖，可疑才在群組出聲。
 
 只用標準庫。群組訊息只在記憶體裡看，不寫檔、不進 log、不送 AWS：這支不 import bedrock_client。
+群組紅燈第一則交給 line_bot/sass.py 寫陰陽怪氣版，送 Bedrock 的只有本機算好的價格和 165 網域，不送原訊息和圖。
 一對一沒中規則、也不用問一句的，交給 cs_brain 回答附出處：本機知識庫加 Bedrock 模型，送前遮個資，8 秒沒回退回本機答案；LINE_BRAIN=0 關掉，回 PRIVATE_MISS。
 金鑰只讀環境變數 LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN；沒有存取權杖就乾跑，要送的內容放進 Api.sent。
 擋錢：POST /bank 收華南那邊的匯款和改規則事件，照 src/guard/rules.py 判斷，擋下就推播給綁定的家人。
@@ -37,7 +38,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import site_check  # noqa: E402
 import verdict  # noqa: E402
 from guard import rules  # noqa: E402
-from line_bot import bind, statement, talk  # noqa: E402
+from line_bot import bind, sass, statement, talk  # noqa: E402
 from line_bot.check_page import NAME, check_page, day, fmt  # noqa: E402
 from web_app import app as web_app  # noqa: E402
 
@@ -494,7 +495,12 @@ def sos_red(case, t=""):
 
 
 def roast(case):
-    """群組紅燈第一則：冷面打臉，只講訊息和證據，不說誰是詐騙。"""
+    """群組紅燈第一則：先試 sass 的陰陽怪氣版，不行就用下面的固定句。"""
+    return sass.say(case, roast_fixed(case))
+
+
+def roast_fixed(case):
+    """冷面打臉的固定句，只講訊息和證據，不說誰是詐騙。"""
     bad = next((t for t in case.get("trades") or [] if t.get("ok") is False), None)
     if bad:
         low = bad["price"] < bad["low"]
