@@ -84,7 +84,7 @@ open deck/index.html               # 5 頁簡報，方向鍵換頁
 ### 計算與敘事分離
 
 - 錢全部由 `web/engine.js` 算：純函式、同 seed 同結果，在瀏覽器裡跑，不連網。金額都換算成今天的錢（實質）。
-- LLM 只用兩次：開局旁白、結算診斷書。送去的數字都是引擎算好的，提示詞要求不能自己算、不推薦個股、不保證報酬。回應存在 `cache/llm/`，彩排過的劇情現場秒回。Bedrock 要想十幾秒，畫面先放本地文案，寫好再換。
+- LLM 只寫字：開局旁白、日常事件和關鍵卡的文案（依人設改寫，數字照原文）、結算診斷書。送去的數字都是引擎算好的，提示詞要求不能自己算、不推薦個股、不保證報酬。回應存在 `cache/llm/`，彩排過的劇情現場秒回。Bedrock 要想十幾秒，畫面先放本地文案，寫好再換。
 - Bedrock 憑證照 AWS 預設順序找（環境變數 → `~/.aws` → EC2 的 IAM role），金鑰不在 repo；環境裡沒設任何憑證、本機又有 `~/.aws` 的 `hackathon` profile 時自動用它。每次叫之前排 `/tmp/hackathon_bedrock_slot.lock` 的全機節流，這台機器每 2 秒最多一次（全隊額度每秒 1 次）。
 - Open Finance 匯入畫面是模擬資料，畫面上有標「模擬整合多行資產」。對照開放銀行三個階段：第一階段公開利率（SnY）、第二階段跨行帳戶（模擬匯入）、第三階段交易（結算按鈕，模擬串接）。
 
@@ -96,7 +96,7 @@ open deck/index.html               # 5 頁簡報，方向鍵換頁
 | `web/app.js`、`web/plot.js`、`web/index.html`、`web/style.css` | 單頁 App 和 SVG 折線圖 |
 | `web/data/assumptions.json` | 利率、通膨、房價、保險、退休目標的假設；標「假設」的上台前要確認 |
 | `web/data/personas.json`、`cards.json`、`events.json`、`fallback.json` | 人設、8 張關鍵卡（每局抽最多 7 張）、日常事件、斷網文案 |
-| `server.py`、`life/story.py`、`life/bedrock.py` | 靜態檔、`/api/narration`、`/api/diagnosis`、快取、叫 Bedrock |
+| `server.py`、`life/story.py`、`life/bedrock.py` | 靜態檔、`/api/narration`、`/api/diagnosis`、`/api/events`、`/api/cards`、快取、叫 Bedrock |
 | `Dockerfile`、`deploy/deploy.sh` | 部署到 us-west-2 的 EC2，見下面「部署」 |
 | `deck/index.html`、`docs/講稿.md`、`docs/QA.md` | 簡報、3 分鐘講稿、評審 QA（【待填】的數字彩排後補） |
 

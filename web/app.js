@@ -400,6 +400,7 @@ function enterGame(persona) {
   S.strategy = E.resolveStrategy('default', persona, data.assumptions);
   S.timeline = E.makeTimeline(S.params.seed, persona, data);
   S.choices = {};
+  S.shownCards = {};
   S.sim = E.createState(persona, S.strategy, data.assumptions);
   S.result = null;
   S.huanan = null;
@@ -664,7 +665,7 @@ async function startLife() {
     const { state, log } = S.E.simulateYear(S.sim, S.strategy, year, choice, S.data);
     S.sim = state;
     const snap = S.E.snapshot(state);
-    appendLog(withEventText(log, year));
+    appendLog(withCardText(withEventText(log, year)));
     appendWageFact(log.age, snap.salary);
     S.chart.addPoint('red', { x: snap.age, y: snap.liquid });
     updateStatus(snap);
@@ -719,6 +720,7 @@ function prefetchEventTexts(persona) {
   S.eventToken = token;
   S.eventTexts = new Map();
   const tl = S.E.makeTimeline(S.params.seed, persona, S.data);
+  prefetchCardTexts(persona, tl, token); // 卡片比日常事件重要，先排進 Bedrock 節流
   const years = [];
   for (const y of tl) {
     const ev = !y.cardId && y.eventId && S.data.events.find((e) => e.id === y.eventId);
@@ -746,6 +748,63 @@ function withEventText(log, year) {
   return { ...log, text: t + (rest && !rest.startsWith('。') ? `。${rest}` : rest), ai: true };
 }
 
+// ----- 關鍵卡文案（LLM）-----
+// 卡片哪年出現、選了錢怎麼變都由引擎和 cards.json 決定；模型只依人設改寫文字，原文的數字由伺服器原封不動填回。
+// 第一批只送前兩張，比較快回來；卡片打開那一刻還沒回來就用原文，打開後就不再換，免得選到一半字變了。
+const CARD_CHUNKS = [2, 3, 3];
+
+function prefetchCardTexts(persona, tl, token) {
+  S.cardTexts = new Map();
+  const ids = [...new Set(tl.filter((y) => y.cardId).map((y) => y.cardId))];
+  const cards = ids.map(cardById).filter((c) => c && !c.opening);
+  let i = 0;
+  for (const n of CARD_CHUNKS) {
+    const batch = cards.slice(i, i + n);
+    i += n;
+    if (!batch.length) break;
+    postApi('/api/cards', {
+      persona: persona.label,
+      city: persona.city || '',
+      cards: batch.map((c) => ({ id: c.id, title: c.title, text: c.text, options: c.options.map((o) => ({ label: o.label, result: o.result })) })),
+    }).then((body) => {
+      if (!body || S.eventToken !== token) return;
+      for (const it of body.items) {
+        const card = it && cardById(it.id);
+        const ok = card && typeof it.title === 'string' && typeof it.text === 'string' && Array.isArray(it.options)
+          && it.options.length === card.options.length
+          && it.options.every((o) => o && typeof o.label === 'string' && typeof o.result === 'string');
+        if (ok) S.cardTexts.set(it.id, { title: it.title, text: it.text, options: it.options, ai: true });
+      }
+    });
+  }
+}
+
+// 這張卡畫面上用的字：打開過就固定用那一版，時間軸、兩個宇宙比對、診斷書都跟著它
+function cardView(card) {
+  if (!S.shownCards[card.id]) S.shownCards[card.id] = (S.cardTexts && S.cardTexts.get(card.id)) || card;
+  return S.shownCards[card.id];
+}
+
+// 引擎的卡片日誌是「標題：選項。結果」接著數字；把開頭那段換成畫面上那一版
+function withCardText(log) {
+  const year = S.timeline.find((y) => y.age === log.age);
+  const card = year && year.cardId && cardById(year.cardId);
+  const view = card && S.shownCards[card.id];
+  if (!view || view === card) return log;
+  for (let i = 0; i < card.options.length; i++) {
+    const orig = `${card.title}：${card.options[i].label}。${card.options[i].result}`;
+    if (log.text.startsWith(orig)) {
+      const text = `${view.title}：${view.options[i].label}。${view.options[i].result}` + log.text.slice(orig.length);
+      return { ...log, text, ai: true };
+    }
+  }
+  return log;
+}
+
+function withCardLogs(result) {
+  return { ...result, logs: result.logs.map(withCardText) };
+}
+
 function cardById(id) {
   return S.data.cards.find((c) => c.id === id);
 }
@@ -753,9 +812,10 @@ function cardById(id) {
 function askCard(year, runId) {
   const card = cardById(year.cardId);
   if (!card) return Promise.resolve(0);
+  const view = cardView(card);
   $('card-age').textContent = `${year.age} 歲 · 關鍵抉擇`;
-  $('card-title').textContent = card.title;
-  $('card-text').textContent = card.text;
+  $('card-title').textContent = view.title;
+  $('card-text').textContent = view.text;
   renderRefs($('card-refs'), []);  // 現實中的機率等選完、這一年過了才揭曉
   const fx = safeDescribe(card.effects, S.sim && S.sim.salary);
   $('card-effects').textContent = fx ? `本年：${fx}` : '';
@@ -771,7 +831,7 @@ function askCard(year, runId) {
   void $('life-card').offsetWidth;
   $('life-card').classList.add('card-enter');
   return new Promise((resolve) => {
-    card.options.forEach((opt, i) => {
+    view.options.forEach((opt, i) => {
       const b = h('button', `btn option option-${i}`);
       b.type = 'button';
       b.appendChild(h('span', 'option-key', String.fromCharCode(65 + i)));  // A、B、C、D…，選項幾個都標得對
@@ -785,7 +845,7 @@ function askCard(year, runId) {
 
 function showCardOutcome(year, choice, before, after, runId) {
   const card = cardById(year.cardId);
-  const opt = card && card.options[choice];
+  const opt = card && cardView(card).options[choice];
   show($('card-options'), false);
   show($('card-peek'), false);
   $('card-result-text').textContent = opt ? `你選了「${opt.label}」。${opt.result}` : '';
@@ -902,7 +962,12 @@ function diagnosisPayload(result) {
     target: result.target,
     gap: result.gap,
     fiAge: result.fiAge,
-    choices: (result.choices || []).map((c) => ({ age: c.age, title: c.title, label: c.label })),
+    choices: (result.choices || []).map((c) => {
+      const card = cardById(c.cardId);
+      const view = card && S.shownCards[card.id];
+      const i = card ? card.options.findIndex((o) => o.label === c.label) : -1;
+      return view && i >= 0 ? { age: c.age, title: view.title, label: view.options[i].label } : { age: c.age, title: c.title, label: c.label };
+    }),
   };
 }
 
@@ -978,7 +1043,7 @@ async function rerunHuanan(btn) {
   }
   if (runId !== S.runId) return;
   renderComparison(S.result, S.huanan);
-  showUniverses(S.result, S.huanan);
+  showUniverses(withCardLogs(S.result), withCardLogs(S.huanan));
 }
 
 // 重開華南配置之後，人生時間軸換成兩個宇宙並排；可以切回只看原本的逐年紀錄
