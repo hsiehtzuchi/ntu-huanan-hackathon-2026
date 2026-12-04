@@ -38,7 +38,14 @@
       24,
       28
     ],
-    "required": true
+    "required": true,
+    "ref": [
+      {
+        "fact": "115 年工業及服務業平均年終獎金 1.70 個月；電子零組件製造業 2.97 個月。",
+        "source": "中央社報導，引述主計總處（新聞轉述）",
+        "url": "https://money.udn.com/money/story/5612/9443738"
+      }
+    ]
   },
   {
     "id": "housing",
@@ -78,6 +85,13 @@
     "ages": [
       30,
       36
+    ],
+    "ref": [
+      {
+        "fact": "115 年第 2 季全國住宅價格中位數 1,000 萬元、房價所得比 9.69 倍、房貸負擔率 42.37%。",
+        "source": "內政部 房價負擔能力統計",
+        "url": "https://pip.moi.gov.tw/Upload/CustomFile/Doc/115Q2%E6%88%BF%E5%83%B9%E8%B2%A0%E6%93%94%E8%83%BD%E5%8A%9B%E7%99%BC%E5%B8%83%E5%85%A7%E5%AE%B9.pdf"
+      }
     ]
   },
   {
@@ -108,7 +122,19 @@
       33,
       44
     ],
-    "required": true
+    "required": true,
+    "ref": [
+      {
+        "fact": "112 年全國新發生癌症 13 萬 8,051 人，平均每 3 分 48 秒有 1 人罹癌。",
+        "source": "衛生福利部 癌症登記",
+        "url": "https://mohw.gov.tw/cp-2704-84987-1.html"
+      },
+      {
+        "fact": "健保只給付部分達文西手術的手術費，其餘手術費和特材要自費，住院和麻醉仍由健保給付。",
+        "source": "衛生福利部（健保署）",
+        "url": "https://mohw.gov.tw/cp-16-72990-1.html"
+      }
+    ]
   },
   {
     "id": "crash",
@@ -147,7 +173,14 @@
       50
     ],
     "required": true,
-    "huananNote": "華南自動平衡：扣款不中斷，低點照樣買進"
+    "huananNote": "華南自動平衡：扣款不中斷，低點照樣買進",
+    "ref": [
+      {
+        "fact": "台股含息報酬：2008 年 -43%，2009 年 +83%，2010 年 +14%。",
+        "source": "臺灣證券交易所 發行量加權股價報酬指數",
+        "url": "https://www.twse.com.tw/zh/indices/taiex/mfi94u.html"
+      }
+    ]
   },
   {
     "id": "elder_care",
@@ -156,11 +189,11 @@
     "text": "爸爸中風，需要有人 24 小時照顧。",
     "options": [
       {
-        "label": "請外籍看護，每月自付 2.5 萬",
+        "label": "請外籍看護，每月約 2.8 萬",
         "result": "工作保住了，每個月多一筆固定支出，連續 6 年。",
         "effects": {
           "recurring": {
-            "monthly": 25000,
+            "monthly": 28000,
             "years": 6,
             "label": "外籍看護"
           },
@@ -179,11 +212,11 @@
         }
       },
       {
-        "label": "和兄弟姊妹分攤，每月出 1.2 萬",
+        "label": "和兄弟姊妹分攤看護，每月出 1.4 萬",
         "result": "電話裡吵了幾次，最後還是談成了。",
         "effects": {
           "recurring": {
-            "monthly": 12000,
+            "monthly": 14000,
             "years": 6,
             "label": "分攤看護"
           },
@@ -194,6 +227,18 @@
     "ages": [
       48,
       58
+    ],
+    "ref": [
+      {
+        "fact": "114 年 6 月外籍家庭看護工平均經常性薪資 2.1 萬元，含加班費共 2.4 萬元。",
+        "source": "勞動部 移工管理及運用調查",
+        "url": "https://www.mol.gov.tw/1607/1632/1633/87456/"
+      },
+      {
+        "fact": "雇主每月另付就業安定費 2,000 元、健保約 1,384 元。",
+        "source": "自由時報報導，引述勞動部（新聞轉述）",
+        "url": "https://ec.ltn.com.tw/article/breakingnews/5170773"
+      }
     ]
   },
   {
@@ -239,6 +284,18 @@
           "happiness": 6
         }
       }
+    ],
+    "ref": [
+      {
+        "fact": "114 年全國結婚登記 10 萬 4,376 對，比 113 年少 15.2%。",
+        "source": "內政部 內政統計通報",
+        "url": "https://www.moi.gov.tw/News_Content.aspx?n=9&s=339254"
+      },
+      {
+        "fact": "114 年初婚平均年齡：臺北市男 34.8、女 33.0 歲；新北市男 34.2、女 32.2 歲。",
+        "source": "內政部戶政司 各縣市初婚者平均年齡",
+        "url": "https://data.gov.tw/dataset/160207"
+      }
     ]
   },
   {
@@ -274,6 +331,18 @@
         "effects": {
           "happiness": 2
         }
+      }
+    ],
+    "ref": [
+      {
+        "fact": "114 年警政署受理投資詐欺 58,675 件。",
+        "source": "內政部警政署",
+        "url": "https://www.npa.gov.tw/ch/app/data/doc?module=wg057&detailNo=1488707994689474560&type=s"
+      },
+      {
+        "fact": "2025 年假投資詐騙財損 451 億元，平均每件約 155 萬元。",
+        "source": "TVBS 報導，引述 165 打詐儀錶板（新聞轉述）",
+        "url": "https://news.tvbs.com.tw/local/3100279"
       }
     ]
   },
@@ -318,6 +387,18 @@
           },
           "happiness": 8
         }
+      }
+    ],
+    "ref": [
+      {
+        "fact": "勞退新制資遣費每滿 1 年給半個月平均工資，最多 6 個月；3 個月要做滿 6 年。",
+        "source": "勞工退休金條例第 12 條",
+        "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030020&flno=12"
+      },
+      {
+        "fact": "115 年 10 月失業率 3.35%，失業者平均找了 20.3 週。",
+        "source": "行政院主計總處 就業失業統計",
+        "url": "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236878/257844d3-697f-4454-af4f-05c3fa6d34b2.pdf"
       }
     ]
   }
