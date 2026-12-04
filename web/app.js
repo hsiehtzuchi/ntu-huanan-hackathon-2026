@@ -581,7 +581,7 @@ function renderIntroStage(persona) {
   stage.replaceChildren();
   const box = h('div', 'panel intro-stage');
   box.appendChild(h('div', 'intro-who', persona.label));
-  box.appendChild(h('div', 'intro-blurb', `${persona.blurb}。從 ${persona.age} 歲快轉到 ${S.data.assumptions.retireAge} 歲，途中有 ${S.timeline.filter((y) => y.cardId).length} 個關鍵抉擇。`));
+  box.appendChild(h('div', 'intro-blurb', `${persona.blurb}。從 ${persona.age} 歲快轉到 ${S.data.assumptions.retireAge} 歲，途中有 ${S.timeline.filter((y) => y.cardId && !(cardById(y.cardId) || {}).opening).length} 個關鍵抉擇。`));
   const row = h('div', 'btn-row');
   const start = h('button', 'btn btn-primary btn-big', '開始人生 ▶');
   start.type = 'button';

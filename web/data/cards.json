@@ -401,5 +401,42 @@
         "url": "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236878/257844d3-697f-4454-af4f-05c3fa6d34b2.pdf"
       }
     ]
+  },
+  {
+    "id": "hackathon",
+    "opening": true,
+    "title": "華南黑客松",
+    "text": "臺大×華南金融科技黑客松開跑：三個賽道，中午報到、下午 5 點半前交件，晚上上台 Demo。你要怎麼過這一天？",
+    "options": [
+      {
+        "label": "熬夜衝開放金融 × AI 賽道",
+        "result": "作品交出去的那一刻，你覺得自己可以再活四十年。",
+        "effects": {
+          "happiness": 8
+        }
+      },
+      {
+        "label": "邊做邊認識華南的評審和其他隊伍",
+        "result": "名片收了一疊，還有人問你要不要來實習。",
+        "effects": {
+          "happiness": 10
+        }
+      },
+      {
+        "label": "在家睡覺，明年再報",
+        "result": "睡得很飽，但錯過了一整天的靈感。",
+        "effects": {
+          "health": 3,
+          "happiness": -2
+        }
+      }
+    ],
+    "ref": [
+      {
+        "fact": "2026 年 12 月 4 日在臺大水源校區舉辦，三個賽道：AI 智慧銀行代理、AI 金融信任與安全、開放金融 × 人工智慧；獎金 10 萬、5 萬、3 萬元。",
+        "source": "臺大×華南 金融科技黑客松（Luma 活動頁）",
+        "url": "https://luma.com/hccyc199"
+      }
+    ]
   }
 ]

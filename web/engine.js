@@ -67,7 +67,10 @@ export function makeTimeline(seed, persona, data) {
   const { assumptions: A, events = [], cards = [] } = data;
   const rng = makeRng(seed);
   const div = A.market.diversified;
-  const cardsByAge = cardAges(seed, persona, cards, A);
+  // 開場卡（華南黑客松）固定在第一年，不進卡池、不用抽卡的亂數，其他卡的年紀不會因為它改變
+  const opening = cards.find((c) => c.opening);
+  const cardsByAge = cardAges(seed, persona, cards.filter((c) => !c.opening), A);
+  if (opening && !cardsByAge.has(persona.age)) cardsByAge.set(persona.age, opening.id);
   const scripted = shiftScripted(A.market.scripted || {}, cards, cardsByAge);
   const used = new Set();
   const years = [];
@@ -77,7 +80,8 @@ export function makeTimeline(seed, persona, data) {
     if (scripted[age] !== undefined) z = (scripted[age] - div.mean) / div.sd;
     const cardId = cardsByAge.get(age) ?? null;
     let eventId = null;
-    if (!cardId) {
+    // 開場卡那一年照樣抽一次日常事件（不採用），後面每一年的市場和事件才跟沒有開場卡時一模一樣
+    if (!cardId || cardId === opening?.id) {
       const eligible = events.filter((e) => age >= e.ages[0] && age <= e.ages[1]);
       const fresh = eligible.filter((e) => !used.has(e.id));
       const pool = fresh.length ? fresh : eligible;
@@ -86,7 +90,7 @@ export function makeTimeline(seed, persona, data) {
         used.add(eventId);
       }
     }
-    years.push({ age, z, eventId, cardId });
+    years.push({ age, z, eventId: cardId ? null : eventId, cardId });
   }
   return years;
 }
