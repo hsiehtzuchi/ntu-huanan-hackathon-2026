@@ -48,13 +48,14 @@ test("scripted crash ages get the scripted return", () => {
   const p = persona("A");
   const tl = E.makeTimeline(3, p, data);
   const div = A.market.diversified;
+  const at = tl.find((t) => t.cardId === "crash").age;  // 股災卡抽到的年紀，劇本跟著它走
   for (const [age, r] of Object.entries(A.market.scripted)) {
-    const y = tl.find((t) => t.age === Number(age));
+    const y = tl.find((t) => t.age === Number(age) + at - 45);
     close(div.mean - A.inflation + div.sd * y.z, r - A.inflation);
   }
   const strat = E.resolveStrategy("default", p, A);
-  const s = stateAt(p, strat, 45, { invest: 1_000_000, cash: 500_000 });
-  const out = E.simulateYear(s, strat, plainYear(45, tl.find((t) => t.age === 45).z), null, data);
+  const s = stateAt(p, strat, at, { invest: 1_000_000, cash: 500_000 });
+  const out = E.simulateYear(s, strat, plainYear(at, tl.find((t) => t.age === at).z), null, data);
   close(out.state.invest, 1_000_000 * (1 + A.market.scripted["45"] - A.inflation));
   const drop = Math.round((A.inflation - A.market.scripted["45"]) * 100);
   assert.ok(out.log.notes.some((n) => n.includes(`下跌 ${drop}%`)));
@@ -196,8 +197,9 @@ test("flexible card moves to start age + 1; non-flexible earlier cards are skipp
   const ageOf = (id) => tl.find((y) => y.cardId === id)?.age;
   assert.equal(ageOf("invest_start"), 29);
   assert.equal(ageOf("early"), undefined);
-  assert.equal(ageOf("housing"), 32);
-  assert.equal(E.makeTimeline(5, persona("A"), d).find((y) => y.cardId === "invest_start").age, 26);
+  assert.ok(ageOf("housing") >= 31 && ageOf("housing") <= 36, "housing 在區間內、離投資啟蒙至少兩年");
+  const a = E.makeTimeline(5, persona("A"), d).find((y) => y.cardId === "invest_start").age;
+  assert.ok(a >= 25 && a <= 28, "A 的投資啟蒙落在 25 到 28 歲");
   for (const y of tl) if (y.cardId) assert.equal(y.eventId, null);
 });
 
@@ -228,4 +230,30 @@ test("formatMoney and describeEffects", () => {
   assert.equal(E.formatMoney(8_000), "8,000");
   assert.equal(E.formatMoney(-6_000_000), "\u2212600 萬");
   assert.equal(E.describeEffects({ health: -5, cash: 130_000 }), "健康 \u22125、現金 +13 萬");
+});
+
+test("card ages are drawn inside their windows, at least two years apart, and vary by seed", () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 50; seed++) {
+    const tl = E.makeTimeline(seed, persona("A"), data);
+    const cards = tl.filter((y) => y.cardId);
+    for (const y of cards) {
+      const [lo, hi] = data.cards.find((c) => c.id === y.cardId).ages;
+      assert.ok(y.age >= lo && y.age <= hi, `${y.cardId} ${y.age}`);
+    }
+    for (let i = 1; i < cards.length; i++) assert.ok(cards[i].age - cards[i - 1].age >= 2);
+    seen.add(cards.find((y) => y.cardId === "crash").age);
+  }
+  assert.ok(seen.size > 3, "股災年紀會隨 seed 變");
+});
+
+test("odds is deterministic and its counts add up", () => {
+  const p = persona("C");
+  const choices = { invest_start: 0, housing: 0, black_swan: 0, crash: 0, elder_care: 0 };
+  const o = E.odds(p, choices, data, 40);
+  assert.deepEqual(o, E.odds(p, choices, data, 40));
+  assert.ok(o.win >= 0 && o.win <= 40 && o.bankrupt.default <= 40 && o.bankrupt.huanan <= 40);
+  assert.equal(o.bands.default.length, A.retireAge - p.age + 1);
+  for (const b of o.bands.huanan) assert.ok(b.p10 <= b.p50 && b.p50 <= b.p90);
+  assert.equal(E.peers(p, A).length, 3);
 });

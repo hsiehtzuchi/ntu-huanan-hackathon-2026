@@ -22,23 +22,38 @@ function normal(rng) {
   return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
 }
 
-// Card age for this persona, or null when the card is skipped.
-function cardAge(card, persona) {
-  if (card.age >= persona.age) return card.age;
-  return card.flexible ? persona.age + 1 : null;
+// 關鍵卡在各自的年齡區間（ages）裡照 seed 抽，兩個宇宙共用同一條時間軸；用另一條亂數，市場和日常事件的順序不受影響。
+// 卡和卡至少隔兩年。flexible 的卡起始年齡已經過了就挪到開局後一年；其他已經過了的卡跳過。
+function cardAges(seed, persona, cards, A) {
+  const rng = makeRng((seed ^ 0x5bd1e995) >>> 0);
+  const byAge = new Map();
+  let prev = -Infinity;
+  for (const card of cards) {
+    const [lo0, hi] = card.ages || [card.age, card.age];
+    if (!card.flexible && hi < persona.age) continue;
+    const lo = Math.max(lo0, prev + 2, card.flexible ? persona.age + 1 : persona.age);
+    const age = lo <= hi ? lo + Math.floor(rng() * (hi - lo + 1)) : card.flexible ? lo : null;
+    if (age === null || age >= A.retireAge) continue;
+    byAge.set(age, card.id);
+    prev = age;
+  }
+  return byAge;
+}
+
+// 股災劇本（重演 2008 到 2010 年）跟著股災卡抽到的年紀一起移動
+function shiftScripted(scripted, cards, byAge) {
+  const crash = cards.find((c) => c.id === "crash");
+  const at = [...byAge].find(([, id]) => id === "crash")?.[0];
+  if (!crash || at === undefined) return scripted;
+  return Object.fromEntries(Object.entries(scripted).map(([age, r]) => [Number(age) + at - crash.age, r]));
 }
 
 export function makeTimeline(seed, persona, data) {
   const { assumptions: A, events = [], cards = [] } = data;
   const rng = makeRng(seed);
   const div = A.market.diversified;
-  const scripted = A.market.scripted || {};
-  const cardsByAge = new Map();
-  for (const card of cards) {
-    const age = cardAge(card, persona);
-    // Two cards landing on the same age: the first one in cards.json wins.
-    if (age !== null && age < A.retireAge && !cardsByAge.has(age)) cardsByAge.set(age, card.id);
-  }
+  const cardsByAge = cardAges(seed, persona, cards, A);
+  const scripted = shiftScripted(A.market.scripted || {}, cards, cardsByAge);
   const used = new Set();
   const years = [];
   for (let age = persona.age; age < A.retireAge; age++) {
@@ -461,6 +476,72 @@ function withCommas(n) {
 
 function trimDecimal(x, digits) {
   return String(Number(x.toFixed(digits)));
+}
+
+// 同樣的人生選擇放進 n 條命運（seed0 到 seed0 + n − 1），兩個宇宙各跑一次：
+// 華南配置比較好的比例、各自破產幾條、65 歲可動用資產差距的中位數、每一歲可動用資產 10%／50%／90% 的範圍帶。
+// 「比較好」先比有沒有破產，再比幾歲達標，最後比 65 歲的可動用資產。
+export function odds(persona, choices, data, n = 1000, seed0 = 1) {
+  const end = data.assumptions.retireAge;
+  const score = (r) => [r.bankrupt ? 0 : 1, -(r.fiAge ?? 999), r.years[r.years.length - 1].liquid];
+  const better = (x, y) => {
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i];
+    return false;
+  };
+  const cols = { default: [], huanan: [] };
+  const put = (key, r) => {
+    const last = r.years[r.years.length - 1];
+    for (let age = persona.age; age <= end; age++) {
+      (cols[key][age - persona.age] ||= []).push((r.years[age - persona.age] || last).liquid);
+    }
+  };
+  let win = 0;
+  const bankrupt = { default: 0, huanan: 0 };
+  const gains = [];
+  for (let i = 0; i < n; i++) {
+    const tl = makeTimeline(seed0 + i, persona, data);
+    const a = runLife(persona, "default", tl, choices, data);
+    const b = runLife(persona, "huanan", tl, choices, data);
+    if (better(score(b), score(a))) win++;
+    bankrupt.default += a.bankrupt ? 1 : 0;
+    bankrupt.huanan += b.bankrupt ? 1 : 0;
+    gains.push(b.years[b.years.length - 1].liquid - a.years[a.years.length - 1].liquid);
+    put("default", a);
+    put("huanan", b);
+  }
+  const pct = (xs, q) => [...xs].sort((x, y) => x - y)[Math.floor(q * (xs.length - 1))];
+  const bands = {};
+  for (const key of Object.keys(cols)) {
+    bands[key] = cols[key].map((xs, i) => ({ age: persona.age + i, p10: pct(xs, 0.1), p50: pct(xs, 0.5), p90: pct(xs, 0.9) }));
+  }
+  return { n, win, winRate: win / n, bankrupt, medianGain: pct(gains, 0.5), bands };
+}
+
+// 開局「跟同齡、同城市的人比」：數字出處在 assumptions.peers（主計總處 113 年），回傳給畫面顯示的幾行
+export function peers(persona, assumptions) {
+  const P = assumptions.peers;
+  if (!P) return [];
+  const out = [];
+  const band = P.wageByAge.find((b) => persona.age <= b.maxAge);
+  if (band) {
+    const times = (persona.salary * P.monthsPerYear) / band.annual;
+    out.push({ id: "wage", label: `月薪是${/^\d/.test(band.label) ? " " : ""}${band.label}中位數的 ${times.toFixed(1)} 倍`,
+      detail: `${band.label}全年總薪資中位數 ${formatMoney(band.annual)}（含年終，月薪 × ${P.monthsPerYear} 換算）` });
+  }
+  const rate = P.savingsByCity[persona.city];
+  if (rate !== undefined) {
+    out.push({ id: "saving", label: `儲蓄率 ${Math.round((1 - persona.spendRatio) * 100)}%，${persona.city}家庭平均 ${Math.round(rate * 100)}%`,
+      detail: "家庭儲蓄率是家庭收支調查的可支配所得減消費，換算出來的" });
+  }
+  const idle = (persona.accounts || []).filter((a) => a.type.includes("活存"));
+  const sum = idle.reduce((t, a) => t + a.balance, 0);
+  if (sum > 0) {
+    const R = assumptions.rates;
+    const lost = sum * (assumptions.inflation - R.normal);
+    out.push({ id: "idle", label: `${idle.length} 個帳戶共有 ${formatMoney(sum)}活存，一年被通膨吃掉約 ${formatMoney(lost)}${lost < 1e4 ? " 元" : ""}的購買力`,
+      detail: `一般活存 ${(R.normal * 100).toFixed(1)}%、通膨 ${(assumptions.inflation * 100).toFixed(1)}%；SnY ${(R.sny * 100).toFixed(1)}% 只算 ${formatMoney(R.snyCap)}以內` });
+  }
+  return out;
 }
 
 export function formatMoney(n) {
