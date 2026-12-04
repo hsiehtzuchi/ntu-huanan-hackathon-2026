@@ -217,12 +217,10 @@ body {
 .log-bankrupt .log-text { color: var(--red); font-weight: 800; text-decoration: underline wavy var(--red); text-underline-offset: 5px; }
 
 /* ---------- status bar ---------- */
-.status {
-  display: grid; grid-template-columns: 0.8fr 1.4fr 1.2fr 1fr 1fr; gap: 0;
-  padding: 14px 6px; position: relative; transition: box-shadow .3s;
-  border-top: 4px solid var(--red);
-}
-.status[data-universe="green"] { border-top-color: var(--green); }
+/* 儀表和 Debuff 疊在同一張卡；頂端色條標示現在是哪個宇宙 */
+.hud { padding: 14px 6px 12px; border-top: 4px solid var(--red); transition: border-color .3s; }
+.hud:has(.status[data-universe="green"]) { border-top-color: var(--green); }
+.status { display: grid; grid-template-columns: 0.8fr 1.4fr 1.2fr 1fr 1fr; gap: 0; }
 .stat { padding: 2px 14px; border-radius: 10px; }
 .stat + .stat { border-left: 1px solid var(--line); border-radius: 0; }
 .stat-label { color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
@@ -239,7 +237,7 @@ body {
 @keyframes flashUp { 0% { background: var(--green-dim); } 100% { background: transparent; } }
 @keyframes flashDown { 0% { background: var(--red-dim); } 100% { background: transparent; } }
 
-.debuffs { display: flex; flex-wrap: wrap; gap: 8px; }
+.debuffs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 14px 0; padding-top: 10px; border-top: 1.5px dashed var(--line); }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--red-dim); color: var(--red);
@@ -461,15 +459,13 @@ body {
 
 /* 面板：手帳紙頁，頂端貼一段紙膠帶 */
 .panel { position: relative; border-radius: 6px; }
-.panel::before {
+.log-panel::before, .result-pane::before, .compare::before {
   content: ""; position: absolute; top: -10px; left: 24px; width: 76px; height: 20px; transform: rotate(-3deg);
   background: repeating-linear-gradient(90deg, rgba(255,255,255,.45) 0 4px, transparent 4px 10px), var(--note-a);
   opacity: .9; pointer-events: none;
 }
 .log-panel::before, .compare::before { background-color: var(--sage); left: auto; right: 24px; transform: rotate(3deg); }
-.chart-panel::before { background-color: var(--sky); }
 .result-pane::before { background-color: var(--peach); left: 50%; transform: translateX(-50%) rotate(-2deg); }
-.status::before, .running-stage::before { content: none; }
 .panel-label {
   display: inline-block; color: var(--ink); font-weight: 900; letter-spacing: 1px;
   background: var(--highlight); padding: 1px 10px; border-radius: 3px; transform: rotate(-1.5deg);
@@ -482,27 +478,38 @@ body {
 .log-panel .panel-label { align-self: flex-start; }
 .log-note::before { content: "✎ "; }
 
-/* 狀態列：五張粉彩索引貼 */
-.status { background: transparent; box-shadow: none; padding: 0; gap: 10px; border-top: none; }
-.stat, .stat + .stat {
-  border: 2px solid transparent; border-radius: var(--wobble2); padding: 10px 12px 12px;
-  transition: transform .3s var(--ease);
-}
-.stat:nth-child(odd) { transform: rotate(-1deg); }
-.stat:nth-child(even) { transform: rotate(.8deg); }
-.stat-age { background: var(--lilac); }
-.stat-liquid { background: var(--note-a); }
-.stat-monthlyFlow { background: var(--sky); }
-.stat-happiness { background: var(--peach); }
-.stat-health { background: var(--sage); }
-.stat-label { color: var(--ink); opacity: .75; }
-.status[data-universe="red"] .stat-liquid { border-color: var(--red); }
-.status[data-universe="green"] .stat { border: 2px dashed var(--green); }
-.bar { background: rgba(255,255,255,.75); border: 1.5px solid rgba(61,53,48,.2); height: 9px; }
+/* 儀表：資產用螢光筆標起來，其他維持安靜 */
+.stat + .stat { border-left: 1.5px dashed var(--line); }
+.stat-liquid .stat-value { display: inline; padding: 0 4px; background: linear-gradient(transparent 58%, var(--highlight) 58%); }
+.hud:has(.status[data-universe="green"]) .stat-liquid .stat-value { background: linear-gradient(transparent 58%, var(--sage) 58%); }
+.chip { background: var(--card); border: 1.5px solid currentColor; border-radius: var(--wobble); }
+.chip-ok { background: var(--green-dim); }
 
-.chip { background: var(--card); border: 2px solid currentColor; border-radius: var(--wobble); transform: rotate(-1.5deg); }
-.chip:nth-child(even) { transform: rotate(1.5deg); }
-.chip-ok { background: var(--sage); }
+/* 裝備已經列在儀表卡的標籤列，對比區不再重複 */
+.compare > .panel-label, .compare > .gear-list { display: none; }
+
+/* 模擬速度 */
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.speed-ctl { display: flex; align-items: center; gap: 2px; background: var(--card2); border-radius: 999px; padding: 3px; font-size: 13px; }
+.speed-label { color: var(--muted); padding: 0 8px; font-weight: 700; }
+.speed-ctl button { font: inherit; border: 0; background: transparent; color: var(--muted); padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+.speed-ctl button.on { background: var(--card); color: var(--ink); font-weight: 800; box-shadow: 1px 1px 0 var(--line-strong); }
+body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
+
+/* 旁白是日記扉頁，接在時間軸上方 */
+.log-panel .narration-panel { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1.5px dashed var(--line); }
+
+/* 抉擇卡可暫時收起 */
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card-peek { font: inherit; font-size: 14px; color: var(--muted); background: transparent; border: 1.5px dashed var(--line-strong); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.card-peek:hover { color: var(--ink); background: var(--card2); }
+.card-return {
+  position: fixed; left: 50%; bottom: 24px; z-index: 45; transform: translateX(-50%);
+  font: inherit; font-weight: 800; font-size: 17px; color: #fff; cursor: pointer;
+  background: var(--brand); border: 2px solid var(--ink); border-radius: var(--wobble); box-shadow: 3px 3px 0 var(--ink);
+  padding: 12px 26px; animation: nudgeUp 1.4s ease-in-out infinite;
+}
+@keyframes nudgeUp { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(-50%) translateY(-4px); } }
 
 .chart-svg .grid { stroke-dasharray: 2 5; stroke-linecap: round; }
 
@@ -602,30 +609,27 @@ body {
   /* 遊戲畫面：拆掉左右兩欄，直接用 order 排一條動線 */
   #screen-game { display: flex; flex-direction: column; gap: 12px; height: auto; min-height: 0; padding: 0 12px 16px; }
   .col { display: contents; }
-  .status { order: 1; }
-  .debuffs { order: 2; }
+  .hud { order: 1; }
   .chart-panel { order: 3; }
   .stage { order: 4; }
   .result-pane { order: 5; }
-  .narration-panel { order: 6; }
   .log-panel { order: 7; }
   .phase-result .result-pane { order: 3; }
   .phase-result .chart-panel { order: 4; }
   .phase-result .stage { order: 5; }
   .panel { padding: 14px 16px; }
-  .panel::before { width: 56px; height: 16px; top: -8px; }
+  .log-panel::before, .result-pane::before, .compare::before { width: 56px; height: 16px; top: -8px; }
+  .topbar-right { gap: 0; }
+  .speed-label { display: none; }
+  .speed-ctl { font-size: 12px; }
+  .speed-ctl button { padding: 3px 8px; }
 
   /* 精簡儀表：第一行資產＋年齡，第二行三個小數字；捲動時固定在頂端 */
-  .status {
-    position: sticky; top: 0; z-index: 15; margin: 0 -12px; padding: 8px 12px 10px;
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 8px;
-    background: var(--card); border-bottom: 2px dashed var(--line-strong);
-  }
-  .stat, .stat + .stat, .stat:nth-child(n) { transform: none; padding: 4px 8px 6px; border-width: 0; border-radius: 10px; }
-  .status[data-universe="green"] .stat { border: 0; }
-  .status[data-universe="green"] { border-bottom: 2px dashed var(--green); }
-  .status[data-universe="red"] .stat-liquid { border: 0; box-shadow: inset 3px 0 0 var(--red); }
-  .status[data-universe="green"] .stat-liquid { box-shadow: inset 3px 0 0 var(--green); }
+  .hud { position: sticky; top: 0; z-index: 15; margin: 0 -12px; padding: 8px 6px 8px; border-radius: 0 0 14px 14px; }
+  .status { grid-template-columns: repeat(6, 1fr); row-gap: 6px; }
+  .stat, .stat + .stat { padding: 2px 8px 4px; }
+  .stat-liquid, .stat-monthlyFlow { border-left: 0 !important; }
+  .stat-age { border-left: 1.5px dashed var(--line); }
   .stat-liquid { grid-column: 1 / span 4; order: -1; }
   .stat-age { grid-column: 5 / span 2; }
   .stat-monthlyFlow, .stat-happiness, .stat-health { grid-column: span 2; }
@@ -637,9 +641,9 @@ body {
   .stat-age .bar { display: none; }
 
   /* Debuff／裝備：單行橫向滑動，不佔高度 */
-  .debuffs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 4px 12px 6px; scrollbar-width: none; }
+  .debuffs { flex-wrap: nowrap; overflow-x: auto; margin: 8px 0 0; padding: 8px 8px 0; scrollbar-width: none; }
   .debuffs::-webkit-scrollbar { display: none; }
-  .chip, .chip:nth-child(even) { flex: none; transform: none; font-size: 13px; padding: 3px 10px; }
+  .chip { flex: none; font-size: 13px; padding: 2px 10px; }
 
   .chart-head { gap: 4px; }
   .legend { gap: 10px; font-size: 12px; }
@@ -671,7 +675,8 @@ body {
   .narration-panel .panel-label::after, .result-pane .panel-label::after { content: "　點文字展開"; font-weight: 400; color: var(--muted); font-size: 11px; }
   .narration::first-letter { font-size: 1em; color: inherit; }
 
-  .log-panel { max-height: 260px; }
+  .log { max-height: 240px; }
+  .card-return { bottom: calc(96px + env(safe-area-inset-bottom)); font-size: 15px; padding: 10px 20px; }
   .log-item { grid-template-columns: 50px 1fr; gap: 10px; padding: 6px 0; }
   .log-age { font-size: 13px; }
   .log-text { font-size: 15px; }
@@ -694,7 +699,7 @@ body {
   .cmp-grade { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; }
   .cmp-green { transform: none; }
   .cmp-grade-title { font-size: 13px; }
-  .cmp-arrow, .compare > .panel-label, .compare > .gear-list { display: none; }
+  .cmp-arrow { display: none; }
   .compare .btn-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .compare .btn-green { font-size: 18px; }
 

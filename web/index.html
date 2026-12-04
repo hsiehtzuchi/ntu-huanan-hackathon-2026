@@ -13,7 +13,16 @@
       <span class="brand-zh">財務平行宇宙</span>
       <span class="brand-en">Money Multiverse</span>
     </div>
-    <div class="topbar-note">華南銀行 × Open Finance</div>
+    <div class="topbar-right">
+      <div class="speed-ctl" id="speed-ctl" role="group" aria-label="模擬速度">
+        <span class="speed-label">速度</span>
+        <button type="button" data-speed="800">慢</button>
+        <button type="button" data-speed="350">正常</button>
+        <button type="button" data-speed="120">快</button>
+        <button type="button" data-speed="30">極快</button>
+      </div>
+      <div class="topbar-note">華南銀行 × Open Finance</div>
+    </div>
   </header>
 
   <!-- Screen 1: persona select -->
@@ -44,18 +53,22 @@
   <main id="screen-game" class="screen hidden">
     <div class="col col-left">
       <section id="result-pane" class="panel result-pane hidden"></section>
-      <section class="panel narration-panel">
-        <div class="panel-label">開局旁白 <span id="narration-source" class="source-tag"></span></div>
-        <p id="narration" class="narration"></p>
-      </section>
+      <!-- 旁白和時間軸疊在同一本日記裡：旁白是扉頁，時間軸接在後面 -->
       <section class="panel log-panel">
+        <div class="narration-panel">
+          <div class="panel-label">開局旁白 <span id="narration-source" class="source-tag"></span></div>
+          <p id="narration" class="narration"></p>
+        </div>
         <div class="panel-label">人生時間軸</div>
         <ol id="log" class="log"></ol>
       </section>
     </div>
     <div class="col col-right">
-      <section id="status" class="panel status"></section>
-      <section id="debuffs" class="debuffs" aria-label="財務 Debuff"></section>
+      <!-- 儀表和 Debuff 疊成一張卡 -->
+      <section class="panel hud">
+        <div id="status" class="status"></div>
+        <div id="debuffs" class="debuffs" aria-label="財務 Debuff"></div>
+      </section>
       <section class="panel chart-panel">
         <div class="chart-head">
           <span class="panel-label">可動用資產（以今天的錢計算）</span>
@@ -74,7 +87,10 @@
   <!-- Card overlay (Reigns style) -->
   <div id="card-overlay" class="overlay hidden" role="dialog" aria-modal="true">
     <div class="life-card" id="life-card">
-      <div class="card-age" id="card-age"></div>
+      <div class="card-top">
+        <div class="card-age" id="card-age"></div>
+        <button class="card-peek" id="card-peek" type="button">先看看情勢 ▾</button>
+      </div>
       <h2 class="card-title" id="card-title"></h2>
       <p class="card-text" id="card-text"></p>
       <p class="card-effects" id="card-effects"></p>
@@ -86,6 +102,8 @@
       </div>
     </div>
   </div>
+
+  <button class="card-return hidden" id="card-return" type="button">回到抉擇 ▴</button>
 
   <!-- Game over overlay -->
   <div id="gameover-overlay" class="overlay overlay-danger hidden" role="dialog" aria-modal="true">

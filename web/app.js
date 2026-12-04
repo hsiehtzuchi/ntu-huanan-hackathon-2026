@@ -131,6 +131,10 @@ async function boot() {
 
 function wireStaticButtons() {
   $('btn-import').addEventListener('click', () => runImport());
+  setupSpeed();
+  // 抉擇卡可以先收起來看圖表和狀態，再點浮動按鈕回來；選項的 Promise 一直等著，不影響流程
+  $('card-peek').addEventListener('click', () => { show($('card-overlay'), false); show($('card-return')); });
+  $('card-return').addEventListener('click', () => { show($('card-return'), false); show($('card-overlay')); });
   // 手機上旁白和診斷預設折疊，點一下展開
   for (const id of ['narration', 'result-pane']) {
     $(id).addEventListener('click', (e) => {
@@ -263,6 +267,14 @@ function customPersona() {
 function currentPersona() {
   if (S.personaId === CUSTOM_ID) return customPersona();
   return S.data.personas.find((p) => p.id === S.personaId);
+}
+
+// 速度只改每年之間的停頓，不影響計算結果
+function setupSpeed() {
+  const btns = [...document.querySelectorAll('#speed-ctl button')];
+  const mark = () => btns.forEach((b) => b.classList.toggle('on', Number(b.dataset.speed) === S.params.speed));
+  for (const b of btns) b.addEventListener('click', () => { S.params.speed = Number(b.dataset.speed); mark(); });
+  mark();
 }
 
 function selectPersona(id) {
@@ -495,7 +507,7 @@ function resetButton() {
 
 function resetToSelect() {
   S.runId++;
-  for (const id of ['card-overlay', 'gameover-overlay', 'cta-overlay']) show($(id), false);
+  for (const id of ['card-overlay', 'card-return', 'gameover-overlay', 'cta-overlay']) show($(id), false);
   show($('screen-game'), false);
   show($('screen-select'));
   selectPersona(S.personaId);
@@ -565,6 +577,8 @@ function askCard(year, runId) {
   const opts = $('card-options');
   opts.replaceChildren();
   show(opts);
+  show($('card-peek'));
+  show($('card-return'), false);
   show($('card-overlay'));
   $('life-card').classList.remove('card-enter');
   void $('life-card').offsetWidth;
@@ -586,6 +600,7 @@ function showCardOutcome(year, choice, before, after, runId) {
   const card = cardById(year.cardId);
   const opt = card && card.options[choice];
   show($('card-options'), false);
+  show($('card-peek'), false);
   $('card-result-text').textContent = opt ? `你選了「${opt.label}」。${opt.result}` : '';
   const fx = safeDescribe(opt && opt.effects, before.salary);
   const dLiquid = after.liquid - before.liquid;
