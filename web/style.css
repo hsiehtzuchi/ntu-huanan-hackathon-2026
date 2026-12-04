@@ -799,3 +799,6 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
   .card-options:has(.option:nth-child(3)) { grid-template-columns: 1fr; }
   .card-options .option { transform: none; }
 }
+
+/* 時間軸裡揭曉的現實數字 */
+.log-fact { opacity: .85; font-style: italic; }

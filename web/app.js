@@ -629,6 +629,7 @@ async function startLife() {
     S.sim = state;
     const snap = S.E.snapshot(state);
     appendLog(log);
+    appendWageFact(log.age, snap.salary);
     S.chart.addPoint('red', { x: snap.age, y: snap.liquid });
     updateStatus(snap);
     if (year.cardId) await showCardOutcome(year, choice, before, snap, runId);
@@ -652,6 +653,21 @@ function appendLog(log) {
   li.appendChild(body);
   ol.appendChild(li);
   ol.scrollTop = ol.scrollHeight;
+}
+
+// 跨進新的年齡層才揭曉：這個年紀的人實際領多少（主計總處），附出處
+function appendWageFact(age, salary) {
+  const f = S.E.wageFact(age, salary, S.data.assumptions);
+  if (!f) return;
+  const li = h('li', 'log-item log-fact');
+  li.appendChild(h('span', 'log-age', '現實中'));
+  const text = h('div', 'log-text', `${f.fact}　`);
+  text.appendChild(refLink(f));
+  const body = h('div', 'log-body');
+  body.appendChild(text);
+  li.appendChild(body);
+  $('log').appendChild(li);
+  $('log').scrollTop = $('log').scrollHeight;
 }
 
 // ----- Reigns-style card -----

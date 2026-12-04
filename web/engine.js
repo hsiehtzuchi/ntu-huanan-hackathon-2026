@@ -557,6 +557,21 @@ export function achievements(result, data) {
   return out;
 }
 
+// 時間過了才揭曉的薪水：跨進一個年齡層的那一年說一次，拿主計總處的年齡別中位數和玩家的年薪比（都是今天的錢）
+export function wageFact(age, salary, assumptions) {
+  const P = assumptions.peers;
+  if (!P) return null;
+  const i = P.wageByAge.findIndex((b) => age <= b.maxAge);
+  if (i <= 0 || age !== P.wageByAge[i - 1].maxAge + 1) return null;
+  const b = P.wageByAge[i];
+  const yearly = salary * P.monthsPerYear;
+  return {
+    fact: `${b.label}全年總薪資中位數 ${formatMoney(b.annual)}；你現在年薪約 ${formatMoney(yearly)}，是中位數的 ${(yearly / b.annual).toFixed(1)} 倍。`,
+    source: "行政院主計總處 113 年受僱員工全年總薪資中位數",
+    url: P.wageUrl,
+  };
+}
+
 // 開局「跟同齡、同城市的人比」：數字出處在 assumptions.peers（主計總處 113 年），回傳給畫面顯示的幾行
 export function peers(persona, assumptions) {
   const P = assumptions.peers;
