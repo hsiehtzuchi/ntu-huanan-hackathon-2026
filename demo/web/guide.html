@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7">
+<title>查一則訊息｜防詐小幫手</title>
+<!-- 手寫的靜態頁，圖文選單開的；機器人伺服器正式模式也出這頁 -->
+<style>
+:root { --bg: #f2f2f7; --card: #fff; --ink: #000; --soft: #636366; --sep: #c6c6c8; --tint: #0066cc; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; touch-action: manipulation;
+       font: 17px/1.47 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
+h1 { font-size: 34px; font-weight: 700; line-height: 1.2; margin: 12px 4px 6px; }
+.lead { margin: 10px 4px 0; font-size: 20px; line-height: 1.4; }
+h2 { font-size: 13px; font-weight: 400; color: var(--soft); margin: 26px 16px 6px; }
+ol, ul { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 10px; overflow: hidden; }
+li { position: relative; padding: 12px 16px; min-height: 44px; }
+li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--sep); }
+li b { display: block; font-weight: 600; }
+li span { display: block; font-size: 15px; color: var(--soft); }
+li a { color: var(--tint); display: flex; align-items: center; min-height: 44px; }  /* 獨立一行，手機點擊至少 44 */
+.btn { display: block; margin-top: 26px; min-height: 50px; border-radius: 12px; font-weight: 600; line-height: 50px;
+       text-align: center; text-decoration: none; background: var(--tint); color: #fff; }
+.btn:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+a { -webkit-tap-highlight-color: rgba(0, 102, 204, 0.15); }  /* 按下時淡藍高亮，LINE 內建瀏覽器不保證有 :active */
+li a:hover { color: #0055aa; text-decoration: underline; }  /* 滑過、按下深一階，對比只升不降 */
+li a:active { color: #004488; }
+li a:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; border-radius: 4px; }
+.btn:hover { background: #0055aa; }
+.btn:active { background: #004488; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color 0.15s, transform 0.2s; }
+  .btn:active { transform: scale(0.98); }
+}
+.foot { margin: 10px 16px 0; font-size: 13px; color: var(--soft); }
+</style></head>
+<body><main>
+<h1>查一則訊息</h1>
+<p class="lead">看到可疑的東西，傳給防詐小幫手，幾秒內回你結果。</p>
+<h2>可以傳這三種</h2><ul><li><b>網址</b><span>我會比對 165 公布的涉詐網站名單。</span></li><li><b>對帳單截圖</b><span>我在機器人那台電腦讀出股票代號、日期和成交價，對證交所當天的最高最低價。</span></li><li><b>群組裡的話</b><span>例如保證獲利、老師帶單、先繳保證金才能出金。</span></li></ul><h2>怎麼傳</h2><ul><li><b>群組裡的訊息，長按轉傳</b><span>選防詐小幫手；或複製貼到跟我的聊天室。</span></li><li><b>對帳單，截圖從相簿傳</b><span>要看得到股票代號、日期和成交價。看不清楚我會請你重傳，不會用猜的。</span></li></ul><h2>看燈號</h2><ul><li><b>紅燈很可能是詐騙，黃燈先查證</b><span>沒中規則我會直說，但那不代表安全。</span></li></ul><h2>錢已經出去了</h2><ul><li><b>先撥 165 或 110</b><span>再打給匯款的銀行止付，華南銀行 24 小時客服 <a href="tel:0221810101">(02)2181-0101</a></span></li><li><b>信用卡被刷</b><span>打給發卡銀行停卡，這幾筆請他們列為爭議款。</span></li><li><b>現金被人拿走</b><span>馬上撥 110，說出對方的樣子、車號和往哪裡走。</span></li><li><b>帶對話截圖和交易紀錄去報案</b><span>沒有收據也可以報，拿受理案件證明單。</span></li></ul>
+<a class="btn" href="tel:165">撥 165 反詐騙專線</a>
+<p class="foot">這頁只是說明，不收任何資料。</p>
+</main></body></html>

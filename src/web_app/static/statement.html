@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant" data-type="software" data-radius="round" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>檢查對帳單截圖｜防詐小幫手</title>
+<meta name="description" content="投資群組給你看的對帳單，傳來對證交所當天的成交範圍。">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="stylesheet" href="/kit/system.css">
+<link rel="stylesheet" href="/kit/ui/cards.css">
+<link rel="stylesheet" href="/kit/motion/motion.css">
+<link rel="stylesheet" href="/kit/layout/layout.css">
+<link rel="stylesheet" href="/kit/site.css">
+<style>
+  /* 顏色、字、圓角、按鈕都吃 kit 和 site.css（docs/web/設計系統.md）；這裡只有這頁的版面：
+     第一段選截圖加小幫手怎麼對，第二段檢查結果，桌機都是左右兩欄 */
+  main > :is(#pickup, #result) { height: auto; min-height: 100svh; }
+  :is(#pickup, #result) > .wrap { display: block; height: auto; }
+  @media (max-width: 1023px) { main > #result { min-height: 200svh; } }  /* ponytail: 手機寬結果超過一屏就固定兩屏；筆數很少時會偏空 */
+  .hero-text, .cols { display: grid; gap: var(--s-5) var(--gutter); align-items: start; }
+  @media (min-width: 1024px) { .hero-text, .cols { grid-template-columns: 1fr 1fr; } }
+  #result h2 { margin-bottom: var(--s-4); }
+  h3 { margin: 0 0 var(--s-2); font: 600 var(--t-card)/1.35 var(--font-text); color: var(--p-ink); }  /* 小標：和內文同一個墨色，靠字重分層 */
+  .intro .btn-row { margin-top: var(--s-5); }
+  .how { margin-top: var(--s-6); }
+  .intro .t-lead { margin-top: var(--s-3); max-width: 30em; color: var(--p-muted); }
+  .full { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  #file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #status { margin: var(--s-4) 0 0; }
+  #status:empty { display: none; }
+  .list { margin: 0; padding: 0; counter-reset: n; }
+  .list li { display: flex; gap: var(--s-3); align-items: baseline; padding: var(--s-3) 0; counter-increment: n; }
+  .list li + li { box-shadow: inset 0 .5px 0 var(--line); }
+  .list li::before { content: counter(n); flex: none; width: 1.2em; color: var(--p-muted); font-variant-numeric: tabular-nums; }
+  #light { font-size: var(--t-h3); line-height: 1.25; font-weight: 600; margin: 0 0 var(--s-3); }
+  #reasons { margin: 0; padding-left: 1.4em; list-style: disc; }
+  #reasons li + li { margin-top: var(--s-2); }
+  .money { font-weight: 600; margin: var(--s-3) 0 0; }
+  .trade { display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-3) 0; }
+  .trade + .trade { box-shadow: inset 0 .5px 0 var(--line); }
+  .trade b { display: block; font-weight: 600; }
+  .trade small { display: block; font-size: 17px; line-height: 1.35; color: var(--p-muted); }
+  .trade .got { margin-left: auto; flex: none; font-size: 17px; font-weight: 600; color: var(--p-muted); }
+  .trade .got.low { color: var(--yellow); }
+  .trade .got.bad { color: var(--red); }
+  .src { margin: var(--s-3) 0 0; }
+  .src a:hover { text-decoration: underline; }
+  .calls { display: grid; gap: var(--s-2); margin-top: var(--s-5); }
+  .calls .btn { width: 100%; }
+  .guard { display: flex; align-items: center; min-height: 56px; margin-top: var(--s-3); padding: 0 var(--s-5); color: inherit; }
+  .guard .go { margin-left: auto; padding-left: var(--s-3); color: var(--p-muted); flex: none; display: flex; }
+  .guard:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="/">防詐小幫手</a>
+    <nav class="nav__links" aria-label="主選單">
+      <div class="nav__item"><a class="nav__link" href="/ask">問問題</a></div>
+      <div class="nav__item"><a class="nav__link" href="/check">查訊息</a></div>
+      <div class="nav__item"><a class="nav__link" href="/statement" aria-current="page">對帳單</a></div>
+      <div class="nav__item"><a class="nav__link" href="/photo">照片</a></div>
+      <div class="nav__item"><a class="nav__link" href="/bank">轉帳</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://line.me/R/ti/p/@555msalb" rel="noopener">加 LINE 好友</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="選單">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section class="hero" id="pickup" aria-labelledby="title"><div class="wrap"><div class="hero-text">
+    <div class="intro">
+      <h1 id="title">檢查對帳單截圖</h1>
+      <p class="t-lead">投資群組給你看的獲利對帳單，傳來我幫你對。成交價跑到那天的最高最低價外面，就是做出來的。</p>
+      <div class="btn-row"><a class="btn btn--primary" href="tel:165">急的話撥 165</a></div>
+    </div>
+    <div class="pad ui ui-app">
+      <button class="btn btn--primary full" id="pick" type="button" aria-describedby="hint">選一張截圖</button>
+      <input id="file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+      <p class="note" id="hint">圖片 5 MB 以內。截圖讀完就丟，不會存下來。</p>
+      <div id="status" role="status" aria-live="polite"></div>
+      <h3 class="how">小幫手怎麼對</h3>
+      <ol class="list" aria-label="小幫手怎麼對">
+        <li>讀出每一筆的股票、日期、成交價</li>
+        <li>查證交所那天的最低價到最高價</li>
+        <li>成交價跑到範圍外面，那筆就是做出來的</li>
+      </ol>
+    </div>
+  </div></div></section>
+  <section id="result" aria-labelledby="result-h" hidden><div class="wrap">
+    <h2 id="result-h">檢查結果</h2>
+    <div class="cols">
+      <div>
+        <p id="light" class="light"></p>
+        <ol id="reasons"></ol>
+        <p id="money" class="money" hidden></p>
+        <div class="calls">
+          <a class="btn btn--primary" href="tel:165">撥 165 反詐騙專線</a>
+          <a class="btn btn--secondary" href="tel:0221810101">撥華南客服　問帳戶或要止付</a>
+          <button class="btn btn--secondary" id="again" type="button">換一張截圖</button>
+        </div>
+        <a class="box guard" href="/bank"><span>要轉帳給沒轉過的帳戶？看華南網銀怎麼先幫你擋下來</span><span class="go" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+      <div>
+        <div class="box ui ui-app" id="trades-card">
+          <h3 id="trades-head">讀到的每一筆</h3>
+          <div id="trades" aria-labelledby="trades-head"></div>
+        </div>
+        <p class="src">當天成交範圍來自<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html" target="_blank" rel="noopener">臺灣證券交易所個股日成交資訊</a>。</p>
+      </div>
+    </div>
+  </div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), MAX = 5 * 1024 * 1024;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const say = text => { $('result').hidden = true; $('status').textContent = text; };
+
+function trade(t) {
+  const row = el('div', 'trade'), info = el('div');
+  info.append(el('b', '', `${t.code} ${t.name}　${t.day} ${t.side} ${t.price}`),
+              el('small', '', t.range ? `那天成交 ${t.range}` : t.say));
+  row.append(info, el('span', t.ok === false ? 'got bad' : t.low ? 'got low' : 'got', t.got));
+  return row;
+}
+
+function show(r) {
+  if (!r.light) return say(r.message);
+  $('status').textContent = '';
+  $('light').className = 'light ' + r.light; $('light').textContent = r.title;
+  $('reasons').replaceChildren(...r.reasons.map(x => el('li', '', x)));
+  $('money').textContent = r.money; $('money').hidden = !r.money;
+  $('trades').replaceChildren(...r.trades.map(trade));
+  $('trades-card').hidden = !r.trades.length;
+  $('result').hidden = false; $('result').scrollIntoView({block: 'start'});
+}
+
+async function check(f) {
+  if (!f) return;
+  if (f.size > MAX) return say('這張圖超過 5 MB，請截小一點再傳。');
+  $('file').disabled = $('pick').disabled = true; say('正在讀截圖、對證交所行情，大約要十幾秒…');
+  try {
+    const res = await fetch('/api/statement', {method: 'POST', headers: {'Content-Type': f.type || 'image/png'}, body: f});
+    const r = await res.json();
+    if (!res.ok) throw {friendly: r.error};
+    show(r);
+  } catch (e) {
+    say(e.friendly || '連不上小幫手，請稍後再試；急的話先撥 165 反詐騙專線。');
+  } finally { $('file').disabled = $('pick').disabled = false; $('file').value = ''; }
+}
+
+$('file').onchange = () => check($('file').files[0]);
+$('pick').onclick = $('again').onclick = () => $('file').click();
+</script>
+<script type="module" src="/kit/system.js"></script>
+<script type="module" src="/kit/motion/motion.js"></script>
+</body>
+</html>

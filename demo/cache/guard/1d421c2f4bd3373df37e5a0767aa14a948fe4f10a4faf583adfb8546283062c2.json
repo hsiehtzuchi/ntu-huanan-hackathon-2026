@@ -1,0 +1,6 @@
+{
+ "text": "{\"new_payee_only\": true, \"min_amount\": 30000, \"hold_hours\": 12, \"contact\": \"女兒\"}",
+ "model": "us.anthropic.claude-sonnet-5-5",
+ "time": "2026-12-02T13:17:11",
+ "files": []
+}

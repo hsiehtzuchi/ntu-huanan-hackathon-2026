@@ -1,0 +1,8 @@
+{
+ "text": "{\"flags\":[{\"text\":\"黃老師帶的學員上個月平均賺 42%，跟著買保證不會套牢\",\"category\":\"保證獲利\",\"high\":true},{\"text\":\"體驗群今晚 12 點就關，現在加還來得及\",\"category\":\"製造急迫\",\"high\":true},{\"text\":\"記得不要截圖給外人看\",\"category\":\"要求保密\",\"high\":true},{\"text\":\"群組裡每天早上 8 點報明牌\",\"category\":\"報明牌帶單\",\"high\":false},{\"text\":\"群組裡已經有 20 幾位學員回報賺錢了\",\"category\":\"群體假象\",\"high\":false},{\"text\":\"您之前在財經直播按讚，我們黃分析師這週開放免費體驗群\",\"category\":\"陌生搭訕拉群\",\"high\":false}],\"stage\":{\"step\":3,\"name\":\"拉進群組\",\"next\":\"叫你跟著明牌小額下單試試看\"}}",
+ "model": "us.anthropic.claude-sonnet-5-5",
+ "time": "2026-12-02T05:33:57",
+ "files": [
+  "holdout_chat_02.txt"
+ ]
+}

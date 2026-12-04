@@ -1,0 +1,26 @@
+/* 底部變形導覽列：一顆寫著選單的液態玻璃膠囊，按下去往上長成選單面板，再按縮回。
+   變形只用 CSS 轉場加 width、height、border-radius；interpolate-size 讓 height 能轉到 auto，不支援的瀏覽器直接切換。
+   選單字照報刊風：宋體大字、細線分隔。玻璃邊緣折射沿用 vendor/liquid-glass.js。 */
+:root { interpolate-size: allow-keywords; }
+body { padding-bottom: 96px; }  /* 最後一段內容捲得到膠囊上面，不被蓋住 */
+/* 底部一列：左邊重新判斷，有的頁才有，右邊膠囊；寬度對齊內容欄，桌機膠囊在內容欄右下 */
+#dock { position: fixed; z-index: 10; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0 auto;
+        width: min(560px, 100vw); padding: 0 12px; display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; pointer-events: none; }
+#dock > * { pointer-events: auto; }
+#dock #rejudge { position: static; flex: 1; min-width: 0; height: 60px; margin: 0; padding: 0 8px; line-height: 1.1; font-size: min(24px, 5.2vw); text-wrap: balance; }  /* 390 寬一行；320 寬兩行各半，照樣 60 高 */
+#dock:has(#nav.open) #rejudge { display: none; }  /* 選單打開時讓出整列 */
+#nav { flex: none; position: relative;
+       width: 104px; height: 60px; border-radius: 30px; overflow: hidden;
+       background-color: rgba(250, 247, 242, 0.82);  /* 比一般玻璃實一點，後面是證據卡的字時選單兩個字照樣讀得清楚；邊緣照舊折射 */
+       display: flex; flex-direction: column; justify-content: flex-end;
+       transition: width 0.5s ease, height 0.5s ease, border-radius 0.5s ease, background-color 0.5s ease; }
+#nav.open { width: min(420px, calc(100vw - 24px)); height: auto; border-radius: 24px; background-color: rgba(250, 247, 242, 0.95); }
+#navlist { list-style: none; margin: 0; padding: 6px 0 0; display: block; flex: none; }
+#navlist button { display: block; width: 100%; min-height: 60px; padding: 8px 22px; text-align: left; background: none; border: 0;
+                  border-bottom: 1px solid var(--line, #d9d2c5); font-family: var(--serif, serif); font-size: 28px; font-weight: 800; }
+#navbtn { flex: none; width: 100%; min-height: 60px; background: none; border: 0; font-size: 24px; font-weight: 700; white-space: nowrap; }
+#navsay { position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom));  /* 在底部那一列上方，不蓋重新判斷 */
+          width: min(420px, calc(100vw - 24px)); margin: 0; padding: 10px 16px; font-size: 22px;
+          background: var(--paper, #faf7f2); border: 1px solid var(--line, #d9d2c5); border-top: 3px solid var(--ink, #1f1f1f); }
+#navsay:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { #nav { transition: none; } }

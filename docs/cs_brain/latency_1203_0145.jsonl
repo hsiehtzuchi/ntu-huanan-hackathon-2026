@@ -1,0 +1,17 @@
+{"q": "被騙了怎麼辦", "ms": 2099, "via": "model", "hit": true, "light": null}
+{"q": "怎麼綁定家人", "ms": 2067, "via": "model", "hit": true, "light": null}
+{"q": "你們會不會存我的訊息", "ms": 5417, "via": "model", "hit": true, "light": null}
+{"q": "華南客服電話", "ms": 2631, "via": "model", "hit": true, "light": null}
+{"q": "華南有哪些防詐服務", "ms": 2535, "via": "model", "hit": true, "light": null}
+{"q": "台積電明天會漲嗎", "ms": 2638, "via": "model", "hit": true, "light": null}
+{"q": "幫我推薦一支基金", "ms": 2298, "via": "model", "hit": true, "light": null}
+{"q": "老師帶單保證獲利，每月穩定賺10%，入金到助理帳戶", "ms": 3066, "via": "model", "hit": true, "light": "red"}
+{"q": "寶貝 我在國外有包裹被海關扣住 要先付關稅才能寄給你", "ms": 3384, "via": "model", "hit": false, "light": "red"}
+{"q": "您好這裡是購物網站客服，您的訂單誤設分期，要去ATM解除分期", "ms": 3069, "via": "model", "hit": true, "light": "red"}
+{"q": "買家說他無法下單，要我點連結簽署金流服務", "ms": 3326, "via": "model", "hit": false, "light": "red"}
+{"q": "我是地檢署檢察官，你的帳戶涉及洗錢，要把存款轉到監管帳戶", "ms": 2594, "via": "model", "hit": true, "light": "red"}
+{"q": "猜猜我是誰？我換手機了，先加這個新號碼", "ms": 3093, "via": "model", "hit": true, "light": "red"}
+{"q": "恭喜您抽中頭獎iPhone，請先匯款運費和稅金", "ms": 2550, "via": "model", "hit": true, "light": "red"}
+{"q": "家庭代工日領三千，只要寄出提款卡和存摺就好", "ms": 3188, "via": "model", "hit": true, "light": "red"}
+{"q": "免審核秒撥款，貸款前要先繳保證金", "ms": 2479, "via": "model", "hit": true, "light": "red"}
+{"q": "您的電費欠費即將停電，請點擊短網址繳費", "ms": 3312, "via": "model", "hit": true, "light": "yellow"}

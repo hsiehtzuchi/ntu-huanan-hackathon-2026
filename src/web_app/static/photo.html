@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant" data-type="software" data-radius="round" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>檢查人物照片｜防詐小幫手</title>
+<meta name="description" content="網路上認識的人傳來的照片，查照片裡的來源資訊，並比對詐騙照片庫。">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="stylesheet" href="/kit/system.css">
+<link rel="stylesheet" href="/kit/ui/cards.css">
+<link rel="stylesheet" href="/kit/motion/motion.css">
+<link rel="stylesheet" href="/kit/layout/layout.css">
+<link rel="stylesheet" href="/kit/site.css">
+<style>
+  /* 顏色、字、圓角、按鈕都吃 kit 和 site.css（docs/web/設計系統.md）；這裡只有這頁的版面：
+     第一段選照片加 LINE 裡怎麼選，有結果時收起來，結果段自己占一屏，桌機都是左右兩欄 */
+  main > :is(#pickup, #out) { height: auto; min-height: 100svh; }
+  :is(#pickup, #out) > .wrap { display: block; height: auto; }
+  .hero-text { display: grid; gap: var(--s-5) var(--gutter); align-items: start; }
+  @media (min-width: 1024px) { .hero-text { grid-template-columns: 1fr 1fr; } }
+  #outH { margin-bottom: var(--s-3); }
+  h3 { margin: 0 0 var(--s-2); font: 600 var(--t-card)/1.35 var(--font-text); color: var(--p-ink); }  /* 小標：和內文同一個墨色，靠字重分層 */
+  .intro .btn-row { margin-top: var(--s-5); }
+  .how { margin-top: var(--s-6); }
+  .intro .t-lead { margin-top: var(--s-3); max-width: 30em; color: var(--p-muted); }
+  .pick { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  #file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #state { margin: var(--s-3) 0 0; color: var(--p-muted); }
+  .list { margin: 0; padding: 0; }
+  .list li { padding: var(--s-3) 0; }
+  .list li + li { box-shadow: inset 0 .5px 0 var(--line); }
+  .steps { counter-reset: n; }
+  .steps li { display: flex; gap: var(--s-3); align-items: baseline; counter-increment: n; }
+  .steps li::before { content: counter(n); flex: none; width: 1.4em; color: var(--p-muted); font-variant-numeric: tabular-nums; }
+  .box h3 { margin: 0; }
+  .again { width: 100%; }
+  .top { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-1); }
+  #shot { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-md); background: var(--p-bg); flex: none; }
+  @media (min-width: 1024px) { #shot { width: 120px; height: 120px; } }
+  .verdict { margin: 0; font-size: var(--t-h3); line-height: 1.25; align-items: baseline; word-break: keep-all; }
+  .verdict::before { width: 12px; height: 12px; transform: translateY(-4px); }
+  .verdict.evidence { color: var(--yellow); }  /* 有線索是黃燈，字寫出黃燈；看不出來是灰點，不給燈色 */
+  .verdict.unclear { color: var(--p-ink); } .verdict.unclear::before { background: var(--p-muted); }
+  .say { margin: var(--s-3) 0 0; }
+  .say.lead { font-weight: 600; }
+  #checks li { display: grid; grid-template-columns: 1fr auto; column-gap: var(--s-3); padding: var(--s-3) 0; box-shadow: inset 0 .5px 0 var(--line); }
+  #checks small { grid-column: 1 / -1; font-size: 17px; line-height: 1.4; color: var(--p-muted); }
+  #checks i { font-style: normal; font-size: 17px; color: var(--p-muted); }
+  #checks li.hit i { color: var(--yellow); font-weight: 600; }
+  .calls { display: grid; gap: var(--s-2); margin-top: var(--s-5); max-width: 420px; }
+  .calls .btn { width: 100%; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="/">防詐小幫手</a>
+    <nav class="nav__links" aria-label="主選單">
+      <div class="nav__item"><a class="nav__link" href="/ask">問問題</a></div>
+      <div class="nav__item"><a class="nav__link" href="/check">查訊息</a></div>
+      <div class="nav__item"><a class="nav__link" href="/statement">對帳單</a></div>
+      <div class="nav__item"><a class="nav__link" href="/photo" aria-current="page">照片</a></div>
+      <div class="nav__item"><a class="nav__link" href="/bank">轉帳</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://line.me/R/ti/p/@555msalb" rel="noopener">加 LINE 好友</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="選單">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section class="hero" id="pickup" aria-labelledby="title"><div class="wrap"><div class="hero-text">
+    <div class="intro">
+      <h1 id="title">檢查人物照片</h1>
+      <p class="t-lead">網路上認識的老師、軍官、醫生傳來的照片，查照片裡的來源資訊，並比對詐騙照片庫，不靠電腦看長相判斷。</p>
+      <div class="btn-row"><a class="btn btn--primary" href="tel:165">急的話撥 165</a></div>
+    </div>
+    <div class="pad ui ui-app">
+      <button class="btn btn--primary pick" id="pick" type="button">選一張照片</button>
+      <input id="file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+      <p id="state" role="status" hidden></p>
+      <p class="note">照片最大 20 MB，查完就丟，不會存下來。</p>
+      <h3 class="how">LINE 裡的照片這樣選</h3>
+      <ol class="list steps" aria-label="LINE 裡的照片這樣選">
+        <li>在 LINE 點開那張照片</li>
+        <li>按下載，存到手機</li>
+        <li>回到這頁，按選一張照片</li>
+      </ol>
+      <p class="note">用原圖最準，截圖會洗掉照片裡的資訊。</p>
+    </div>
+  </div></div></section>
+  <!-- 有結果時開頁段收起來，這段就是第一屏，所以標題是 h1、裡面是 .hero-text -->
+  <section id="out" aria-live="polite" aria-labelledby="outH" hidden><div class="wrap"><div class="hero-text">
+      <div>
+        <h1 id="outH">檢查結果</h1>
+        <p class="verdict light" id="verdict"><span><span id="lamp"></span><span id="label"></span></span></p>
+        <p class="say" id="finding"></p>
+        <p class="say lead" id="reminder"></p>
+        <p class="note">結果只當提醒。已經匯錢給對方，先撥 165，再打華南客服。</p>
+        <div class="calls">
+          <a class="btn btn--primary" href="tel:165">撥 165 反詐騙專線</a>
+          <a class="btn btn--secondary" href="tel:0221810101">撥華南客服 (02)2181-0101</a>
+          <button class="btn btn--secondary pick again" type="button">選一張照片</button>
+        </div>
+      </div>
+      <div class="box ui ui-app">
+        <div class="top"><img id="shot" alt="你選的照片" hidden><h3>查了哪幾項</h3></div>
+        <ul id="checks"></ul>
+      </div>
+  </div></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), MAX = 20 * 1024 * 1024, WAIT = 20000;  // 等 20 秒沒回應就停
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const MARK = {true: '有找到', false: '沒找到', null: '沒查'};
+const shot = $('shot');
+shot.onload = () => { shot.hidden = false; };
+shot.onerror = () => { shot.hidden = true; };
+
+function say(text) { $('state').textContent = text; $('state').hidden = !text; }
+
+function show(r) {
+  $('label').textContent = r.label; $('verdict').className = 'verdict light ' + r.light;
+  $('lamp').textContent = r.light === 'evidence' ? '黃燈　' : '';  // 燈號寫出字，不只靠顏色
+  $('finding').textContent = r.finding; $('reminder').textContent = r.reminder;
+  $('checks').replaceChildren(...r.checks.map(c => {
+    const li = el('li', c.hit ? 'hit' : ''); li.append(el('b', '', c.name), el('i', '', MARK[c.hit]));
+    if (c.detail) li.append(el('small', '', c.detail));
+    return li;
+  }));
+  document.querySelector('.again').textContent = r.checks.length ? '換一張照片' : '重新選一張照片';
+  document.querySelector('.box').hidden = !r.checks.length;  // 沒檢查就沒有明細，不留空卡
+  const hero = document.querySelector('.hero');  // 有結果就收起開頁段，結果段排到最前面、自己占一屏
+  hero.hidden = true; hero.before($('out'));
+  $('out').hidden = false;
+  $('out').scrollIntoView({block: 'start'});
+}
+
+const picks = on => document.querySelectorAll('.pick').forEach(b => { b.disabled = !on; });
+
+async function send(f) {
+  $('out').hidden = true; shot.hidden = true; const hero = document.querySelector('.hero'); hero.hidden = false; $('out').before(hero);
+  if (shot.src) URL.revokeObjectURL(shot.src);
+  shot.src = URL.createObjectURL(f);
+  if (!f.size) return say('這個檔是空的，沒有檢查。請換一張照片再選一次。');
+  if (f.size > MAX) return say('這張照片超過 20 MB，沒有檢查。請換原圖再選一次；只能截圖也行，但截圖會少查兩項。');
+  say('檢查中…'); const t0 = Date.now(), stop = new AbortController(), timer = setTimeout(() => stop.abort(), WAIT);
+  picks(false);
+  try {
+    const res = await fetch('/api/photo', {method: 'POST', headers: {'Content-Type': f.type || 'application/octet-stream'}, body: f, signal: stop.signal});
+    const r = await res.json();
+    if (r.error) throw {friendly: r.error};
+    say(''); show(r);
+  } catch (e) {
+    say(e.friendly || (stop.signal.aborted ? '等太久了，小幫手沒有回應。請再選一次；急的話先撥 165 反詐騙專線。'
+                                            : '連不上小幫手，請稍後再試；急的話先撥 165 反詐騙專線。'));
+  } finally {  // 伺服器 3 秒內只收一張：按鈕停到送出後 3 秒，連按也不會把舊結果換成送太快了
+    clearTimeout(timer); $('file').value = ''; setTimeout(() => picks(true), Math.max(0, 3200 - (Date.now() - t0)));
+  }
+}
+
+document.querySelectorAll('.pick').forEach(b => { b.onclick = () => $('file').click(); });
+$('file').onchange = () => !$('pick').disabled && $('file').files[0] && send($('file').files[0]);
+</script>
+<script type="module" src="/kit/system.js"></script>
+<script type="module" src="/kit/motion/motion.js"></script>
+</body>
+</html>

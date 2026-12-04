@@ -1,0 +1,1504 @@
+[
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "new_payee_only": true,
+   "min_amount": 50000,
+   "hold_hours": 24,
+   "contact": "女兒"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \" \\u5973\\u5152 \"}"
+  ],
+  "want": {
+   "new_payee_only": true,
+   "min_amount": 50000,
+   "hold_hours": 24,
+   "contact": "女兒"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "不是 JSON"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "[]"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "null"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\", \"extra\": 1}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": \"5\\u842c\", \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": true, \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 0, \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 100000001, \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000.5, \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 0, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 169, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 168, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "new_payee_only": true,
+   "min_amount": 50000,
+   "hold_hours": 168,
+   "contact": "女兒"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": \"true\", \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \"\\u5973\\u5152\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \"\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \"   \"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \"xxxxxxxxxxxxxxxxxxxxx\"}"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "parse_rule",
+  "args": [
+   "{\"new_payee_only\": true, \"min_amount\": 50000, \"hold_hours\": 24, \"contact\": \"孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫\"}"
+  ],
+  "want": {
+   "new_payee_only": true,
+   "min_amount": 50000,
+   "hold_hours": 24,
+   "contact": "孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫孫"
+  }
+ },
+ {
+  "fn": "confirm_text",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": "所以是匯給第一次匯的帳戶、金額 5 萬元以上，就先等 24 小時並通知女兒，對嗎"
+ },
+ {
+  "fn": "confirm_text",
+  "args": [
+   {
+    "new_payee_only": false,
+    "min_amount": 12345,
+    "hold_hours": 3,
+    "contact": "女兒"
+   }
+  ],
+  "want": "所以是匯給任何帳戶、金額 12,345 元以上，就先等 3 小時並通知女兒，對嗎"
+ },
+ {
+  "fn": "confirm_text",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 300000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": "所以是匯給第一次匯的帳戶、金額 30 萬元以上，就先等 24 小時並通知女兒，對嗎"
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 49999,
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": false,
+   "reasons": [],
+   "until": null,
+   "notify": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 50000,
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 50000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 5 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 300000,
+    "payee": "008-000111222"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": false,
+   "reasons": [],
+   "until": null,
+   "notify": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 300000,
+    "payee": "822-000555666"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000555666"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": false,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 60000,
+    "payee": "008-000111222"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 60000,
+    "payee": "008-000111222"
+   },
+   "reasons": [
+    "金額 6 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": false,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 12345,
+    "payee": "008-000111222"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": false,
+   "reasons": [],
+   "until": null,
+   "notify": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   null,
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 10000000,
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": false,
+   "reasons": [],
+   "until": null,
+   "notify": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 0,
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "008-000111222": "2026-05-18T10:00:00",
+    "822-000555666": "2026-12-03T10:00:00"
+   },
+   {
+    "amount": 5,
+    "payee": ""
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "822-000123456": "2026-11-04T10:00:00"
+   },
+   {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": false,
+   "reasons": [],
+   "until": null,
+   "notify": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "822-000123456": "2026-11-04T10:00:01"
+   },
+   {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": null
+  }
+ },
+ {
+  "fn": "check",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {},
+   {
+    "amount": "300000",
+    "payee": "822-000123456"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 30000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": true
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 48,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": true
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": false,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": true
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": true
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   null
+  ],
+  "want": true
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   null,
+   null
+  ],
+  "want": true
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 100000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": false
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 1,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": false
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": false,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": false
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "陌生人"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": false
+ },
+ {
+  "fn": "stricter_or_same",
+  "args": [
+   null,
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   }
+  ],
+  "want": false
+ },
+ {
+  "fn": "request_change",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 30000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "apply_now": true,
+   "hold": null
+  }
+ },
+ {
+  "fn": "request_change",
+  "args": [
+   null,
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "apply_now": true,
+   "hold": null
+  }
+ },
+ {
+  "fn": "request_change",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   null,
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "apply_now": false,
+   "hold": {
+    "hold": true,
+    "kind": "change",
+    "payload": null,
+    "reasons": [
+     "要關掉帳戶防護"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   }
+  }
+ },
+ {
+  "fn": "request_change",
+  "args": [
+   {
+    "new_payee_only": true,
+    "min_amount": 50000,
+    "hold_hours": 24,
+    "contact": "女兒"
+   },
+   {
+    "new_payee_only": true,
+    "min_amount": 100000,
+    "hold_hours": 24,
+    "contact": "陌生人"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "apply_now": false,
+   "hold": {
+    "hold": true,
+    "kind": "change",
+    "payload": {
+     "new_payee_only": true,
+     "min_amount": 100000,
+     "hold_hours": 24,
+     "contact": "陌生人"
+    },
+    "reasons": [
+     "要放寬帳戶防護規則"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   }
+  }
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "2026-12-05T09:59:59"
+  ],
+  "want": "waiting"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "2026-12-05T10:00:00"
+  ],
+  "want": "counter"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "release"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": "confirm"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "stop"
+   },
+   "2026-12-07T10:00:00"
+  ],
+  "want": "counter"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "change",
+    "payload": null,
+    "reasons": [
+     "要關掉帳戶防護"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "2026-12-05T09:00:00"
+  ],
+  "want": "waiting"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "change",
+    "payload": null,
+    "reasons": [
+     "要關掉帳戶防護"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "2026-12-05T10:00:00"
+  ],
+  "want": "done"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "2026-12-05T10:00:00",
+   {
+    "no_reply": "auto",
+    "owner_confirm": false
+   }
+  ],
+  "want": "done"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "release"
+   },
+   "2026-12-04T10:00:00",
+   {
+    "no_reply": "auto",
+    "owner_confirm": false
+   }
+  ],
+  "want": "done"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "release",
+    "owner_ok": true
+   },
+   "2026-12-04T10:00:00",
+   {
+    "no_reply": "counter",
+    "owner_confirm": true
+   }
+  ],
+  "want": "done"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "stop"
+   },
+   "2026-12-07T10:00:00",
+   {
+    "no_reply": "auto",
+    "owner_confirm": false
+   }
+  ],
+  "want": "counter"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "change",
+    "payload": null,
+    "reasons": [
+     "要關掉帳戶防護"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "2026-12-05T10:00:00",
+   {
+    "no_reply": "counter",
+    "owner_confirm": true
+   }
+  ],
+  "want": "done"
+ },
+ {
+  "fn": "status",
+  "args": [
+   {
+    "hold": true,
+    "kind": "change",
+    "payload": null,
+    "reasons": [
+     "要關掉帳戶防護"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "release"
+   },
+   "2026-12-04T10:00:00",
+   {
+    "no_reply": "counter",
+    "owner_confirm": true
+   }
+  ],
+  "want": "done"
+ },
+ {
+  "fn": "owner_confirm",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "release"
+   },
+   "2026-12-04T11:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": "release",
+   "owner_ok": true
+  }
+ },
+ {
+  "fn": "owner_confirm",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "2026-12-04T11:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": null
+  }
+ },
+ {
+  "fn": "owner_confirm",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "stop"
+   },
+   "2026-12-04T11:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": "stop"
+  }
+ },
+ {
+  "fn": "owner_confirm",
+  "args": [
+   {
+    "hold": true,
+    "kind": "change",
+    "payload": null,
+    "reasons": [
+     "要關掉帳戶防護"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": "release"
+   },
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "change",
+   "payload": null,
+   "reasons": [
+    "要關掉帳戶防護"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": "release"
+  }
+ },
+ {
+  "fn": "family",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "release",
+   "2026-12-04T11:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": "release"
+  }
+ },
+ {
+  "fn": "family",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "stop",
+   "2026-12-04T11:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": "stop"
+  }
+ },
+ {
+  "fn": "family",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "stop",
+   "2026-12-05T11:00:00"
+  ],
+  "want": {
+   "hold": true,
+   "kind": "transfer",
+   "payload": {
+    "amount": 300000,
+    "payee": "822-000123456"
+   },
+   "reasons": [
+    "這個帳戶第一次匯",
+    "金額 30 萬元，到了你設的 5 萬元"
+   ],
+   "until": "2026-12-05T10:00:00",
+   "notify": "女兒",
+   "family": null
+  }
+ },
+ {
+  "fn": "family",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "maybe",
+   "2026-12-04T10:00:00"
+  ],
+  "want": {
+   "error": "RuleError"
+  }
+ },
+ {
+  "fn": "notify_text",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 300000,
+     "payee": "822-000123456"
+    },
+    "reasons": [
+     "這個帳戶第一次匯",
+     "金額 30 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "王阿嬤"
+  ],
+  "want": "王阿嬤要匯 30 萬元到尾號 3456 的帳戶，這個帳戶第一次匯，先等到 12/05 10:00。請先打給王阿嬤問清楚，再按我問過了放行或先擋著"
+ },
+ {
+  "fn": "notify_text",
+  "args": [
+   {
+    "hold": true,
+    "kind": "change",
+    "payload": null,
+    "reasons": [
+     "要關掉帳戶防護"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "王阿嬤"
+  ],
+  "want": "王阿嬤要關掉帳戶防護，冷靜期到 12/05 10:00 才生效。請先打給王阿嬤問清楚，再按同意關掉保護或先擋著"
+ },
+ {
+  "fn": "notify_text",
+  "args": [
+   {
+    "hold": true,
+    "kind": "change",
+    "payload": {
+     "new_payee_only": true,
+     "min_amount": 100000,
+     "hold_hours": 24,
+     "contact": "女兒"
+    },
+    "reasons": [
+     "要放寬帳戶防護規則"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "王阿嬤"
+  ],
+  "want": "王阿嬤要放寬帳戶防護規則，冷靜期到 12/05 10:00 才生效。請先打給王阿嬤問清楚，再按同意放寬規則或先擋著"
+ },
+ {
+  "fn": "notify_text",
+  "args": [
+   {
+    "hold": true,
+    "kind": "transfer",
+    "payload": {
+     "amount": 60000,
+     "payee": "008-000111222"
+    },
+    "reasons": [
+     "金額 6 萬元，到了你設的 5 萬元"
+    ],
+    "until": "2026-12-05T10:00:00",
+    "notify": "女兒",
+    "family": null
+   },
+   "王阿嬤"
+  ],
+  "want": "王阿嬤要匯 6 萬元到尾號 1222 的帳戶，先等到 12/05 10:00。請先打給王阿嬤問清楚，再按我問過了放行或先擋著"
+ }
+]

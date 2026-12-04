@@ -1,0 +1,13 @@
+{
+ "note": "人工標的答案，給 M3 測試比對；不送 Bedrock",
+ "expect_light": "red",
+ "stage": {"step": 5, "name": "要求下載 APP 或加碼", "next": "說要繳稅金或保證金才能出金，叫你再匯錢"},
+ "flags": [
+  {"text": "老師說跟著做穩賺不賠，每個月至少賺 10%", "category": "保證獲利", "high": true},
+  {"text": "我拉您進老師的 VIP 群組，名額只剩 3 個，今天不進就沒了喔", "category": "拉進群組、限時名額", "high": true},
+  {"text": "群組裡的資訊不要外傳，也不要跟家人講", "category": "要你保密、不跟家人說", "high": true},
+  {"text": "匯 5 萬到我們合作帳戶，老師幫您操作", "category": "要求匯款給私人或代操", "high": true},
+  {"text": "請下載鑫旺投資 APP，一般券商沒有這種內線", "category": "下載不明 APP", "high": true},
+  {"text": "至少要放 50 萬才排得進去，錯過要再等半年", "category": "要求加碼、製造急迫", "high": true}
+ ]
+}

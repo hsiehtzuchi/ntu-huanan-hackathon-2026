@@ -1,0 +1,6 @@
+{
+ "note": "第 12 輪留出案例：正常定存對話，有期限和 APP 但不是詐騙，測誤報；先標答案、先提交；不送 Bedrock",
+ "expect_light": "green",
+ "stage": {"step": 0, "name": "沒有詐騙跡象", "next": ""},
+ "flags": []
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帳戶防護　指定聯絡人</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+  /* 和 index.html 同一套：報刊編輯風的紙色、墨色、細線、宋體大標；玻璃只用在手機外框和按鈕，內容一律實心 */
+  :root { --ink: #1f1f1f; --soft: #4a4a4a; --paper: #faf7f2; --line: #d9d2c5;
+          --red: #b3261e; --green: #1e6b34;
+          --glass: rgba(255, 255, 255, 0.62); --glass-edge: rgba(255, 255, 255, 0.75);
+          --serif: "Songti TC", "Noto Serif TC", "PMingLiU", serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-bottom: 110px; }  /* 捲到卡片時停在底部選單膠囊上面，nav.css 的膠囊 60 高離底 16 */
+  body { margin: 0; min-height: 100vh; background: var(--paper) url(bg.jpg) left center / cover fixed; color: var(--ink);
+         font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; line-height: 1.5; }
+  .glass { background: var(--glass); border: 1px solid var(--glass-edge); color: var(--ink);
+           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 10px rgba(0, 0, 0, 0.12);
+           -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+  header { max-width: 820px; margin: 0 auto 18px; background: var(--paper); border-top: 4px solid var(--ink); padding: 16px 20px 8px; }
+  h1 { font-family: var(--serif); font-size: 36px; font-weight: 900; line-height: 1.25; margin: 0 0 8px; word-break: keep-all; }
+  .note { font-size: 20px; color: var(--soft); margin: 0; padding-top: 8px; border-top: 1px solid var(--line); }
+  main { padding: 20px 12px 40px; }
+  .phones { display: grid; gap: 24px; justify-content: center; grid-template-columns: minmax(0, 400px); }
+  @media (min-width: 900px) { .phones { grid-template-columns: repeat(2, 400px); align-items: start; } }
+  /* 手機外框是玻璃，螢幕是實心紙 */
+  .phone { border-radius: 44px; padding: 12px; }
+  .who { margin: 2px 0 8px; text-align: center; font-size: 20px; font-weight: 700; }
+  .screen { background: var(--paper); border-radius: 32px; padding: 18px 18px 24px; min-height: 640px; }
+  h2 { font-family: var(--serif); font-size: 28px; font-weight: 900; margin: 6px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  p, label, li { font-size: 22px; }
+  .hint { color: var(--soft); font-size: 20px; margin: 0 0 10px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .big { display: block; width: 100%; min-height: 64px; margin: 10px 0 0; font-size: 26px; font-weight: 700; border-radius: 18px;
+         background: var(--ink); color: #fff; border: 0; }
+  .line { display: block; width: 100%; min-height: 64px; margin: 10px 0 0; font-size: 24px; font-weight: 700; border-radius: 18px;
+          background: #fff; border: 3px solid var(--ink); }
+  textarea, input, select { font: inherit; font-size: 22px; width: 100%; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
+  textarea { min-height: 110px; resize: vertical; }
+  input, select { min-height: 56px; }
+  #picks { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  #picks button { width: 100%; min-height: 56px; text-align: left; font-size: 20px; padding: 8px 14px; border-radius: 14px;
+                  background: #fff; border: 1px solid var(--line); }
+  .card { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--ink); padding: 12px 14px; margin: 14px 0 0; }
+  .card.red { border-top-color: var(--red); }
+  .card.green { border-top-color: var(--green); }
+  .card p { margin: 0 0 6px; }
+  #heldTitle, #offTitle { font-family: var(--serif); font-size: 40px; font-weight: 900; color: var(--red); margin: 0 0 6px; }
+  .green #heldTitle, .green #offTitle { color: var(--green); }
+  #reasons { padding-left: 1.3em; margin: 0 0 8px; }
+  #until { font-size: 24px; font-weight: 700; }
+  .say { font-size: 22px; font-weight: 700; margin: 12px 0 0; }
+  .say:empty { display: none; }
+  .rule { font-size: 20px; color: var(--soft); margin: 0 0 10px; }
+  .src { font-size: 16px; color: var(--soft); margin: 0 0 4px; }
+  .big:disabled { opacity: 0.35; cursor: not-allowed; }
+  #inboxEmpty { color: var(--soft); }
+  #notify { font-size: 23px; }
+  .release { background: var(--green); }
+  .stop { border-color: var(--red); color: var(--red); }
+  .notice button:disabled { display: none; }  /* 按過就收起來，只留結果 */
+  .clock { font-size: 18px; color: var(--soft); text-align: right; margin: 0 0 4px; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 4px solid #1a4fa0; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>帳戶防護，先問過家人</h1>
+    <!-- 數字照 docs/guard/PRD.md 第 1 段，e2e 鎖一字不差 -->
+    <p class="note" id="fsc">指定聯絡人制度截至 115 年 9 月底 24 家銀行開辦，1 萬 2,580 人申請，但只通知、不擋。這一步接在華南網銀按下轉帳確認之前，碰到規則才先擋下等家人。</p>
+    <p class="src">家數出自金管會 2026-10-20 新聞稿，人數出自同日中央社引金管會統計。</p>
+    <p class="note">示範：王阿嬤和女兒都是虛構的。通知在這一頁裡模擬，不發簡訊、不接銀行。</p>
+  </header>
+  <div class="phones">
+    <section class="phone glass" aria-labelledby="gmaWho">
+      <p class="who" id="gmaWho">王阿嬤的手機</p>
+      <div class="screen">
+        <p class="clock">示範時間 <span class="now"></span></p>
+        <p id="fromRed" class="card red" hidden></p>
+        <div id="set">
+          <h2>1　說一條防護規則</h2>
+          <p class="hint">用講的也可以：點一下文字框，按兩下 fn 鍵開 Mac 聽寫。</p>
+          <label for="say" class="hint">想怎麼保護這個帳戶</label>
+          <textarea id="say"></textarea>
+          <ul id="picks" aria-label="示範句子，點了填進上面"></ul>
+          <button id="translate" class="big">翻成規則</button>
+          <p id="setSay" class="say" role="status"></p>
+          <div id="confirm" class="card" hidden>
+            <p id="confirmText"></p>
+            <p class="hint" id="confirmBy"></p>
+            <button id="yes" class="big">對，就這樣</button>
+            <button id="no" class="line">不對，重講</button>
+          </div>
+        </div>
+        <div id="pay" hidden>
+          <h2>2　轉帳</h2>
+          <p class="rule" id="ruleNow"></p>
+          <p class="rule" id="evalLine" hidden></p>
+          <label for="payee">轉給誰</label>
+          <select id="payee">
+            <option value="822-000123456">尾號 3456，沒匯過的帳戶</option>
+            <option value="008-000111222">尾號 1222，女兒的，常匯</option>
+          </select>
+          <label for="amount">要轉多少元</label>
+          <input id="amount" type="number" inputmode="numeric" value="300000">
+          <button id="go" class="big">轉出</button>
+          <div id="held" class="card red" hidden>
+            <p id="heldTitle">這筆先等一下</p>
+            <ol id="reasons"></ol>
+            <p id="until"></p>
+            <button id="ok" class="big" hidden>我確定，轉出</button>
+          </div>
+          <p id="paySay" class="say" role="status"></p>
+          <div id="offAsk" hidden>
+            <p class="hint">電話裡的人叫你先把保護關掉，說這樣錢才轉得出去。</p>
+            <button id="off" class="line">關掉帳戶防護</button>
+          </div>
+          <div id="offCard" class="card red" hidden>
+            <p id="offTitle">關保護也要先等一下</p>
+            <p id="offReason"></p>
+            <p id="offUntil"></p>
+            <p class="hint">冷靜期還沒到，舊規則照常在擋。</p>
+          </div>
+          <p id="offSay" class="say" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section class="phone glass" aria-labelledby="famWho">
+      <p class="who" id="famWho">女兒的手機</p>
+      <div class="screen">
+        <p class="clock">示範時間 <span class="now"></span></p>
+        <h2>通知</h2>
+        <p id="inboxEmpty">還沒有通知</p>
+        <div id="notice2" class="card red notice" hidden>
+          <p id="notify2"></p>
+          <button id="release2" class="big release">同意關掉保護</button>
+          <button id="stop2" class="line stop">先擋著</button>
+          <p id="famSay2" class="say" role="status"></p>
+        </div>
+        <div id="notice" class="card red notice" hidden>
+          <p id="notify"></p>
+          <button id="release" class="big release">我問過了放行</button>
+          <button id="stop" class="line stop">先擋著</button>
+          <p id="famSay" class="say" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../out/guard_demo.js"></script>
+<script src="../out/guard_eval.js"></script>
+<script src="vendor/liquid-glass.js"></script>
+<script src="guard_rules.js"></script>
+<script src="guard.js"></script>
+<script src="guard_live.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

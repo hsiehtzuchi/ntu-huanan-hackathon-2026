@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投資話術健檢</title>
+<style>
+/* === 主題：跟產品畫面同一套米色底和警示紅；照片頁用深色 === */
+:root {
+  --paper: #f7f3ec;
+  --ink: #1f1b16;
+  --ink-dim: #6b6257;
+  --rule: #d9d1c4;
+  --red: #b3261e;
+  --night: #15120f;
+  --cream: #efe8dc;
+  --sans: "PingFang TC", "Heiti TC", sans-serif;
+  --serif: "Songti TC", "STSong", serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* === 固定 16:9 舞台 === */
+html, body { width: 100%; height: 100%; overflow: hidden; background: #2a2622; }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  transform-origin: 0 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+.slide, .sheet { position: absolute; inset: 0; visibility: hidden; opacity: 0; pointer-events: none;
+  transition: opacity .35s ease, visibility 0s linear .35s; }
+.slide.active, .sheet.active { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .35s ease; }
+.dark { background: var(--night); color: var(--cream); }
+
+/* === 照片背景和鏡頭：每頁的 --cam 寫在下面各頁，進頁時 1.2 秒推近 === */
+.bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform-origin: 0 0;
+  transition: transform 1.2s ease; }
+.slide.active .bg[data-cam] { transform: var(--cam); }
+
+/* === 字 === */
+h1 { position: absolute; font-weight: 600; font-size: 56px; line-height: 1.25; }
+.sub { position: absolute; font-size: 36px; font-weight: 600; line-height: 1.4; color: var(--red); }
+.dark .sub { color: #e2786f; }
+.body { position: absolute; font-size: 32px; line-height: 1.6; }
+.cap { position: absolute; font-size: 20px; line-height: 1.5; color: var(--ink-dim); }
+.dark .cap { color: #b9b0a3; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.url { font-size: 17px; overflow-wrap: anywhere; }  /* 長網址在 <wbr> 斷，斷不了才逐字斷 */
+.foot { position: absolute; right: 64px; bottom: 36px; font-size: 18px; color: var(--ink-dim); }
+.dark .foot { color: #8f877b; }
+.shot { position: absolute; border: 1px solid var(--rule); overflow: hidden; background: var(--paper); }
+.shot img { display: block; width: 100%; }
+.chart { position: absolute; display: block; }
+
+/* === 講到才出現 === */
+.beat { opacity: 0; transition: opacity .4s ease; }
+.beat.shown { opacity: 1; }
+
+/* === 隊標 === */
+.seal { display: inline-grid; place-items: center; width: 1em; height: 1em; background: var(--red); color: var(--paper);
+  font-family: var(--serif); font-weight: 900; line-height: 1; }
+.seal span { font-size: .62em; }
+
+/* 1 林阿姨：證交所行情看板的真照片壓暗當背景，字放右邊，對帳單講到才出來 */
+#p1 .bg { filter: brightness(.24) saturate(.6); --cam: scale(1.12) translate(-60px, -20px); }
+#p1 h1 { left: 1060px; top: 90px; width: 800px; font-size: 64px; }
+#p1 .body { left: 1064px; top: 210px; width: 760px; }
+#p1 .shot { left: 1040px; top: 380px; width: 820px; border-color: #3a332c; }
+#p1 .hit { position: absolute; left: 1.5%; right: 1.5%; top: 38%; height: 10.5%; border: 4px solid var(--red); }
+#p1 .cap { left: 64px; bottom: 32px; }
+
+/* 2 匯 50 萬：數字佔滿左半 */
+#p2 .bg { filter: brightness(.28) saturate(.7); --cam: scale(1.25) translate(-200px, -60px); }
+#p2 h1 { left: 140px; top: 220px; font-size: 44px; font-weight: 400; color: #cfc6b8; }
+#p2 .amount { position: absolute; left: 130px; top: 300px; font-size: 220px; font-weight: 600; letter-spacing: -4px; }
+#p2 .sub { left: 140px; top: 600px; width: 1100px; font-size: 48px; }
+#p2 .cap { left: 140px; top: 960px; }
+
+/* 3 先檢查一下：首頁實機截圖靠左 */
+#p3 .a { left: 160px; top: 60px; width: 420px; }
+#p3 .b { left: 1400px; top: 60px; width: 360px; }
+#p3 h1 { left: 700px; top: 200px; width: 640px; font-size: 64px; }
+#p3 .body { left: 704px; top: 320px; width: 620px; color: var(--ink-dim); }
+#p3 .body.chat { top: 520px; color: var(--ink); }
+#p3 .cap.eval { left: 704px; top: 680px; width: 684px; font-size: 24px; }
+#p3 .cap.base { left: 704px; top: 800px; width: 684px; font-size: 24px; color: var(--ink); }
+#p3 .cap { left: 160px; top: 1004px; }
+
+/* 4 K 線 */
+#p4 h1 { left: 120px; top: 56px; width: 1600px; font-size: 48px; }
+#p4 .sub { left: 120px; top: 128px; width: 1600px; }
+#kline { left: 100px; top: 200px; }
+#p4 .cap { left: 120px; top: 916px; width: 1680px; }
+
+/* 5 到 8 曲線：圖佔滿，字的位置每頁換 */
+.curve { position: absolute; left: 100px; width: 1720px; }
+#p5 h1 { left: 120px; top: 60px; width: 1500px; font-size: 48px; }
+#p5 .curve { top: 170px; }
+#p6 h1 { left: 120px; top: 200px; width: 760px; font-size: 46px; z-index: 1; }
+#p6 .sub { left: 120px; top: 270px; width: 760px; font-size: 34px; z-index: 1; }
+#p6 .curve { top: 230px; }
+#p7 h1 { left: 120px; top: 60px; width: 1600px; font-size: 48px; }
+#p7 .sub { left: 120px; top: 132px; width: 1600px; }
+#p7 .curve { top: 210px; }
+#p8 h1 { left: 120px; top: 120px; width: 900px; font-size: 48px; z-index: 1; }
+#p8 .sub { left: 120px; top: 190px; width: 1000px; font-size: 34px; z-index: 1; }
+#p8 .curve { top: 250px; }
+.curve-cap { left: 120px; top: 972px; width: 1680px; font-size: 18px; }
+
+/* 9 結果頁：兩張實機截圖靠右，字在左 */
+#p9 h1 { left: 120px; top: 160px; width: 760px; font-size: 60px; }
+#p9 .body { left: 124px; top: 300px; width: 720px; }
+#p9 .a { left: 940px; top: 70px; width: 336px; }
+#p9 .b { left: 1440px; top: 70px; width: 336px; }
+#p9 .b img + img { border-top: 1px dashed var(--rule); }  /* 中間省略的證據列，按鈕和結果同一個畫面 */
+#p9 .arrow { position: absolute; left: 1286px; top: 300px; width: 144px; text-align: center; font-size: 26px; line-height: 1.3; font-weight: 600; }
+#p9 .arrow b { display: block; font-size: 72px; line-height: 1; color: var(--red); }
+#p9 .cap { left: 940px; top: 1000px; }
+#p9 .luck { position: absolute; left: 124px; top: 640px; width: 700px; margin: 0; font-size: 26px; line-height: 1.6; color: #5a5148; }
+#p9 .luck b { color: #1f1a16; font-weight: 600; }
+
+/* 10 LINE 圖卡示意：1080×1350 縮成一半，字在右邊 */
+#p10 .card { position: absolute; left: 260px; top: 120px; width: 540px; height: 675px; background: var(--paper);
+  border: 1px solid var(--rule); padding: 36px 34px; }
+#p10 .card .light { background: var(--red); color: var(--paper); font-size: 64px; font-weight: 700; text-align: center; padding: 14px 0; }
+#p10 .card ol { margin: 34px 0 0 34px; font-size: 29px; line-height: 1.5; }
+#p10 .card .money { margin-top: 34px; border-left: 6px solid var(--ink); padding: 10px 0 10px 18px; font-size: 30px; font-weight: 700; line-height: 1.4; }
+#p10 .card .call { margin-top: 34px; background: var(--red); color: var(--paper); font-size: 28px; font-weight: 600; text-align: center; padding: 14px 0; }
+#p10 h1 { left: 940px; top: 300px; width: 860px; font-size: 56px; }
+#p10 .body { left: 944px; top: 420px; width: 840px; color: var(--ink-dim); }
+#p10 .cap { left: 260px; top: 820px; width: 600px; }
+
+/* 11 年報原話加三個地方 */
+#p11 .quote { position: absolute; left: 140px; top: 170px; width: 820px; font-family: var(--serif); font-size: 64px; line-height: 1.45; font-weight: 600; }
+#p11 .src { left: 144px; top: 560px; width: 760px; }
+#p11 .place { position: absolute; left: 1120px; width: 680px; font-size: 40px; line-height: 1.4; border-top: 2px solid var(--ink); padding-top: 18px; }
+#p11 .place small { display: block; font-size: 24px; color: var(--ink-dim); margin-top: 8px; }
+#p11 .cap.note { left: 1120px; top: 900px; }
+
+/* 12 臨櫃數字，深底 */
+#p12 .big { position: absolute; left: 140px; font-size: 150px; font-weight: 600; line-height: 1; }
+#p12 .big small { font-size: 56px; font-weight: 400; margin-left: 12px; }
+#p12 h1 { left: 144px; top: 120px; font-size: 40px; font-weight: 400; color: #cfc6b8; }
+#p12 .shot { left: 1240px; top: 70px; width: 470px; border-color: #3a332c; }
+#p12 .avg { position: absolute; left: 144px; top: 580px; margin: 0; font-size: 44px; }
+#p12 .avg b { font-size: 64px; font-weight: 600; color: inherit; }
+#p12 .hn { position: absolute; left: 144px; top: 676px; width: 1000px; margin: 0; font-size: 30px; line-height: 1.45; color: #cfc6b8; }
+#p12 .hn b { color: #f4efe6; font-weight: 600; }
+#p12 .body { left: 144px; top: 790px; width: 960px; }
+#p12 .cap { left: 144px; top: 870px; width: 1060px; }
+
+/* 13 收尾：行員打開的就是這份報告，產品實機截圖放右邊 */
+#p13 .shot { left: 1340px; top: 150px; width: 440px; border-color: #3a332c; }
+#p13 h1 { left: 120px; top: 380px; width: 1100px; font-size: 60px; line-height: 1.45; }
+#p13 .mark { position: absolute; left: 124px; top: 620px; display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 600; }
+#p13 .mark .seal { font-size: 54px; }
+#p13 .cap { left: 1340px; top: 820px; width: 440px; }
+
+/* === 一頁橫式 PDF：三欄，只在 ?print=1 出現 === */
+.sheet { padding: 56px 64px; }
+.sheet .top { display: flex; align-items: baseline; gap: 28px; border-bottom: 2px solid var(--ink); padding-bottom: 18px; }
+.sheet .top h2 { font-size: 52px; font-weight: 700; }
+.sheet .top p { font-size: 28px; color: var(--red); font-weight: 600; }
+.sheet .cols { display: grid; grid-template-columns: 470px 1fr 520px; gap: 48px; margin-top: 30px; }
+.sheet h3 { font-size: 30px; margin-bottom: 14px; }
+.sheet p, .sheet li { font-size: 21px; line-height: 1.55; }
+.sheet ul { margin-left: 24px; }
+.sheet img, .sheet canvas { display: block; width: 100%; border: 1px solid var(--rule); }
+.sheet .cols > div { min-width: 0; }
+.sheet .nums { display: flex; gap: 30px; margin-top: 12px; }
+.sheet .nums div { flex: 1; }
+.sheet .nums b { white-space: nowrap; }
+.sheet .nums b { display: block; font-size: 32px; color: var(--red); }
+.sheet .nums span { font-size: 18px; color: var(--ink-dim); word-break: keep-all; }
+.sheet .bottom { position: absolute; left: 64px; right: 64px; bottom: 40px; border-top: 1px solid var(--rule); padding-top: 12px;
+  font-size: 15px; line-height: 1.5; color: var(--ink-dim); }
+
+/* === 講稿：按 n 開關 === */
+.notes { display: none; }
+#notesPanel { position: fixed; right: 0; top: 0; bottom: 0; width: 34vw; padding: 28px; overflow: auto;
+  background: #2a2622; color: var(--cream); font: 17px/1.7 var(--sans); z-index: 20; display: none; white-space: pre-wrap; }
+#notesPanel.open { display: block; }
+
+.still .slide, .still .sheet, .still .beat, .still .bg { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .slide, .beat, .bg { transition-duration: .01ms !important; } }
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { width: 1920px; height: 1080px; }
+  .deck-viewport { position: static; }
+  .deck-stage { transform: none !important; }
+  #notesPanel { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="stage">
+
+  <section class="slide dark" id="p1">
+    <div class="bg" data-cam style="background-image:url(assets/twse.jpg)"></div>
+    <h1>林阿姨的 LINE 群組</h1>
+    <p class="body num">老師每天貼對帳單，<br>說這個月賺了 38.6%</p>
+    <div class="shot beat" data-beat="1"><img src="assets/crop_statement.png" alt="群組裡流傳的對帳單"><div class="hit"></div></div>
+    <p class="cap">照片：中華民國總統府，2021 年 2 月 8 日攝於臺灣證券交易所，CC BY 2.0，取自維基共享資源<br>林阿姨和對帳單是本隊做的示意圖</p>
+    <aside class="notes">住在台北大同區的林阿姨，晚上坐在客廳滑手機。【按一下】LINE 群組的老師每天貼對帳單，說這個月賺了 38.6%。
+
+來源：demo/cases/fake_statement_01.png，虛構案例，簡報用 deck/crop.py 裁掉最下面一行的副本；背景照片取自維基共享資源 Market data on display at Taiwan Stock Exchange 20210208.jpg，CC BY 2.0。</aside>
+  </section>
+
+  <section class="slide dark" id="p2">
+    <div class="bg" data-cam style="background-image:url(assets/morning.jpg)"></div>
+    <h1>她準備匯過去的錢</h1>
+    <div class="amount num">500,000</div>
+    <p class="sub">這筆錢最後會經過華南</p>
+    <p class="cap">轉帳金額取自示範對話第一則的原文；畫面為示意</p>
+    <div class="foot num">2</div>
+    <aside class="notes">她準備匯 50 萬加入。這筆錢最後，會經過華南。
+
+來源：demo/cases/scam_chat_01.txt 原文的 50 萬，src/verdict.py amount_in 讀出。</aside>
+  </section>
+
+  <section class="slide" id="p3">
+    <div class="shot a"><img src="assets/crop_home.png" alt="投資話術健檢首頁"></div>
+    <div class="shot b beat" data-beat="1"><img src="assets/crop_scam_chat_01.png" alt="群組對話案例的紅燈結果"></div>
+    <h1>轉帳前，先檢查一下</h1>
+    <p class="body">對帳單截圖、群組對話、老師說的報酬<br>丟進來就好，不用打字</p>
+    <p class="body chat beat" data-beat="1">群組對話也一樣：標出 7 句常見話術<br>看出已經走到詐騙第 5 步</p>
+    <p class="cap eval num beat" data-beat="1">答案人工先標，沒看過的 3 段 8 句全抓到，多抓 7 句都低風險<br>正常對話示範加留出 2 段共 15 句，0 句誤報，95% 上限 20%</p>
+    <p class="cap base num beat" data-beat="1">只看關鍵字：6 個詐騙案例抓到 5 個，我們 6 個都紅燈<br>對帳單只留成交表格：關鍵字 0 個，看股價照樣紅燈<br>股價核對 4 張對帳單，該綠的 2 張 0 張誤判<br>其中 1 張有 1 筆買在當天最低 5% 內，照樣綠燈</p>
+    <p class="cap">實機截圖，2026 年 12 月 2 日，手機寬度 390，左為首頁，右為 LINE 群組老師帶單案例，案例虛構</p>
+    <div class="foot num">3</div>
+    <aside class="notes">所以轉帳前，我們多放一步：先檢查一下。把截圖丟進來就好。【按一下】群組對話也一樣，它標出 7 句常見話術，看出已經走到詐騙第 5 步。
+
+來源：tests/e2e/test_elder_page.py 截的 work/e2e/home.png 和 scam_chat_01.png；評估那行是 demo/eval.json，python3 -I src/eval.py 產生。寫提示時看過的示範對話：示範 3 段 12 句抓到 12 句、多抓 6 句，其中 5 句標低風險。對照組那行也是 src/eval.py 的 baseline，只用一張明列的關鍵字表比對原文，不看股價、不叫 AI；漏掉的是 holdout_chat_01。</aside>
+  </section>
+
+  <section class="slide" id="p4">
+    <h1>台積電 2025 年 11 月每日成交價</h1>
+    <p class="sub num">11 月 5 日最低 1,455 元，對帳單卻買在 1,440</p>
+    <canvas class="chart" id="kline" width="1720" height="700"></canvas>
+    <p class="cap">註：直條為每日最低價到最高價，只排 2025 年 11 月的交易日。<br>資料來源：臺灣證券交易所個股日成交資訊，2330 台積電，2026 年 12 月 2 日下載<br><span class="url">https://www.twse.com.tw/zh/trading/historical/stock-day.html</span></p>
+    <span class="beat" data-beat="1"></span><span class="beat" data-beat="2"></span>
+    <div class="foot num">4</div>
+    <aside class="notes">老師說 11 月 5 日用 1,440 買到台積電。【按一下】那天最便宜也要 1,455，這個價錢根本買不到。【按一下】其他幾筆，每一筆都剛好買在最低、賣在最高。
+
+來源：demo/fixtures/twse/2330_202511.json；對帳單成交價取自 demo/out/fake_statement_01.json。</aside>
+  </section>
+
+  <section class="slide" id="p5">
+    <h1>十年前各放 100 萬，台灣 148 檔股票基金走到哪</h1>
+    <img class="curve" src="assets/curve_5.png" alt="148 檔基金加 0050 和大盤十年走勢">
+    <p class="cap curve-cap">示意靜態圖，動畫版製作中。2016 年 1 月 4 日到 2026 年 12 月 1 日每週一點，對數刻度。基金淨值取自台灣經濟新報，0050 和大盤報酬指數同口徑。</p>
+    <div class="foot num">5</div>
+    <aside class="notes">再看他說的賺法。我們把台灣 148 檔股票基金十年的走勢全部畫出來，都從 100 萬起跑。
+
+來源：src/curve_chart.py 輸出的 curve.json，fund_total 148。</aside>
+  </section>
+
+  <section class="slide" id="p6">
+    <h1>最強的那檔也會跌</h1>
+    <p class="sub num">130 個月裡 39 個月賠錢</p>
+    <img class="curve" src="assets/curve_6.png" alt="期末第一名基金的十年走勢">
+    <p class="cap curve-cap">示意靜態圖。期末仍存續基金第一名，從 100 萬到 27,229,364 元，最大回檔 43.5%。基金淨值取自台灣經濟新報。</p>
+    <div class="foot num">6</div>
+    <aside class="notes">真的會賺錢的也會跌。最強的那檔，十年裡有 39 個月賠錢，最慘一個月掉了 21.8%。
+
+來源：curve.json stats 期末仍存續基金第一名，losing_months 39，worst_month -21.8%，2026-07。</aside>
+  </section>
+
+  <section class="slide" id="p7">
+    <h1>老師說的每月穩賺 10%</h1>
+    <p class="sub num beat" data-beat="1">換成一年是 213.8%，148 檔裡最強那檔每年 36.8%，差 5.8 倍</p>
+    <img class="curve" src="assets/curve_7.png" alt="宣稱紅線對最強基金和大獎章基金">
+    <p class="cap curve-cap">示意靜態圖。虛線是 Zuckerman 2019 年書中大獎章基金 1988 到 2018 年扣費後平均每年約 39%，這裡當複利畫，對老師的說法已經放寬。</p>
+    <div class="foot num">7</div>
+    <aside class="notes">老師說每個月都賺 10%。【按一下】換成一年是 213.8%，這 148 檔裡最強那檔每年才 36.8%，差了將近 6 倍。
+
+來源：curve.json claim_beats_ceiling，since 2016-02-15。</aside>
+  </section>
+
+  <section class="slide" id="p8">
+    <h1>漂亮的截圖是事後挑的</h1>
+    <p class="sub">從一百多檔裡挑期末最高的那一檔</p>
+    <img class="curve" src="assets/curve_8.png" alt="148 檔裡事後挑出期末最高那檔">
+    <p class="cap curve-cap">示意靜態圖。下市或清算的 25 檔最高只到 2,568,320 元，沒有超過這檔。</p>
+    <div class="foot num">8</div>
+    <aside class="notes">那張漂亮的截圖怎麼來的？事後從一百多檔裡挑漲最多的那一檔，誰都做得出來。
+
+來源：curve.json best_fund、exited_funds。</aside>
+  </section>
+
+  <section class="slide" id="p9">
+    <h1>林阿姨看到的畫面</h1>
+    <p class="body">紅燈，三句白話<br>先停下來，打 165 或打給家人<br>讀錯了可以改，1,440 改成 1,460<br>重新判斷變黃燈，不再送 AI</p>
+    <div class="shot a"><img src="assets/crop_fake_statement_01.png" alt="對帳單案例的紅燈結果"></div>
+    <div class="arrow num">11/5 那筆<br>1,440<b>→</b>改成 1,460</div>
+    <div class="shot b"><img src="assets/crop_fake_statement_01_edit.png" alt="把 11/5 的 1,440 改成 1,460 後重新判斷的黃燈"><img src="assets/crop_fake_statement_01_rejudge.png" alt="按過的按鈕寫已用你改的價格重新判斷，下面寫沒有再送 AI"></div>
+    <p class="luck num"><b>剛好買在最低附近有多巧</b><br>亂買的話，每筆剛好買在當天最低 5% 內的機會是 5%<br>左邊 2 筆都中是 0.25%，右邊 3 筆裡 2 筆是 0.73%<br>粗估，假設每筆互相獨立、價格在當天高低之間平均分布</p>
+    <p class="cap">實機截圖，2026 年 12 月 2 日，左為原樣，右為改價後重新判斷，數字框不加逗號，案例虛構</p>
+    <div class="foot num">9</div>
+    <aside class="notes">林阿姨看到的是這個：紅燈，三句白話，打 165 的大按鈕。讀錯了可以改，1440 改成 1460 重新判斷，變黃燈。
+
+來源：deck/assets/e2e_fake_statement_01.png、e2e_fake_statement_01_edit.png，後者由 deck/edit_shot.html 拍。</aside>
+  </section>
+
+  <section class="slide" id="p10">
+    <div class="card">
+      <div class="light">紅燈</div>
+      <ol><li>2330 在 11/5 最低 1,455、最高 1,485，1,440 買不到</li><li>2 筆都買在當天低點，值得查證</li><li>先停下來，不要急著匯款</li></ol>
+      <div class="money">這筆錢匯過去，很可能拿不回來</div>
+      <div class="call">打 165 反詐騙專線</div>
+    </div>
+    <h1>傳給兒子的那張圖</h1>
+    <p class="body">燈號和三句話，<br>沒有姓名、電話、帳號</p>
+    <p class="cap">圖卡示意，三句取自對帳單案例的判斷結果；正式版由程式輸出 1080×1350 圖檔</p>
+    <div class="foot num">10</div>
+    <aside class="notes">她按一下，就能把這張圖卡用 LINE 傳給兒子。
+
+來源：demo/out/fake_statement_01.json 的 reasons。圖卡 F8 還沒做。</aside>
+  </section>
+
+  <section class="slide" id="p11">
+    <p class="quote">精進風險偵測方法，<br>提升阻詐之精準度</p>
+    <p class="cap src">華南金控 114 年度年報，致股東報告書第 8 頁<br><span class="url">https://www.hnfhc.com.tw/uploads/file/20260605171335714790.pdf</span></p>
+    <div class="place beat" data-beat="1" style="top:180px">APP 轉帳前<small>匯款金額大，先跳出先檢查一下</small></div>
+    <div class="place beat" data-beat="2" style="top:420px">分行臨櫃<small>行員印出報告，指給客人看那天的股價</small></div>
+    <div class="place beat" data-beat="3" style="top:660px">理專桌上<small>客人拿來問的群組截圖，當場對一次</small></div>
+    <p class="cap note">三個入口為示意，尚未與華南系統串接</p>
+    <div class="foot num">11</div>
+    <aside class="notes">華南年報寫，要精進風險偵測方法，提升阻詐之精準度。同一個檢查放在三個地方：【按一下】APP 轉帳前，【按一下】分行臨櫃，【按一下】理專桌上。
+
+來源：年報印的頁碼第 8 頁，PDF 檔第 6 頁，12/02 第 4 輪核對過。</aside>
+  </section>
+
+  <section class="slide dark" id="p12">
+    <h1>114 年全國金融機構臨櫃攔下</h1>
+    <div class="big num" style="top:200px">14,264<small>件</small></div>
+    <div class="big num" style="top:390px">112<small>億元</small></div>
+    <p class="avg num">平均一件 <b>78.5</b> 萬元，比林阿姨的 50 萬還多</p>
+    <p class="hn num">情境估算：華南國內分支機構占全國 3.26%，照比例一年約 465 件<br>導入後多攔下 1%、3%、5%，一年多保住 <b>365 萬、1,096 萬、1,827 萬元</b></p>
+    <div class="shot beat" data-beat="1"><img src="assets/full_fake_statement_01.png" alt="結果頁展開的證據"></div>
+    <p class="body beat" data-beat="1">行員手上多了那一天真實的股價</p>
+    <p class="cap">算式：112 億元 ÷ 14,264 件，每件約 78.5 萬元，是全國平均，沒有乘華南占比。<br>情境估算：14,264 件 × 華南占 3.26% × 78.5 萬元 × 多攔下比例<br>占比是華南 189 個國內分支機構 ÷ 全國 5,793 個臨櫃據點，出自銀行局 115 年第 3 季統計<br>件數和分行數成正比、多攔下比例都是假設；資料來源：金管會 2026 年 3 月 26 日新聞稿<br><span class="url">https://www.fsc.gov.tw/ch/home.jsp?id=2&amp;<wbr>parentpath=0&amp;<wbr>mcustomize=news_view.jsp&amp;<wbr>dataserno=202603260002&amp;<wbr>dtable=News</span></p>
+    <div class="foot num">12</div>
+    <aside class="notes">114 年全國臨櫃攔下 14,264 件、112 億元，平均一件 78.5 萬，比林阿姨那 50 萬還多。【按一下】現在行員手上，多了那一天真實的股價當證據。
+
+來源：金管會新聞稿原文；右邊是結果頁展開看證據的實機截圖，照日期排，只截前四筆，每筆成交價都能改了再判斷一次。</aside>
+  </section>
+
+  <section class="slide dark" id="p13">
+    <h1>下一位林阿姨走進華南分行，<br>行員打開這份報告，把錢留下</h1>
+    <div class="mark"><span class="seal"><span>健</span></span>投資話術健檢</div>
+    <div class="shot"><img src="assets/crop_fake_statement_01_top.png" alt="對帳單案例的紅燈報告"></div>
+    <p class="cap">實機截圖，對帳單案例的紅燈和三句，案例虛構</p>
+    <aside class="notes">下一位林阿姨走進華南分行，行員打開這份報告，把錢留下。</aside>
+  </section>
+
+  <section class="sheet" id="sheet">
+    <div class="top"><h2>投資話術健檢</h2><p>要匯款就會經過銀行，華南在轉帳前用真實股價揭穿，丟圖 4 秒出燈號</p></div>
+    <div class="cols">
+      <div>
+        <h3>問題</h3>
+        <img src="assets/crop_statement.png" alt="群組流傳的對帳單示意">
+        <p style="margin-top:14px">林阿姨在 LINE 群組看到老師的對帳單，一個月賺 38.6%，準備匯 50 萬。人物和對帳單都是示意。</p>
+      </div>
+      <div>
+        <h3>怎麼揭穿</h3>
+        <canvas id="kline2" width="900" height="300" style="border:0"></canvas>
+        <p>11 月 5 日最低 1,455 元，對帳單買在 1,440，那天根本買不到。</p>
+        <img src="assets/curve_7.png" alt="宣稱紅線對最強基金和大獎章基金" style="margin-top:10px">
+        <div class="nums num">
+          <div><b>39 個月</b><span>最強基金賠錢的月數</span></div>
+          <div><b>5.8 倍</b><span>每月 10% 一年 213.8%，最強基金 36.8%</span></div>
+          <div><b>2016-02-15</b><span>每月 10% 起超過大獎章基金</span></div>
+        </div>
+      </div>
+      <div>
+        <h3>放在華南哪裡</h3>
+        <img src="assets/crop_fake_statement_01_top.png" alt="長輩模式紅燈畫面" style="width:300px">
+        <ul style="margin-top:14px">
+          <li>APP 轉帳前先檢查一下</li>
+          <li>分行臨櫃，行員印報告給客人看</li>
+          <li>理專桌上，當場對一次群組截圖</li>
+        </ul>
+        <p style="margin-top:10px">華南國內分支機構占全國 3.26%，<br>假設多攔下 1% 到 5%，<br>一年多保住 365 萬到 1,827 萬元。</p>
+        <p style="margin-top:10px">Demo 全用假資料，文字先遮個資，圖片還沒遮；<br>正式版部署在華南自己的環境。</p>
+      </div>
+    </div>
+    <div class="bottom">資料出處：臺灣證券交易所個股日成交資訊；基金淨值取自台灣經濟新報；Zuckerman 2019 年書中的大獎章基金扣費後平均；華南金控 114 年度年報第 8 頁 https://www.hnfhc.com.tw/uploads/file/20260605171335714790.pdf ；臨櫃攔阻每件平均 112 億元 ÷ 14,264 件，出自金管會 2026 年 3 月 26 日新聞稿 https://www.fsc.gov.tw/ch/home.jsp?id=2&amp;parentpath=0&amp;mcustomize=news_view.jsp&amp;dataserno=202603260002&amp;dtable=News ；華南占比 189 個國內分支機構 ÷ 全國 5,793 個臨櫃據點，出自銀行局 115 年第 3 季基本金融資料表二 https://www.banking.gov.tw/webdowndoc?file=/stat/bas/31020.xlsx ，件數和分行數成正比是假設；最低附近的算法：每筆落在當天最低 5% 內的機會 5%，2 筆都中 0.25%，假設每筆互相獨立、價格在當天高低之間平均分布</div>
+  </section>
+</main>
+</div>
+<div id="notesPanel"></div>
+
+<script>
+/* === 資料（build.py 寫進來） === */
+const BARS = [{"d": "11/03", "hi": 1520.0, "lo": 1490.0}, {"d": "11/04", "hi": 1525.0, "lo": 1495.0}, {"d": "11/05", "hi": 1485.0, "lo": 1455.0}, {"d": "11/06", "hi": 1480.0, "lo": 1465.0}, {"d": "11/07", "hi": 1465.0, "lo": 1455.0}, {"d": "11/10", "hi": 1485.0, "lo": 1465.0}, {"d": "11/11", "hi": 1495.0, "lo": 1465.0}, {"d": "11/12", "hi": 1485.0, "lo": 1460.0}, {"d": "11/13", "hi": 1470.0, "lo": 1460.0}, {"d": "11/14", "hi": 1440.0, "lo": 1425.0}, {"d": "11/17", "hi": 1460.0, "lo": 1445.0}, {"d": "11/18", "hi": 1435.0, "lo": 1405.0}, {"d": "11/19", "hi": 1415.0, "lo": 1395.0}, {"d": "11/20", "hi": 1460.0, "lo": 1440.0}, {"d": "11/21", "hi": 1405.0, "lo": 1385.0}, {"d": "11/24", "hi": 1405.0, "lo": 1375.0}, {"d": "11/25", "hi": 1425.0, "lo": 1405.0}, {"d": "11/26", "hi": 1440.0, "lo": 1425.0}, {"d": "11/27", "hi": 1455.0, "lo": 1430.0}, {"d": "11/28", "hi": 1455.0, "lo": 1435.0}];
+const TRADES = [{"d": "11/05", "p": 1440.0, "side": "買", "ok": false, "beat": 1, "al": "left"}, {"d": "11/07", "p": 1455.0, "side": "買", "ok": true, "beat": 2, "al": "left"}, {"d": "11/10", "p": 1485.0, "side": "賣", "ok": true, "beat": 2, "al": "right"}, {"d": "11/12", "p": 1485.0, "side": "賣", "ok": true, "beat": 2, "al": "left"}];
+
+const stage = document.getElementById("stage");
+const slides = [...document.querySelectorAll(".slide")];
+const sheet = document.getElementById("sheet");
+const q = new URLSearchParams(location.search);
+const STILL = q.has("all") || q.has("print");
+if (STILL) document.documentElement.classList.add("still");
+let s = 0, b = 0;
+
+/* === 舞台縮放：整塊等比縮，不重排 === */
+function fit() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
+}
+addEventListener("resize", fit);
+
+const beatsOf = el => Math.max(0, ...[...el.querySelectorAll(".beat")].map(x => +x.dataset.beat));
+
+/* === 換頁和換拍 === */
+function show(i, beat) {
+  s = Math.max(0, Math.min(i, slides.length - 1));
+  b = Math.max(0, Math.min(beat, beatsOf(slides[s])));
+  slides.forEach((el, j) => el.classList.toggle("active", j === s));
+  slides[s].querySelectorAll(".beat").forEach(x => x.classList.toggle("shown", +x.dataset.beat <= b));
+  document.getElementById("notesPanel").textContent = slides[s].querySelector(".notes")?.textContent.trim() || "";
+  drawAll();
+}
+function next() { b < beatsOf(slides[s]) ? show(s, b + 1) : s < slides.length - 1 && show(s + 1, 0); }
+function prev() { b > 0 ? show(s, b - 1) : s > 0 && show(s - 1, beatsOf(slides[s - 1])); }
+
+addEventListener("keydown", e => {
+  if (["ArrowRight", "ArrowDown", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === "Home") show(0, 0);
+  else if (e.key === "End") show(slides.length - 1, 99);
+  else if (e.key === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (e.key === "n") document.getElementById("notesPanel").classList.toggle("open");
+});
+addEventListener("click", e => (e.clientX > innerWidth / 3 ? next() : prev()));
+
+/* === 程式動畫：進頁時直條從中間長出來 === */
+const tween = { t0: 0, key: "" };
+function drawAll() {
+  const key = s + ":" + b;
+  if (tween.key !== key) { tween.key = key; tween.t0 = performance.now(); }
+  STILL ? frame(0) : requestAnimationFrame(frame);
+}
+function frame(now) {
+  const p = STILL ? 1 : Math.min(1, (now - tween.t0) / 700), e = 1 - Math.pow(1 - p, 3);
+  if (slides[s].id === "p4") drawChart("kline", e, b, 24);
+  if (p < 1) requestAnimationFrame(frame);
+}
+
+const INK = "#1f1b16", DIM = "#6b6257", RULE = "#d9d1c4", RED = "#b3261e", BAR = "#9a8f80";
+
+/* K 線：每天最低到最高一根直條；第 1 拍標買不到的，第 2 拍標其他幾筆 */
+function drawChart(id, e, beat, fs) {
+  const c = document.getElementById(id), g = c.getContext("2d");
+  const W = c.width, H = c.height, k = H / 700, L = 130 * k, R = 40, B = 70 * k, T = 70 * k, lo = 1360, hi = 1520;
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const step = (W - L - R) / BARS.length, cxOf = i => L + step * (i + .5);
+  g.clearRect(0, 0, W, H);
+  g.font = `${fs - 2}px 'PingFang TC'`; g.textAlign = "right"; g.textBaseline = "middle";
+  for (let v = lo + 20; v <= hi; v += 40) {
+    g.fillStyle = RULE; g.fillRect(L, Math.round(y(v)), W - L - R, 1);
+    g.fillStyle = DIM; g.fillText(v.toLocaleString(), L - 16, y(v));
+  }
+  g.textAlign = "left"; g.fillText("單位：元", 4, T - 40 * k);  // 靠左上角，小圖時才不會切到單字
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  BARS.forEach((r, i) => {
+    const mid = (r.hi + r.lo) / 2, top = y(mid + (r.hi - mid) * e), bot = y(mid - (mid - r.lo) * e);
+    g.fillStyle = BAR; g.fillRect(cxOf(i) - 10 * k, top, 20 * k, Math.max(3, bot - top));
+    g.fillStyle = DIM; g.font = `${fs - 4}px 'PingFang TC'`; g.fillText(r.d, cxOf(i), H - 30 * k);
+  });
+  TRADES.forEach(t => {
+    if (beat < t.beat) return;
+    const i = BARS.findIndex(r => r.d === t.d); if (i < 0) return;
+    const r = BARS[i], cx = cxOf(i), py = y(t.p);
+    g.fillStyle = t.ok ? INK : RED; g.strokeStyle = g.fillStyle; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cx - 26 * k, py); g.lineTo(cx + 26 * k, py); g.stroke();
+    g.beginPath(); g.arc(cx, py, 8 * k, 0, 7); g.fill();
+    if (fs < 20 && t.ok) return;  // 小圖只標買不到那筆
+    g.font = (t.ok ? "" : "600 ") + `${fs}px 'PingFang TC'`; g.textAlign = t.al;
+    const word = t.ok ? `${t.side}在 ${t.p.toLocaleString()}，剛好是當天${t.p === r.lo ? "最低" : "最高"}`
+      : `${t.side}在 ${t.p.toLocaleString()}，當天最低 ${r.lo.toLocaleString()}，買不到`;
+    g.fillText(word, cx + (t.al === "left" ? 18 : -18) * k, py + (t.side === "買" ? 36 : -22) * k);
+  });
+  g.textAlign = "center";
+}
+
+/* === 開場：?s=第幾頁&all=1 攤開全部（截圖用），?print=1 只出一頁橫式 PDF === */
+fit();
+if (q.has("print")) {
+  slides.forEach(el => el.classList.remove("active"));
+  sheet.classList.add("active");
+  drawChart("kline2", 1, 9, 17);
+} else {
+  show((+q.get("s") || 1) - 1, q.has("all") ? 99 : 0);
+}
+</script>
+</body>
+</html>
