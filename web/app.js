@@ -122,7 +122,9 @@ async function boot() {
   S.fallback = await fetchJson('./data/fallback.json', null);
   wireStaticButtons();
   renderPersonas();
-  selectPersona(S.params.persona && S.data.personas.some((p) => p.id === S.params.persona)
+  const okIds = [...S.data.personas.slice(0, PRESET_COUNT).map((p) => p.id), CUSTOM_ID];
+  // 網址指定 C、D、E 這類沒放在開局的人設也照樣能跑，彩排用
+  selectPersona(S.params.persona && (okIds.includes(S.params.persona) || S.data.personas.some((p) => p.id === S.params.persona))
     ? S.params.persona : S.data.personas[0].id);
   if (S.params.autoplay) setTimeout(() => runImport(), 500);
 }
@@ -143,10 +145,13 @@ function wireStaticButtons() {
 }
 
 // ---------- screen 1: persona select ----------
+const PRESET_COUNT = 2; // 開局只放前兩個預設人設，第三格是自訂；其他人設留在 personas.json 給測試和 sweep 用
+const CUSTOM_ID = 'custom';
+
 function renderPersonas() {
   const list = $('persona-list');
   list.replaceChildren();
-  for (const p of S.data.personas) {
+  for (const p of S.data.personas.slice(0, PRESET_COUNT)) {
     const card = h('button', 'persona-card');
     card.type = 'button';
     card.dataset.id = p.id;
@@ -161,6 +166,103 @@ function renderPersonas() {
     card.addEventListener('click', () => selectPersona(p.id));
     list.appendChild(card);
   }
+  const custom = h('button', 'persona-card persona-custom');
+  custom.type = 'button';
+  custom.dataset.id = CUSTOM_ID;
+  custom.appendChild(h('div', 'persona-id', '自訂'));
+  custom.appendChild(h('div', 'persona-label', '輸入你自己的人生'));
+  custom.appendChild(h('div', 'persona-blurb', '年齡、月薪、存款、房租、花錢習慣都自己填，用同一套命運跑你的 40 年'));
+  custom.addEventListener('click', () => selectPersona(CUSTOM_ID));
+  list.appendChild(custom);
+  buildCustomForm();
+}
+
+// 自訂欄位：[key, 標籤, 最小, 最大, 間距]；預設值從人設 A 帶入
+const CUSTOM_FIELDS = [
+  ['age', '現在幾歲', 18, 60, 1],
+  ['salary', '月薪（元）', 0, 500000, 1000],
+  ['cash', '活存現金（元）', 0, 50000000, 10000],
+  ['invest', '投資部位（元）', 0, 50000000, 10000],
+  ['rent', '每月房租（元，住家裡填 0）', 0, 200000, 1000],
+  ['living', '每月基本生活費（元）', 0, 300000, 1000],
+  ['spendRatio', '月光程度（可支配所得花掉幾 %）', 0, 100, 5],
+];
+
+function buildCustomForm() {
+  const form = $('custom-form');
+  form.replaceChildren();
+  const base = S.data.personas[0];
+  const init = { ...base, spendRatio: Math.round(base.spendRatio * 100) };
+  for (const [key, label, min, max, step] of CUSTOM_FIELDS) {
+    const row = h('label', 'custom-field');
+    row.appendChild(h('span', 'custom-label', label));
+    const input = h('input');
+    Object.assign(input, { type: 'number', name: key, min, max, step, value: init[key] ?? 0, required: true });
+    row.appendChild(input);
+    form.appendChild(row);
+  }
+  const hold = h('label', 'custom-field');
+  hold.appendChild(h('span', 'custom-label', '投資放在哪'));
+  const sel = h('select');
+  sel.name = 'holding';
+  for (const [v, t] of [['diversified', '分散型 ETF'], ['single', '單一標的']]) {
+    const o = h('option', '', t);
+    o.value = v;
+    sel.appendChild(o);
+  }
+  hold.appendChild(sel);
+  form.appendChild(hold);
+  const cities = Object.keys(S.data.assumptions.peers?.savingsByCity || {});
+  if (cities.length) { // 有同城比較資料的版本才問城市
+    const city = h('label', 'custom-field');
+    city.appendChild(h('span', 'custom-label', '住在哪個城市'));
+    const csel = h('select');
+    csel.name = 'city';
+    for (const c of cities) {
+      const o = h('option', '', c);
+      o.value = c;
+      if (c === base.city) o.selected = true;
+      csel.appendChild(o);
+    }
+    city.appendChild(csel);
+    form.appendChild(city);
+  }
+}
+
+function customPersona() {
+  const form = $('custom-form');
+  const num = (key) => {
+    const [, , min, max] = CUSTOM_FIELDS.find((f) => f[0] === key);
+    const v = Number(form.elements[key].value);
+    return Math.min(max, Math.max(min, Number.isFinite(v) ? Math.round(v) : min));
+  };
+  const age = num('age');
+  const salary = num('salary');
+  const cash = num('cash');
+  const invest = num('invest');
+  const holding = form.elements.holding.value;
+  const accounts = [{ bank: '你的帳戶', type: '活存', balance: cash }];
+  if (invest > 0) accounts.push({ bank: '你的證券戶', type: holding === 'single' ? '單一標的' : '分散型 ETF', balance: invest });
+  return {
+    id: CUSTOM_ID,
+    label: `${age} 歲的自訂人生`,
+    blurb: `月薪 ${fm(salary)}、活存 ${fm(cash)}、投資 ${fm(invest)}`,
+    age,
+    salary,
+    cash,
+    invest,
+    holding,
+    rent: num('rent'),
+    living: num('living'),
+    spendRatio: num('spendRatio') / 100,
+    accounts,
+    ...(form.elements.city ? { city: form.elements.city.value } : {}),
+  };
+}
+
+function currentPersona() {
+  if (S.personaId === CUSTOM_ID) return customPersona();
+  return S.data.personas.find((p) => p.id === S.personaId);
 }
 
 function selectPersona(id) {
@@ -169,12 +271,13 @@ function selectPersona(id) {
   for (const node of document.querySelectorAll('.persona-card')) {
     node.classList.toggle('selected', node.dataset.id === id);
   }
+  show($('custom-form'), id === CUSTOM_ID);
   show($('import-panel'), false);
   $('btn-import').disabled = false;
 }
 
 async function runImport() {
-  const persona = S.data.personas.find((p) => p.id === S.personaId);
+  const persona = currentPersona();
   if (!persona) return;
   const runId = ++S.runId;
   $('btn-import').disabled = true;
