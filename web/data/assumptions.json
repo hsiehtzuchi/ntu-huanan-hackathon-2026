@@ -152,7 +152,7 @@
   ],
   "peers": {
     "_": "主計總處 113 年受僱員工全年總薪資中位數（全體受僱員工）和 113 年家庭收支調查；家庭儲蓄率 = 1 − 消費 ÷ 可支配所得（data/stats/stats.json）",
-    "monthsPerYear": 13.5,
+    "monthsPerYear": 13.7,
     "wageByAge": [
       {
         "maxAge": 24,
@@ -190,7 +190,9 @@
       "新竹市": 0.2718,
       "新竹縣": 0.2367,
       "全國": 0.2373
-    }
+    },
+    "wageUrl": "https://www.dgbas.gov.tw/News_Content.aspx?n=3602&s=235514",
+    "_monthsPerYear": "全年總薪資含年終：月薪 × (12 + 1.70)，1.70 個月是 115 年平均年終（中央社轉述主計總處）"
   },
   "cardsPerLife": 7,
   "_cardsPerLife": "每一局抽幾張關鍵卡：cards.json 裡 required 的一定有，其他照 seed 從卡池抽"

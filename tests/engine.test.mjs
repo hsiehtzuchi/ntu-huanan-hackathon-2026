@@ -294,3 +294,10 @@ test("player-set card count and gap: exact count, gap respected, all before reti
     }
   }
 });
+
+test("wageFact speaks once when entering an age band", () => {
+  const f = E.wageFact(30, 50000, A);
+  assert.ok(f && f.fact.includes("30 到 39 歲") && f.url.startsWith("https://"));
+  assert.equal(E.wageFact(31, 50000, A), null);
+  assert.equal(E.wageFact(22, 50000, A), null);
+});
