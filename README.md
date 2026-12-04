@@ -7,7 +7,7 @@
 
 ## 怎麼跑
 ```
-uv run --no-project --python 3.12 --with-requirements requirements.txt python -m pytest -q tests luck
+OLD_TESTS=1 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m pytest -q tests luck   # 沒設 OLD_TESTS=1 只跑財務平行宇宙的測試
 python3 -I demo/build_cases.py                   # 跑 demo/cases 全部案例，輸出 demo/out/<案例名>.json
 FRAUD_OFFLINE=1 python3 -I demo/build_cases.py   # 斷網演練：只讀 demo/cache 和 demo/fixtures
 open demo/web/index.html                          # 長輩模式網頁，讀 demo/out/cases.js，不連網
@@ -49,7 +49,7 @@ open demo/web/index.html                          # 長輩模式網頁，讀 dem
 ```
 FRAUD_OFFLINE=1 python3 src/guard/translate.py page   # 只讀 demo/cache/guard，重產 demo/out/guard_demo.js
 python3 src/guard/month_eval.py                       # 模擬一個月正常轉帳，數被擋幾筆，重產 demo/out/guard_eval.js
-uv run --no-project --with-requirements requirements.txt python -m pytest -q tests/guard tests/e2e/test_guard_page.py
+OLD_TESTS=1 uv run --no-project --with-requirements requirements.txt python -m pytest -q tests/guard tests/e2e/test_guard_page.py
 ```
 - 資料：送 Bedrock 的只有 src/guard/translate.py 裡的虛構示範句子，回應存 demo/cache/guard，一句一檔；擋不擋由 src/guard/rules.py 和照抄的 demo/web/guard_rules.js 在本機判斷，不叫 AI，兩邊跑同一份 tests/guard/vectors.json。
 - 離線開關一樣是 FRAUD_OFFLINE=1，只設 OFFLINE=1 沒有用。
