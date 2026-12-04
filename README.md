@@ -1,8 +1,9 @@
 # 詐騙健檢
 
 2026 臺大×華南金融科技黑客松作品。客戶按下轉帳前，把對帳單截圖、聊天對話或每月穩賺的宣稱丟進來，用那一天真實的股價和真實基金的紀錄，給一個燈號和三句白話。產品頁是靜態網頁，斷網也能開：在這個資料夾打 `open demo/web/index.html`。
-LINE 群組防詐小幫手：打 `LINE_GROUP_MODE=1 python3 -I src/line_bot/bot.py`，沒有金鑰就乾跑，沒設 LINE_GROUP_MODE=1 就不看群組訊息，瀏覽器開 http://127.0.0.1:8774/line_group.html 是仿 LINE 群組的模擬畫面，斷網照跑，每個動作都走機器人同一支程式。
-防詐客服對話框：打 `OFFLINE=1 python3 -I src/cs_brain/web.py`，瀏覽器開 http://127.0.0.1:8781/ ，斷網照答，只是不經模型；拿掉 OFFLINE=1 有金鑰才送 Bedrock。可以和 LINE 模擬頁同時開。
+防詐小幫手網站：打 `PYTHONPATH=src OFFLINE=1 python3 src/line_bot/bot.py 8899`，沒有金鑰就乾跑，瀏覽器開 http://127.0.0.1:8899/ ，有首頁、問小幫手 /ask、查訊息 /check、對帳單 /statement、照片 /photo、轉帳 /bank 六頁。網站和判斷程式放在 src/web_app，借用 src/line_bot 裡 bot.py、talk.py、check_page.py、statement.py 的判斷，所以這四個檔還留著；LINE 機器人 12/04 取消。
+防詐客服對話框：打 `OFFLINE=1 python3 -I src/cs_brain/web.py`，瀏覽器開 http://127.0.0.1:8781/ ，斷網照答，只是不經模型；拿掉 OFFLINE=1 有金鑰才送 Bedrock。
+人生模擬《財務平行宇宙》：打 `LIFE_OFFLINE=1 python3 server.py`，說明在下面財務平行宇宙一段。
 
 ## 怎麼跑
 ```
@@ -22,9 +23,6 @@ open demo/web/index.html                          # 長輩模式網頁，讀 dem
 | 基金曲線、天花板 | 授權 | 台大 TEJ 授權資料，只用程式讀，不進 git | 本機 | 否 |
 | 涉詐網站名單 | 公開 | 165 反詐騙諮詢專線遭停止解析涉詐網站，政府資料開放平臺 data.gov.tw/dataset/176455 公開資料；114 年 12 月到 115 年 11 月 113,991 筆，2026-12-02 下載，只留網域一欄 105,869 個，放 demo/fixtures/165；不在名單只代表沒查到 | 本機，斷網照跑 | 否 |
 | Bedrock 回應 | 模擬 | 上面假資料的讀取結果，存在 demo/cache/bedrock | 本機讀快取 | 回應本身來自 AWS |
-| LINE 群組訊息和圖片 | 模擬 | 仿 LINE 群組頁的老師、助理、王阿嬤全虛構；上線後是群組裡的真訊息，只在記憶體看，不寫檔、不進 log | src/line_bot/bot.py，本機 | 訊息和圖不送，這支不 import bedrock_client；示範圖用指紋對 demo/cases，讀 demo/out 算好的結果。紅燈時 src/line_bot/sass.py 只把本機算好的日期、股名、宣稱價、當天高低價或 165 網域送 Bedrock，寫一句陰陽怪氣的打臉，快取在 demo/cache/sass，LINE_SASS=0 關掉 |
-| LINE 機器人比的涉詐網站 | 公開 | 同上一列的 165 名單，src/site_check.py 比對 | 本機，斷網照跑 | 否 |
-| 女兒的 LINE 編號 | 模擬 | 乾跑時是假編號 U-family-demo；上線時由使用者放進 ~/.config/line/hackathon.env 的 LINE_FAMILY_USER_ID，怎麼拿見 docs/line/PRD.md | 本機 | 否，不進 git |
 | 指定聯絡人的示範句子、帳戶、金額 | 模擬 | src/guard/translate.py 和 demo/web/guard.js 自己寫的，王阿嬤、女兒和帳號全虛構 | 擋不擋在本機 | 只送示範句子給 Bedrock 翻成規則 |
 
 燈號、比對行情、算機率全部在本機。沒有建任何公開的 AWS 服務。每次叫 Bedrock 先排 tools/bedrock_ask.py 的全機節流，兩次至少隔 1.2 秒。

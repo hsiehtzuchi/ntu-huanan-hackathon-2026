@@ -30,9 +30,6 @@
   /* 手機一個畫面放標題和兩張卡，放不下一來一回，只留小幫手的回答；卡片和桌機一樣拉到畫面底 */
   @media (max-width: 639px) { #tools .panel { --p-h: 96px; padding: var(--s-4); } #tools .panel .msg.me { display: none; }
     #tools > .wrap > .grid, #tools .group > .grid { align-self: stretch; flex: 1 1 auto; min-height: 0; } }
-  .qr { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-6); color: var(--p-muted); font-size: 17px; }
-  .qr img { width: 112px; height: 112px; flex: none; }
-  @media (max-width: 1023px) { .qr { display: none; } }
 </style>
 </head>
 <body>
@@ -48,7 +45,7 @@
       <div class="nav__item"><a class="nav__link" href="/bank">轉帳</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="https://line.me/R/ti/p/@555msalb" rel="noopener">加 LINE 好友</a>
+      <a class="btn btn--primary" href="/ask">問小幫手</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="選單">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -61,17 +58,15 @@
       <div class="hero-text grid hero-split">
         <div class="hero-copy span-6">
           <h1 id="hero-h">長輩和家人的防詐騙小幫手</h1>
-          <p class="t-lead">收到可疑訊息、接到怪電話、有人叫你去銀行轉帳，先問我。在 LINE 和這個網站都能問，答案附上資料來源。</p>
+          <p class="t-lead">收到可疑訊息、接到怪電話、有人叫你去銀行轉帳，先問我。在這個網站就能問，答案附上資料來源。</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href="https://line.me/R/ti/p/@555msalb" rel="noopener">加 LINE 好友</a>
-            <a class="btn btn--secondary" href="/ask">在網站上問</a>
+            <a class="btn btn--primary" href="/ask">在網站上問</a>
           </div>
-          <p class="qr"><img src="/line_qr.svg" alt="LINE 加好友條碼" width="112" height="112">用手機的 LINE 掃這個條碼加好友。LINE ID：@555msalb</p>
         </div>
         <div class="hero-visual start span-6 start-7 ui ui-app">
           <div class="fx fx--home" data-fx="shield" aria-hidden="true"></div>
           <form id="hf" class="start__form" action="/ask">
-            <label class="start__label" for="hq">現在就問，不用加好友</label>
+            <label class="start__label" for="hq">現在就問</label>
             <div class="composer">
               <button id="hplus" class="plus" type="button" aria-label="傳一張照片或截圖">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -90,7 +85,7 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="tools-h">不用加好友也能用的四件事 <span class="muted">打開就能用，你送來的東西不會存下來</span></h2>
+          <h2 id="tools-h">打開就能用的四件事 <span class="muted">打開就能用，你送來的東西不會存下來</span></h2>
         </div>
         <div class="grid">
         <a class="card card--row span-6" href="/check">

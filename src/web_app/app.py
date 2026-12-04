@@ -11,7 +11,7 @@ import urllib.parse
 from pathlib import Path
 
 STATIC = Path(__file__).resolve().parent / "static"
-PAGES = {"/": STATIC / "home.html", "/ask": STATIC / "ask.html", "/line_qr.svg": STATIC / "line_qr.svg"}
+PAGES = {"/": STATIC / "home.html", "/ask": STATIC / "ask.html"}
 KINDS = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".css": "text/css; charset=utf-8",
          ".js": "text/javascript; charset=utf-8"}
 KIT = STATIC / "kit"  # 共用設計系統（docs/web/設計系統.md），每頁從 /kit/ 拿

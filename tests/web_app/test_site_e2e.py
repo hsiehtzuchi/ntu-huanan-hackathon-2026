@@ -43,7 +43,7 @@ setTimeout(dump, 55000);  // 卡住也把走到哪一步吐出來
   out.homeWide = hd.documentElement.scrollWidth; out.homeText = hd.body.innerText;
   const add = hd.querySelector('.hero .btn--primary');
   out.add = add.getAttribute('href'); out.addTop = add.getBoundingClientRect().bottom <= h.innerHeight;
-  out.qr = hd.querySelector('.qr img').naturalWidth; out.homeSmall = small(hd, 'main a, footer a, #hplus, #hsend, #hq');
+  out.qr = hd.querySelector('.qr') === null; out.homeSmall = small(hd, 'main a, footer a, #hplus, #hsend, #hq');
   out.askHref = hd.querySelector('.hero a[href="/ask"]').getAttribute('href');
   out.tools = [...hd.querySelectorAll('#tools a.card')].map(a => a.getAttribute('href'));
   out.homeFx = hd.querySelectorAll('[data-fx="shield"][aria-hidden="true"]').length;
@@ -175,9 +175,9 @@ def got(site):
     return json.loads(m.group(1).replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"))
 
 
-def test_home_fits_phone_and_leads_to_line_and_ask(got):
-    assert got["homeWide"] <= 390 and got["addTop"] and got["qr"] > 0
-    assert got["add"] == "https://line.me/R/ti/p/@555msalb" and got["askHref"] == "/ask"
+def test_home_fits_phone_and_leads_to_ask(got):  # 12/04 加 LINE 好友和條碼拿掉，主按鈕改去 /ask
+    assert got["homeWide"] <= 390 and got["addTop"] and got["qr"]
+    assert got["add"] == "/ask" and got["askHref"] == "/ask"
     assert got["homeSmall"] == []
     assert got["tools"] == ["/check", "/statement", "/photo", "/bank"]  # 四條頁面線都併進來了，不再寫下一版開放
 

@@ -75,8 +75,7 @@ def test_demo_rejects_bad_input(dry, body):
 
 
 def test_page_and_case_images_served_in_dry_run(dry):
-    code, page = _raw(dry[1], "GET", "/line_group.html")  # / 是網站首頁，群組模擬頁搬到自己的檔名
-    assert code == 200 and "模擬畫面" in page.decode()
+    assert _raw(dry[1], "GET", "/line_group.html")[0] == 404  # 12/04 仿 LINE 群組頁拿掉
     code, png = _raw(dry[1], "GET", "/cases/fake_statement_01.png")
     assert code == 200 and png.startswith(b"\x89PNG")
     assert _raw(dry[1], "GET", "/../src/line_bot/bot.py")[0] == 404
