@@ -87,6 +87,13 @@ def get_event(body):
                 "event": {"event": game.pending["event"], "choices": labels}}
 
 
+def prepare_next(game):
+    """選完就先寫下一年，玩家看結果的時候模型同時在寫；按「過一年」的請求會等這裡寫完。"""
+    with game.busy:
+        if game.pending is None and game.life.alive:
+            game.pending, game.source = next_event(game.life, game.rng)
+
+
 def choose_option(body):
     game = find_game(body)
     with game.busy:
@@ -97,6 +104,7 @@ def choose_option(body):
             raise ApiError(400, "沒有這個選項")
         picked = choose(game.life, game.pending, index, game.rng)
         game.pending = None
+        threading.Thread(target=prepare_next, args=(game,), daemon=True).start()
         return {"life": game.life.to_dict(), "result": picked["result"], "effects": picked["effects"]}
 
 
