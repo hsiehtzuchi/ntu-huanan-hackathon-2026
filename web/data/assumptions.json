@@ -3,31 +3,50 @@
   "inflation": 0.02,
   "retireAge": 65,
   "salaryGrowth": 0.01,
-  "salaryGrowthUntilAge": 55,
+  "salaryGrowthUntilAge": 45,
   "rates": {
     "normal": 0.005,
-    "sny": 0.015,
-    "_sny": "假設：SnY 高利活存年利率，上台前查華南官網實際利率",
+    "sny": 0.023,
+    "_sny": "SnY 活存 = 牌告 + 加碼 1.445% = 2.3%，只算 10 萬以內、每月要完成任務、活動到 115/12/31；超過 10 萬照牌告活儲 0.855%。上台前到華南官網確認",
     "debt": 0.08,
-    "_debt": "信貸、卡費週轉混合年利率（名目）"
+    "_debt": "信貸、卡費週轉混合年利率（名目）",
+    "snyCap": 100000,
+    "snyOver": 0.00855
   },
   "market": {
-    "diversified": { "mean": 0.06, "sd": 0.15, "label": "分散型 ETF" },
-    "single": { "mean": 0.06, "sd": 0.28, "label": "單一標的" },
-    "_mean": "名目年報酬；引擎用 mean − inflation",
-    "scripted": { "45": -0.3, "46": 0.25, "47": 0.15 },
-    "_scripted": "這些年紀的分散型 ETF 名目報酬寫死，其他年紀用 seed 抽；單一標的用同一個 z"
+    "diversified": {
+      "mean": 0.06,
+      "sd": 0.15,
+      "label": "分散型 ETF"
+    },
+    "single": {
+      "mean": 0.06,
+      "sd": 0.28,
+      "label": "單一標的"
+    },
+    "_mean": "名目年報酬；引擎用 mean − inflation。6% 比 2004–2025 年台股含息年化 11.5% 保守",
+    "scripted": {
+      "45": -0.4307,
+      "46": 0.8334,
+      "47": 0.1357
+    },
+    "_scripted": "45 到 47 歲重演 2008、2009、2010 年台股含息報酬指數的真實年報酬（data/stats/twse_tr.json）；其他年紀用 seed 抽；單一標的用同一個 z"
   },
   "house": {
     "price": 6000000,
     "downRatio": 0.2,
-    "mortgageRate": 0.022,
+    "mortgageRate": 0.02309,
     "mortgageYears": 30,
     "growth": 0.03,
     "familyPayment": 10000,
-    "_familyPayment": "頭期款不夠的部分跟爸媽借，無息，每月還這麼多"
+    "_familyPayment": "頭期款不夠的部分跟爸媽借，無息，每月還這麼多",
+    "_mortgageRate": "內政部房價負擔能力統計 115 年第 2 季平均房貸利率 2.309%"
   },
-  "insurance": { "premium": 1500, "coverage": 0.8, "_": "假設：基礎醫療險每月保費、實支實付理賠比例" },
+  "insurance": {
+    "premium": 1500,
+    "coverage": 0.8,
+    "_": "假設：基礎醫療險每月保費、實支實付理賠比例"
+  },
   "debtLimitMonths": 12,
   "_debtLimitMonths": "負債超過幾個月的月薪就算現金流斷裂、Game Over",
   "agingHealthFrom": 45,
@@ -36,7 +55,7 @@
     "replacement": 0.7,
     "pension": 20000,
     "years": 20,
-    "_": "退休目標 = (55 歲時的預估月薪 × replacement − pension 勞保勞退估計) × 12 × years；pension 是假設"
+    "_": "退休目標 = (55 歲時的預估月薪 × replacement − pension) × 12 × years。pension 2 萬對照勞保年金公式：投保上限 45,800 × 30 年 × 1.55% ≈ 2.1 萬；years 20 對照 114 年平均壽命 81.27 歲、女性 84.75 歲"
   },
   "strategies": {
     "default": {
@@ -57,11 +76,61 @@
       "holding": "diversified",
       "autoDiscipline": true,
       "gear": [
-        "閒置活存移入 SnY 高利活存",
+        "10 萬內放 SnY 數位帳戶（2.3%，每月完成任務）",
         "每月 8,000 元定期定額分散型 ETF",
         "保留 6 個月緊急預備金",
         "基礎醫療防線（實支實付）"
       ]
     }
-  }
+  },
+  "_inflation": "主計總處 CPI 年增：113 年 2.18%、114 年 1.66%（data/stats/stats.json）",
+  "_salaryGrowth": "主計總處 113 年總薪資中位數：25–29 歲 52.1 萬 → 40–49 歲 62.0 萬，每年實質約 +1%；50–64 歲降到 57.9 萬，所以只加到 45 歲",
+  "sources": [
+    {
+      "t": "SnY 活存 2.3% 只算 10 萬以內，每月要完成任務，活動到 115/12/31；超過的照牌告活儲 0.855%",
+      "src": "華南銀行 SnY 活動條款（上台前到官網確認）"
+    },
+    {
+      "t": "45 到 47 歲的股災和反彈重演 2008 到 2010 年：-43%、+83%、+14%",
+      "src": "臺灣證券交易所 發行量加權股價報酬指數（含息）",
+      "file": "data/stats/twse_tr.json"
+    },
+    {
+      "t": "市場平均名目報酬 6%，比 2004 到 2025 年台股含息年化 11.5% 保守",
+      "src": "臺灣證券交易所；6% 是示範假設",
+      "file": "data/stats/twse_tr.json"
+    },
+    {
+      "t": "實質加薪每年約 1%，加到 45 歲",
+      "src": "行政院主計總處 113 年受僱員工薪資中位數",
+      "file": "data/stats/stats.json"
+    },
+    {
+      "t": "通膨 2%",
+      "src": "行政院主計總處 CPI（113 年 2.18%、114 年 1.66%）",
+      "file": "data/stats/stats.json"
+    },
+    {
+      "t": "房貸利率 2.309%",
+      "src": "內政部 房價負擔能力統計 115 年第 2 季",
+      "file": "data/stats/stats.json"
+    },
+    {
+      "t": "勞保勞退估計每月 2 萬（勞保公式：45,800 × 30 年 × 1.55% ≈ 2.1 萬）",
+      "src": "勞工保險條例（簡化估算）"
+    },
+    {
+      "t": "退休後撐 20 年（平均壽命 81.27 歲，女性 84.75 歲）",
+      "src": "內政部 114 年簡易生命表"
+    },
+    {
+      "t": "人設 D、E 的薪水、房租、生活費照統計中位數；A、B、C 附對照",
+      "src": "主計總處薪資和家庭收支調查、內政部租金統計",
+      "file": "data/stats/stats.json"
+    },
+    {
+      "t": "單一標的波動、房價漲幅、保費、信貸利率是示範假設；模擬報酬不代表未來績效",
+      "src": "示範假設"
+    }
+  ]
 }

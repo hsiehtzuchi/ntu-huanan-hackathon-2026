@@ -68,6 +68,9 @@ export function resolveStrategy(key, persona, assumptions) {
     key,
     name: s.name,
     cashRate: assumptions.rates[s.cashRate],
+    // SnY 加碼只算 10 萬以內，超過的照牌告活儲；沒有上限的利率 cashCap 是 0
+    cashCap: assumptions.rates[`${s.cashRate}Cap`] || 0,
+    overRate: assumptions.rates[`${s.cashRate}Over`] ?? assumptions.rates[s.cashRate],
     autoInvest: s.autoInvest || 0,
     emergencyMonths: s.emergencyMonths || 0,
     insured: !!s.insured,
@@ -195,7 +198,10 @@ function marketReturn(s, A, z) {
 // Step 3: one year of cash flow, markets, debt and housing.
 function growYear(s, strategy, A, m, z, notes) {
   s.cash += 12 * m.flow;
-  if (s.cash > 0) s.cash *= 1 + (strategy.cashRate - A.inflation);
+  if (s.cash > 0) {
+    const top = strategy.cashCap ? Math.min(s.cash, strategy.cashCap) : s.cash;
+    s.cash += top * (strategy.cashRate - A.inflation) + (s.cash - top) * (strategy.overRate - A.inflation);
+  }
   const r = marketReturn(s, A, z);
   const hadInvest = s.invest > 0 || m.investM > 0;
   s.invest = s.invest * (1 + r) + 12 * m.investM * (1 + r / 2);
