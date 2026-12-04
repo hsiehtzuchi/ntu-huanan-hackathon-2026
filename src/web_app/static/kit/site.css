@@ -21,8 +21,8 @@
   --display-tracking-xl: 0;
   /* 燈號：只用在圓點和一行字，不鋪整塊 */
   --red: #b3261e; --yellow: #8a5a00; --green: #1f7a45;
-  /* 按鈕：主要 56 高、次要 48 高，圓角 12 */
-  --btn-h: 56px; --btn-h-2: 48px;
+  /* 按鈕：主要、次要都 48 高（長輩要 44 以上），圓角 12 */
+  --btn-h: 48px;
   --ease-out: cubic-bezier(.16, 1, .3, 1); --d-enter: 700ms; --delay-step: 120ms;
 }
 /* 首頁：底是夜色，反面是紙色；kit 的地面變數跟著換，導覽列、第一屏、結尾都是深底 */
@@ -46,7 +46,6 @@ p, li { line-height: 1.7; }
 .nav__link { height: 44px; font-size: 17px; }
 .nav__actions .btn { font-size: 17px; }
 .btn { font-weight: 600; }
-.btn--secondary { height: max(var(--btn-h-2), 44px); }
 .nav__actions .btn, .composer .btn { height: 48px; }
 /* kit 照拉丁字母大寫高度切 h1 上緣，中文字比大寫高，會凸出欄頂；改照字型上緣切 */
 /* 查訊息、對帳單、照片三頁的左欄標題也一樣，才會和右邊的框同一條頂線 */
@@ -161,7 +160,22 @@ html:not(.s3d) main > .s3d-glass { display: none; }  /* 640 到 1279 寬 system.
 .s3d-card > .btn { margin-top: var(--s-5); }
 .s3d-card h2 { font-size: clamp(28px, 2.4vw + 10px, 40px); line-height: 1.25; }
 .s3d-card p { font-size: 18px; line-height: 1.7; }
-@media (max-width: 639px) { .s3d-card { max-width: none; padding: var(--s-5); } }
+@media (max-width: 639px) { .s3d-card { max-width: none; padding: var(--s-5); }
+  /* 手機上字卡裡的鍵都滿寬：送出鍵換到輸入框下面一列，跟打開查訊息那顆一樣寬 */
+  .s3d-card .composer { flex-wrap: wrap; } .s3d-card .composer .btn { flex: 1 0 100%; } }
+/* 矮的直向螢幕（320x568 這種）：字卡要整張塞在頂欄加跳幕點和畫面底之間。內距、間距縮小，說明句最多兩行，
+   次要的一句收起；字照樣至少 17px、鍵照樣 48 高 */
+@media (max-height: 700px) and (orientation: portrait) {
+  .s3d-card { padding: var(--s-4); }
+  .s3d-card .section-head { gap: var(--s-2); }
+  .s3d-card > * + * { margin-top: var(--s-2); }
+  .s3d-card > .btn { margin-top: var(--s-3); }
+  .s3d-card p { font-size: 17px; line-height: 1.5; }
+  .s3d-card p:not([class]) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .s3d-card .start__form { margin-top: var(--s-3); padding-top: var(--s-3); }
+  .s3d-card .start__label { margin-bottom: var(--s-2); font-size: 17px; }
+  .s3d-card :is(.start__note, .call-num) { display: none; }  /* 矮螢幕 165 收起，下面撥打 165 鍵已寫號碼 */
+}
 /* 一般頁面：每站一段，高度照內容 */
 html:not(.s3d) main > .s3d-scene, html:not(.s3d) footer.s3d-scene { height: auto; min-height: 0; max-height: none; padding: var(--s-8) 0; }
 html:not(.s3d) main > .s3d-scene > .wrap, html:not(.s3d) footer.s3d-scene > .wrap { height: auto; }
@@ -172,14 +186,21 @@ html.s3d .s3d-canvas { display: block; width: 100%; height: 100%; }
 html.s3d main > .s3d-hero { isolation: auto; }  /* 不自成一層：照片 0、canvas 1、字 2 才排得進同一疊 */
 html.s3d .s3d-hero > .layer { position: fixed; }
 html.s3d :is(main > section, footer.closing) > .wrap { position: relative; z-index: 2; }  /* 字永遠在 3D 上面 */
-html.s3d main > .s3d-glass { display: block; height: 100vh; height: 100svh; max-height: none; min-height: 0; padding: 0; }
-/* 每站 120 屏高；這一站正中對齊畫面正中時，字卡剛好在畫面左下（離底 24px） */
-html.s3d main > .s3d-scene { display: block; height: 120vh; height: 120svh; max-height: none; min-height: 0;
+html.s3d main > .s3d-glass { display: flex; align-items: center; height: 100vh; height: 100svh; max-height: none; min-height: 0; padding: 0; }
+/* 穿玻璃那一幕：鏡頭貼滿手機螢幕時，畫面中間一行字說要進去了，不是一片空白 */
+html.s3d main > .s3d-glass > .wrap { display: flex; justify-content: center; width: 100%; }
+.s3d-glass__cap { margin: 0 auto; padding: var(--s-4) var(--s-6); max-width: 22em; text-align: center; color: var(--ink);
+  font-size: clamp(22px, 1.6vw + 12px, 32px); line-height: 1.45; font-weight: 700;
+  background: rgb(12 14 20 / .86); border: 1px solid var(--line); border-radius: 16px; }
+/* 每站至少 120 屏高；這一站正中對齊畫面正中時，字卡剛好在畫面左下（離底 24px）。
+   只給最小高度：手機橫放、字放大時字卡比一幕高，這一幕跟著撐高，字卡不溢到前一幕（scroll3d.js 照實際高度量每幕的位置） */
+html.s3d main > .s3d-scene { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 120vh; min-height: 120svh;
   padding: var(--nav) 0 calc(10svh + 24px + var(--bar)); }
-html.s3d main > .s3d-scene > .wrap { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-/* 最後一站是頁尾：一屏高，捲到底時字卡在左下，下面一行隱私說明 */
-html.s3d footer.s3d-scene { display: block; height: 100vh; height: 100svh; max-height: none; min-height: 0; padding: var(--nav) 0 calc(24px + var(--bar)); }
-html.s3d footer.s3d-scene > .wrap { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--s-3); height: 100%; }
+html.s3d main > .s3d-scene > .wrap { display: flex; flex-direction: column; justify-content: flex-end; flex: 1 0 auto; height: auto; }
+[data-s3d-scene][tabindex="-1"]:focus { outline: none; }  /* 跳幕點移過來的焦點：整幕不畫框，Tab 下一個鍵照常有框 */
+/* 最後一站是頁尾：至少一屏高，捲到底時字卡在左下，下面一行隱私說明 */
+html.s3d footer.s3d-scene { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 100vh; min-height: 100svh; padding: var(--nav) 0 calc(24px + var(--bar)); }
+html.s3d footer.s3d-scene > .wrap { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--s-3); flex: 1 0 auto; height: auto; }
 html.s3d footer.s3d-scene .closing__links { padding: var(--s-2) var(--s-4); background: rgb(12 14 20 / .86); border-radius: 12px; }
 html.s3d footer.s3d-scene .closing__cta { flex: none; }
 /* 右側的點：第幾幕，點了平滑捲過去；點的熱區 44x44 */
@@ -190,8 +211,10 @@ html.s3d footer.s3d-scene .closing__cta { flex: none; }
 .s3d-dots a[aria-current]::before { background: var(--accent); border-color: var(--accent); transform: scale(1.35); }
 .s3d-dots a:focus-visible { outline: 3px solid var(--c-focus); outline-offset: -4px; }
 .s3d-dots span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* 手機：點排成一橫列放在頂欄下面，第一幕的字往下讓一列，點不壓到字也不擋字卡的鍵 */
+/* 手機：右側直排會壓到滿寬的字卡，點改成頂欄下面一條深底膠囊（7 顆 44 寬，320 寬也放得下）；
+   第一幕的字往下讓一列，字卡在矮螢幕那段讓出這條，捲過內文時點也不糊在字上 */
 @media (max-width: 639px) {
-  .s3d-dots { top: var(--nav); right: auto; left: 50%; transform: translateX(-50%); flex-direction: row; }
+  .s3d-dots { top: var(--nav); right: auto; left: 50%; transform: translateX(-50%); flex-direction: row;
+    background: rgb(12 14 20 / .86); border: 1px solid var(--line); border-radius: 22px; }
   html.s3d main > .s3d-hero { padding-top: calc(var(--nav) + 44px + var(--s-4)); }
 }

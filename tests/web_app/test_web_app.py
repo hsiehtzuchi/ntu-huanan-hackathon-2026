@@ -179,3 +179,15 @@ def test_source_takes_last_forwarded_for_so_it_cannot_be_faked():
     assert app.source(H) == "5.6.7.8"
     H.headers = {}
     assert app.source(H) == "127.0.0.1"
+
+
+def test_headings_have_no_punctuation():
+    """大標和小節標題不放標點（12/04 使用者：大標題不要有標點符號）；換行用 <br>。"""
+    import html as _html
+    bad = []
+    for f in sorted((ROOT / "src" / "web_app" / "static").glob("*.html")):
+        for m in re.finditer(r"<h([12])\b[^>]*>(.*?)</h\1>", f.read_text(encoding="utf-8"), re.S):
+            text = _html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+            if re.search(r"[，。、！？：；,.!?:;]", text):
+                bad.append(f"{f.name}: {text}")
+    assert not bad, bad

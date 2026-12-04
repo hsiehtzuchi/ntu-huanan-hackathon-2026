@@ -24,11 +24,38 @@ export const nearest = (u, n = SCENES) => clamp(Math.round(u), 0, n - 1);
 // 每一幕的模型這一幕自己的進度：0 剛進來、0.5 正中間、1 要離開。
 // 手機管 0、1 兩幕：u 從 0（第一幕，頁面頂）到 1（穿玻璃那一幕的中線，鏡頭貼滿螢幕）對到 local 0 到 1，0 到 0.5 第一幕、0.5 到 1 穿過玻璃
 export const localOf = (u, from, span = 1) => (span === 2 ? clamp(u) : clamp(u - from + 0.5));
+// 哪一站要畫：這一站和正在飛過去的那一站；停在鄰站（差 1）時一定收掉，不會漏進別站的畫面。
+// 第一站（from 2）鏡頭一穿過玻璃就畫，穿過去馬上看得到它從遠處飛近
+export const near = (u, from) => u < from + 0.75 && u > (from === 2 ? 1 : from - 0.75);
+// 霧（近, 遠）：d = 鏡頭到這一站的距離。站上的東西（2x2x2 內）在霧前面，鄰站整個埋在霧裡（霧色就是頁面底色），
+// 收掉或出現的那一刻看不出來。手機和穿玻璃那段不起霧，穿過去以後一路收緊
+export function fogFor(u, d) {
+  const k = smooth(1, 2, u);
+  return [40 + (d + 1.2 - 40) * k, 80 + (d + 4.5 - 80) * k];
+}
+// 第一幕照片：鏡頭貼滿螢幕（u 接近 1）就收掉，往下捲不會再回來；捲回第一幕才出現
+export const photoOn = (u) => u < 0.98;
+// 手機殼：鏡頭還沒穿過螢幕才畫。z 要用路線上的鏡頭位置，直式往後拉的那一段會把鏡頭拉回玻璃前面，用拉完的 z 手機殼會跑回來
+export const phoneOn = (u, pathZ, glassZ) => u <= 1 || pathZ > glassZ + 0.01;
+// 停在第 k 幕要亮哪個點（nums 是點的幕號，由小到大）：沒有自己的點（穿玻璃那幕）就亮它前面那個
+export const dotFor = (k, nums) => nums.filter((n) => n <= k).pop() ?? nums[0];
+// 直式畫面：模型放在頂欄底（nav）和這一站字卡頂（card）中間，字卡不蓋到模型。
+// vis = 鏡頭在原本距離時畫面高多少單位；模型約 2.4 單位高，放不下就把鏡頭往後拉（f 倍，最多 1.6），
+// 空間比三成畫面還少（字卡比一屏還高）就照三成算。回傳 { oy: 視窗往下偏幾 px, f }
+export function above(H, nav, card, vis) {
+  const gap = Math.max(card - nav, 0.3 * H);
+  const f = clamp((2.4 * H) / (vis * 0.9 * gap), 1, 1.6), h = (2.4 * H) / (vis * f);
+  return { oy: H / 2 - (nav + Math.max(gap, h) / 2), f };  // 拉到最遠還放不下：模型頂貼頂欄底，往下蓋到字卡
+}
 
-// 能不能開 3D：要 WebGL2，而且沒有要減少動態
+// 能不能開 3D：要 WebGL2，而且沒有要減少動態。探測用的 context 馬上放掉，手機上 context 名額少，不佔一個等回收
 export function canStage(w = window) {
   if (w.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  try { return !!w.document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  try {
+    const g = w.document.createElement('canvas').getContext('webgl2');
+    g?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!g;
+  } catch { return false; }
 }
 
 const COLORS = { bg: '#0f1416', surface: '#182226', ink: '#f4efe4', muted: '#b9b2a3', accent: '#e3b65c', red: '#ff8f80', green: '#7fd1a8' };
@@ -130,12 +157,13 @@ async function stage(canvas, gl, fail, lay) {
     parts.push({ ...p, m });
   }
   const phone = parts[0].m;
-  let cam, look, W = 1, H = 1, portrait = false, heroPx = 0, glassZ = 0;
+  let cam, look, W = 1, H = 1, portrait = false, heroPx = 0, glassZ = 0, stand = 1, vis = 1;
   function build() {
     W = innerWidth; H = innerHeight; portrait = W / H < 0.9;
     camera.fov = portrait ? 50 : 35; camera.aspect = W / H; renderer.setSize(W, H, false);
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const stand = Math.max(1.8, 1.25 / camera.aspect) / tan;        // 一站的物件（2x2x2 內）佔畫面約一半
+    stand = Math.max(1.8, 1.25 / camera.aspect) / tan;        // 一站的物件（2x2x2 內）佔畫面約一半
+    vis = 2 * stand * tan;
     const s = phone.screenAt?.(1) || {};  // 穿玻璃那一刻（local 1）螢幕的位置、大小、朝向
     const c = s.center || s.position || new THREE.Vector3();
     const sw = s.width ?? s.w ?? 0.68, sh = s.height ?? s.h ?? 1.44;
@@ -155,25 +183,37 @@ async function stage(canvas, gl, fail, lay) {
   }
   build();
   const at = new THREE.Vector3();
+  // 直式畫面每站的位置：照這一站字卡頂在畫面上的高度（lay.cards，start() 量），兩站中間照進度內插
+  const fit = (k) => above(H, lay.nav, lay.cards[k] ?? H * 0.66, vis);
+  function frameAt(u) {
+    if (!portrait) return { oy: 0, f: 1 };
+    const k0 = clamp(Math.floor(u), 2, SCENES - 1), k1 = Math.min(k0 + 1, SCENES - 1), w = clamp(u - k0);
+    const a = fit(k0), b = fit(k1);
+    return { oy: a.oy + (b.oy - a.oy) * w, f: a.f + (b.f - a.f) * w };
+  }
   function render(u, px, py, dt) {
     const t = clamp(u / (SCENES - 1));
     cam.getPoint(t, camera.position); look.getPoint(t, at);
+    const pathZ = camera.position.z;
+    const spotK = smooth(1, 2, u), fr = frameAt(u), f = 1 + (fr.f - 1) * spotK;
+    camera.position.sub(at).multiplyScalar(f).add(at);  // 字卡太高時鏡頭往後拉，模型變小放得進字卡上面
+    [scene.fog.near, scene.fog.far] = fogFor(u, stand * f);
     const wob = smooth(1.4, 2, u) * 0.12;  // 3D 空間裡滑鼠帶一點視差；第一幕和穿玻璃不帶，手機自己轉
     camera.position.x += px * wob; camera.position.y += py * wob;
     camera.lookAt(at);
     // 物件的位置：第一幕手機在右邊，穿玻璃那一刻置中，四站在右邊，左下留給字卡。
     // 直式畫面：第一幕手機排在按鈕列下面，跟著字一起往上捲，捲到畫面中間才停（小螢幕一開始在畫面外）；四站在上面
-    const heroK = 1 - smooth(0, 1, u), spotK = smooth(1, 2, u);
+    const heroK = 1 - smooth(0, 1, u);
     const down = portrait ? Math.max(0, lay.low + 16 + heroPx / 2 - u * lay.span - H / 2) : 0;
     const ox = portrait ? 0 : (-0.2 * heroK - 0.17 * spotK) * W;
-    const oy = portrait ? -down + 0.17 * spotK * H : 0;
+    const oy = portrait ? -down + fr.oy * spotK : 0;
     camera.setViewOffset(W, H, ox, oy, W, H);
     camera.updateProjectionMatrix();
     stars.visible = u > 0.9; stars.material.opacity = 0.7 * smooth(0.9, 1.6, u);
     let moving = false;
     for (const p of parts) {
       // 只畫鏡頭附近的，別站不擋路也省電；手機在鏡頭穿過螢幕那一刻就收掉，不會看到機身裡面
-      const on = p.span === 2 ? u <= 1 || camera.position.z > glassZ + 0.01 : Math.abs(u - p.from) < 1.15;
+      const on = p.span === 2 ? phoneOn(u, pathZ, glassZ) : near(u, p.from);
       p.m.group.visible = on;
       if (!on) continue;
       p.m.pointer?.(px, py);
@@ -202,7 +242,7 @@ export function start(doc = document) {
   const photo = doc.querySelector('.hero .layer');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let st = null, gl = null, canvas = null, raf = 0, last = 0, since = 0, timer = 0;
-  const lay = { low: 0, span: 1 };
+  const lay = { low: 0, span: 1, nav: 0, cards: [] };
   let anchors = [0], px0 = [0], max = 0, target = 0, u = 0, tx = 0, ty = 0, px = 0, py = 0, scene = -1, blur = -1;
 
   const plain = () => {
@@ -215,19 +255,29 @@ export function start(doc = document) {
   };
   const measure = () => {
     max = Math.max(0, root.scrollHeight - innerHeight);
-    px0 = scenes.map((el) => clamp(el.offsetTop + el.offsetHeight / 2 - innerHeight / 2, 0, max));
+    // 每幕中線對齊畫面中線；這一幕被字卡撐得比一屏高時改成字卡頂貼著頂欄，字卡上半才不會在畫面外
+    const nav = doc.querySelector('.nav')?.offsetHeight || 0;
+    px0 = scenes.map((el) => {
+      const card = el.querySelector('.s3d-card'), mid = el.offsetTop + el.offsetHeight / 2 - innerHeight / 2;
+      const top = card ? card.getBoundingClientRect().top + scrollY - nav - 8 : mid;
+      return clamp(Math.min(mid, top), 0, max);
+    });
     px0[0] = 0;
     for (let i = 1; i < px0.length; i++) px0[i] = Math.max(px0[i], px0[i - 1] + 1);  // 一定由小到大
     anchors = px0.map((y) => progress(y, max));
     const row = doc.querySelector('.s3d-hero .btn-row');
     lay.low = row ? row.getBoundingClientRect().bottom + scrollY : 0; lay.span = px0[1] || 1;
+    // 停在每一站時字卡頂在畫面上的 y：直式畫面把模型放在頂欄和它中間
+    lay.nav = nav;
+    lay.cards = scenes.map((el, i) => { const c = el.querySelector('.s3d-card'); return c ? c.getBoundingClientRect().top + scrollY - px0[i] : innerHeight; });
   };
   const read = () => {
     target = sceneAt(progress(scrollY, max), anchors);
     const k = nearest(target, scenes.length);
     if (k !== scene) {
       scene = k; root.dataset.s3dScene = String(k);
-      dots.forEach((d, i) => (Number(d.dataset.s3dDot) === k ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current')));
+      const on = dotFor(k, dots.map((d) => Number(d.dataset.s3dDot)));
+      dots.forEach((d) => (Number(d.dataset.s3dDot) === on ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current')));
     }
   };
   const look = () => {  // 第一幕的照片跟著穿玻璃退暗、模糊、放大；模糊只照整數 px 換，省得每幀重畫濾鏡
@@ -236,7 +286,7 @@ export function start(doc = document) {
     root.style.setProperty('--s3d-dim', k.toFixed(3));
     const b = Math.round(k * 10);
     if (b !== blur) { blur = b; photo.style.filter = b ? `blur(${b}px)` : ''; }
-    photo.style.visibility = u > 1.6 ? 'hidden' : '';
+    photo.style.visibility = photoOn(u) ? '' : 'hidden';
   };
   const frame = () => {
     raf = 0;
@@ -265,7 +315,14 @@ export function start(doc = document) {
   addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = 1 - (e.clientY / innerHeight) * 2; kick(); }, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); read(); kick(); }).observe(doc.body);
   doc.fonts?.ready.then(() => { measure(); read(); kick(); });
-  for (const d of dots) d.addEventListener('click', (e) => { if (!root.classList.contains('s3d')) return; e.preventDefault(); go(Number(d.dataset.s3dDot)); });
+  // 點了跳幕：焦點也移到那一幕（不另外捲），鍵盤接著按 Tab 從那一幕的字卡往下走
+  for (const d of dots) d.addEventListener('click', (e) => {
+    if (!root.classList.contains('s3d')) return;
+    e.preventDefault();
+    const k = Number(d.dataset.s3dDot), el = scenes[k];
+    if (el) { if (!el.hasAttribute('tabindex')) el.tabIndex = -1; el.focus({ preventScroll: true }); }
+    go(k);
+  });
   // 鍵盤 Tab 到某一幕字卡裡的鍵：捲到那一幕的中間，鏡頭跟著過去
   doc.addEventListener('focusin', (e) => {
     if (!root.classList.contains('s3d')) return;

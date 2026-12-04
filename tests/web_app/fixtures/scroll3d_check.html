@@ -21,9 +21,22 @@
       local: [s.localOf(0, 0, 2), s.localOf(1, 0, 2), s.localOf(2, 2), s.localOf(3, 3), s.localOf(4, 3), s.localOf(1, 3)],
       progress: [s.progress(50, 100), s.progress(500, 100), s.progress(10, 0)],
       damp: [+s.damp(0, 1, 1 / 60).toFixed(4), +s.damp(0, 1, 5).toFixed(4)], settled: 1 - x < s.REST,
+      // 探測 WebGL 的 context 用完要放掉
+      // 驗收 f495177：停在鄰站的模型不能漏進畫面、照片穿過玻璃後不回來、穿玻璃那幕也有點亮、直式模型在字卡上面
+      near: [s.near(4, 3), s.near(2, 3), s.near(3.5, 3), s.near(3, 3), s.near(0.5, 2), s.near(1.1, 2), s.near(2.8, 2)],
+      photo: [0, 0.5, 0.97, 1, 1.5, 3].map(s.photoOn),
+      phoneOn: [[0.5, -9, -1], [1.5, 0, -1], [1.5, -2, -1]].map((a) => s.phoneOn(...a)),
+      dot: [0, 1, 2, 3, 6].map((k) => s.dotFor(k, [0, 2, 3, 4, 5, 6])),
+      fog: [s.fogFor(0, 5.7), s.fogFor(3, 5.7)].map((f) => f.map((x) => +x.toFixed(2))),
+      above: [[844, 64, 500, 5.4], [568, 56, 300, 4.4], [568, 56, 60, 4.4]].map(([H, nav, card, vis]) => {
+        const { oy, f } = s.above(H, nav, card, vis), c = H / 2 - oy, h = (2.4 / (vis * f)) * H;
+        return [Math.round(c - h / 2), Math.round(c + h / 2), +f.toFixed(2)];
+      }),
+      probe: (() => { let lost = 0; const ok = s.canStage({ matchMedia: () => ({ matches: false }), document: { createElement: () => ({ getContext: () => ({ getExtension: (n) => (n === 'WEBGL_lose_context' ? { loseContext: () => lost++ } : null) }) }) } }); return [ok, lost]; })(),
     });
   } else {
     const f = document.createElement('iframe'); f.src = '/'; document.body.append(f);
+    if (q.has('short')) f.style.height = '300px';  // 矮畫面（手機橫放、字放大）：字卡比一幕高
     await new Promise((r) => (f.onload = r));
     const w = f.contentWindow, d = f.contentDocument, html = d.documentElement;
     const errs = []; w.addEventListener('error', (e) => errs.push(String(e.message || e))); w.addEventListener('unhandledrejection', (e) => errs.push('reject ' + e.reason));
@@ -33,12 +46,21 @@
       dotsHidden: d.querySelector('.s3d-dots').hidden, scene: html.dataset.s3dScene,
       glassH: d.querySelector('.s3d-glass').offsetHeight, cards: d.querySelectorAll('.s3d-card').length,
     };
+    { const c = d.querySelector('.s3d-glass__cap').getBoundingClientRect(), g = d.querySelector('.s3d-glass').getBoundingClientRect();
+      out.cap = [Math.round(c.left - g.left), Math.round(g.right - c.right), Math.round(c.top - g.top), Math.round(g.bottom - c.bottom), getComputedStyle(d.querySelector('.s3d-glass > .wrap')).display]; }
     // 一般頁面不能留空白：每一段的高度不超過內容加上下留白太多（舞台模式每段 120svh 是故意的）
     out.gaps = [...d.querySelectorAll('.s3d-scene')].map((s) => s.offsetHeight - s.querySelector('.s3d-card').offsetHeight);
-    if (out.cls) {
+    // 字卡不能溢出自己那一幕（溢到前一幕時進度和字對不上）
+    const box = (el) => { const r = el.getBoundingClientRect(); return [r.top + w.scrollY, r.bottom + w.scrollY]; };
+    out.spill = [...d.querySelectorAll('.s3d-scene')].filter((s) => { const [a, b] = box(s), [c, e] = box(s.querySelector('.s3d-card')); return c < a - 1 || e > b + 1; }).map((s) => s.id);
+    if (out.cls && q.has('short')) {  // 跳到最高的那張字卡（查訊息）：字卡頂要在頂欄下面看得到
+      d.querySelector('[data-s3d-dot="2"]').click();
+      await until(() => html.dataset.s3dScene === '2' && html.dataset.s3d === 'rest', 250);
+      out.cardTop = Math.round(d.querySelector('#tool-1 .s3d-card').getBoundingClientRect().top - d.querySelector('.nav').getBoundingClientRect().bottom);
+    } else if (out.cls) {
       d.querySelector('[data-s3d-dot="3"]').click();
       await until(() => html.dataset.s3dScene === '3' && html.dataset.s3d === 'rest', 250);
-      out.after = { y: w.scrollY, scene: html.dataset.s3dScene, current: d.querySelector('[aria-current="step"]')?.dataset.s3dDot, state: html.dataset.s3d };
+      out.after = { y: w.scrollY, scene: html.dataset.s3dScene, current: d.querySelector('[aria-current="step"]')?.dataset.s3dDot, state: html.dataset.s3d, focus: d.activeElement?.id };
       // 停下以後沒事件就不該再排動畫幀
       let rafs = 0; const ra = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = (cb) => { rafs++; return ra(cb); };
       await real(3); await wait(1500); await real(3);

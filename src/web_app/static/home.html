@@ -25,8 +25,8 @@
   @media (min-width: 1024px) { .hero .t-lead { font-size: 22px; } }
   .nums { grid-template-columns: repeat(2, max-content); column-gap: var(--s-7); }
   .nums > div { display: flex; flex-direction: column-reverse; gap: var(--s-1); }
-  /* 數字和小節標題一樣大，讀起來是資料不是標題；數字用黑體：Georgia 的數字高低不齊（舊式數字），長輩不好認 */
-  .nums dd { font-family: var(--font-display); font-weight: 600; font-size: var(--t-h2); line-height: 1; color: var(--accent); font-variant-numeric: lining-nums; }
+  /* 數字和小節標題一樣大（照 .s3d-card h2 的字級，kit 的 --t-h2 在電腦上 45px 比 h2 大），讀起來是資料不是標題；數字用黑體：Georgia 的數字高低不齊（舊式數字），長輩不好認 */
+  .nums dd { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 2.4vw + 10px, 40px); line-height: 1; color: var(--accent); font-variant-numeric: lining-nums; }
   .nums div + div dd { color: var(--c-sun); }
   .nums dt { font-size: 17px; line-height: 1.6; color: var(--ink); }
   /* kit 在手機藏掉 hero-facts；規格 390 寬也要 165 和 4 */
@@ -50,8 +50,8 @@
   .start__note { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.6; color: var(--ink); }
   @media (max-width: 639px) { .start__form .composer .btn { padding-inline: var(--s-4); } .start__form .composer textarea { padding-inline: 4px; }
     .start__form .composer textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-  /* 最後一站：165 大數字、撥打鍵、LINE 條碼（電腦上）、隱私一句話 */
-  .call-num { font-family: var(--font-display); font-weight: 600; font-size: var(--t-h2); line-height: 1; color: var(--accent); }
+  /* 最後一站：165 大數字（選擇器要壓過 .s3d-card p 的 18px，字級同 h2）、撥打鍵、LINE 條碼（電腦上）、隱私一句話 */
+  .s3d-card .call-num { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 2.4vw + 10px, 40px); line-height: 1; color: var(--accent); }
   .call-num span { display: block; margin-top: var(--s-2); font-family: var(--font-text); font-size: 17px; font-weight: 400; line-height: 1.6; color: var(--muted); }
   .qr { display: flex; align-items: center; gap: var(--s-4); margin: 0; color: var(--muted); font-size: 17px; }
   .qr img { width: 112px; height: 112px; flex: none; padding: 8px; background: #ffffff; border-radius: var(--r-md); }
@@ -95,13 +95,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGL2RenderingC
 <main id="top">
   <section class="hero s3d-hero" data-s3d-scene="0" aria-labelledby="hero-h">
     <picture class="layer">
-      <source media="(max-width: 639px)" srcset="/img/hero_hands_720.webp" width="720" height="331">
+      <source media="(max-width: 639px)" srcset="/img/hero_hands_720.webp 720w, /img/hero_hands_1344.webp 1344w" sizes="217vh" width="720" height="331">  <!-- ponytail: 照片鋪滿一屏高，畫出來的寬約 2.17 倍屏高；直向手機幾乎都拿 1344，要更清楚得另出 2000 寬的檔 -->
       <img src="/img/hero_hands_1344.webp" alt="長輩雙手拿著手機" width="1344" height="618" fetchpriority="high">
     </picture>
     <div class="wrap">
       <div class="hero-text">
         <div class="hero-copy">
-          <h1 id="hero-h">收到怪訊息，<br><span class="gold">先問我</span>再動作。</h1>
+          <h1 id="hero-h">收到怪訊息<br><span class="gold">先問我</span>再動作</h1>
           <p class="t-lead">可疑簡訊、怪電話、叫你去轉帳，先貼給防詐小幫手看。LINE 和網站都能問，答案附上資料來源。</p>
           <dl class="hero-facts nums">
             <div><dt>反詐騙諮詢專線</dt><dd>165</dd></div>
@@ -115,7 +115,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGL2RenderingC
       </div>
     </div>
   </section>
-  <section class="s3d-glass" data-s3d-scene="1" aria-hidden="true"></section>
+  <section class="s3d-glass" data-s3d-scene="1" aria-label="進到手機螢幕裡">
+    <div class="wrap"><p class="s3d-glass__cap">進到螢幕裡，<br>看小幫手怎麼幫你擋。</p></div>
+  </section>
 
   <section class="section tool s3d-scene" id="tool-1" data-s3d-scene="2" aria-labelledby="tool-1-h">
     <div class="wrap">
@@ -208,6 +210,9 @@ document.getElementById('hplus').onclick = () => { location.href = '/ask?pick=1'
 </script>
 <script type="module" src="/kit/system.js"></script>
 <script type="module" src="/kit/motion/motion.js"></script>
-<script type="module" src="/fx/scroll3d.js?v=1"></script>
+<script type="module">
+// 頁首先加了 s3d；引擎檔載不到（部署漏檔、斷網）時 start() 不會跑，這裡拿掉 s3d 退回一般頁面，免得卡在舞台版面
+import('/fx/scroll3d.js?v=1').catch(() => { const r = document.documentElement; r.classList.remove('s3d'); r.dataset.s3d = 'plain'; });
+</script>
 </body>
 </html>
