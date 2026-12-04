@@ -22,7 +22,7 @@ open demo/web/index.html                          # 長輩模式網頁，讀 dem
 | 基金曲線、天花板 | 授權 | 台大 TEJ 授權資料，只用程式讀，不進 git | 本機 | 否 |
 | 涉詐網站名單 | 公開 | 165 反詐騙諮詢專線遭停止解析涉詐網站，政府資料開放平臺 data.gov.tw/dataset/176455 公開資料；114 年 12 月到 115 年 11 月 113,991 筆，2026-12-02 下載，只留網域一欄 105,869 個，放 demo/fixtures/165；不在名單只代表沒查到 | 本機，斷網照跑 | 否 |
 | Bedrock 回應 | 模擬 | 上面假資料的讀取結果，存在 demo/cache/bedrock | 本機讀快取 | 回應本身來自 AWS |
-| LINE 群組訊息和圖片 | 模擬 | 仿 LINE 群組頁的老師、助理、王阿嬤全虛構；上線後是群組裡的真訊息，只在記憶體看，不寫檔、不進 log | src/line_bot/bot.py，本機 | 訊息和圖不送，這支不 import bedrock_client；示範圖用指紋對 demo/cases，讀 demo/out 算好的結果。紅燈時 src/line_bot/sass.py 只把本機算好的日期、股名、宣稱價、當天高低價或 165 網域送 Bedrock，寫一句陰陽怪氣的打臉，快取在 demo/cache/sass，LINE_SASS=0 關掉 |
+| LINE 群組訊息和圖片 | 模擬 | 仿 LINE 群組頁的老師、助理、王阿嬤全虛構；上線後是群組裡的真訊息，只在記憶體看，不寫檔、不進 log | src/line_bot/bot.py，本機 | 訊息和圖不送，這支不 import bedrock_client；示範圖用指紋對 demo/cases，讀 demo/out 算好的結果。紅燈時 src/line_bot/sass.py 只把本機算好的日期、股名、宣稱價、當天高低價或 165 網域送 Bedrock，寫一句陰陽怪氣的打臉，快取在 demo/cache/sass，LINE_SASS=0 關掉。群組文字規則沒中的，和一對一一樣交 cs_brain 遮個資後送 Bedrock，紅燈才在群組出聲；@機器人 問的照一對一回答 |
 | LINE 機器人比的涉詐網站 | 公開 | 同上一列的 165 名單，src/site_check.py 比對 | 本機，斷網照跑 | 否 |
 | 女兒的 LINE 編號 | 模擬 | 乾跑時是假編號 U-family-demo；上線時由使用者放進 ~/.config/line/hackathon.env 的 LINE_FAMILY_USER_ID，怎麼拿見 docs/line/PRD.md | 本機 | 否，不進 git |
 | 指定聯絡人的示範句子、帳戶、金額 | 模擬 | src/guard/translate.py 和 demo/web/guard.js 自己寫的，王阿嬤、女兒和帳號全虛構 | 擋不擋在本機 | 只送示範句子給 Bedrock 翻成規則 |
