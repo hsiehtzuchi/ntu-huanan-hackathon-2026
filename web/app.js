@@ -913,6 +913,7 @@ function renderRerunStage() {
   btn.type = 'button';
   btn.id = 'btn-rerun';
   btn.addEventListener('click', () => rerunHuanan(btn), { once: true });
+  box.appendChild(renderConfigPanel());
   box.appendChild(btn);
   box.appendChild(h('div', 'rerun-note', `同一條命運 #${S.params.seed}：一模一樣的生病、股災、年終。唯一的差別是理財配置。`));
   box.appendChild(h('div', 'rerun-note', `把這條命運丟給朋友挑戰：${location.origin}${location.pathname}?seed=${S.params.seed}`));
@@ -923,15 +924,82 @@ function renderRerunStage() {
   if (S.params.autoplay) setTimeout(() => btn.click(), 1500);
 }
 
+// 華南配置面板：玩家自己調定期定額、預備金、標的、SnY、醫療險。沒動就是 assumptions 的預設，demo 數字不變
+function hnDefaults() {
+  const s = S.data.assumptions.strategies.huanan;
+  return { autoInvest: s.autoInvest, emergencyMonths: s.emergencyMonths, holding: s.holding, sny: true, insured: !!s.insured };
+}
+
+function huananData() {
+  const c = S.hnConfig;
+  if (!c || JSON.stringify(c) === JSON.stringify(hnDefaults())) return S.data;
+  const A = S.data.assumptions;
+  const base = A.strategies.huanan;
+  const gear = [];
+  if (c.sny) gear.push(base.gear[0]);
+  if (c.autoInvest > 0) gear.push(`每月 ${c.autoInvest.toLocaleString('en-US')} 元定期不定額${c.holding === 'single' ? '單一標的' : '分散型 ETF'}，股災時自動加碼`);
+  if (c.emergencyMonths > 0) gear.push(`保留 ${c.emergencyMonths} 個月緊急預備金`);
+  if (c.insured) gear.push('基礎醫療防線（實支實付）');
+  gear.push('真的要借錢走信貸，不碰卡費循環');
+  const huanan = { ...base, autoInvest: c.autoInvest, emergencyMonths: c.emergencyMonths, holding: c.holding, insured: c.insured,
+    cashRate: c.sny ? base.cashRate : A.strategies.default.cashRate, gear };
+  return { ...S.data, assumptions: { ...A, strategies: { ...A.strategies, huanan } } };
+}
+
+function renderConfigPanel() {
+  S.hnConfig = S.hnConfig || hnDefaults();
+  const c = S.hnConfig;
+  const box = h('div', 'cfg');
+  box.appendChild(h('div', 'cfg-title', '先配好你的華南配置，再用同一條命運重跑'));
+  const row = (label, key, opts, onPick) => {
+    const r = h('div', 'cfg-row');
+    r.appendChild(h('div', 'cfg-label', label));
+    const seg = h('div', 'cfg-seg');
+    for (const [v, text] of opts) {
+      const b = h('button', `cfg-opt${c[key] === v ? ' is-on' : ''}`, text);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        c[key] = v;
+        for (const x of seg.children) x.classList.toggle('is-on', x === b);
+        if (onPick) onPick();
+      });
+      seg.appendChild(b);
+    }
+    r.appendChild(seg);
+    box.appendChild(r);
+    return r;
+  };
+  const salary = S.persona.salary || 0;
+  const share = h('div', 'cfg-hint');
+  const updShare = () => { share.textContent = c.autoInvest && salary ? `約月薪的 ${Math.round((c.autoInvest / salary) * 100)}%` : ''; };
+  row('每月定期定額', 'autoInvest', [[0, '不扣'], [3000, '3,000'], [5000, '5,000'], [8000, '8,000'], [15000, '15,000']], updShare).appendChild(share);
+  updShare();
+  row('緊急預備金', 'emergencyMonths', [[0, '不留'], [3, '3 個月'], [6, '6 個月']]);
+  row('投資標的', 'holding', [['diversified', '分散型 ETF'], ['single', '單一標的']]);
+  row('SnY 高利活存', 'sny', [[true, '開'], [false, '關']]);
+  row('醫療險', 'insured', [[true, '開'], [false, '關']]);
+  box.appendChild(h('div', 'cfg-note', '防詐守門、股災續扣、卡費全額扣繳一律開著；沒調就是預設的華南配置。'));
+  return box;
+}
+
+function clearHuanan() {
+  S.chart.setSeries('green', []);
+  S.chart.setBands('red', null);
+  S.chart.setBands('green', null);
+  show($('lg-band'), false);
+  resetUniverses();
+}
+
 async function rerunHuanan(btn) {
   const runId = S.runId;
   btn.disabled = true;
   btn.textContent = '平行宇宙重開中…';
   // 手機上圖表可能在畫面外，重開時把綠線長出來的地方帶進視野
   $('chart').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  const huananStrategy = S.E.resolveStrategy('huanan', S.persona, S.data.assumptions);
+  S.hnData = huananData();
+  const huananStrategy = S.E.resolveStrategy('huanan', S.persona, S.hnData.assumptions);
   renderGear(huananStrategy.gear || []);
-  S.huanan = S.E.runLife(S.persona, 'huanan', S.timeline, S.choices, S.data);
+  S.huanan = S.E.runLife(S.persona, 'huanan', S.timeline, S.choices, S.hnData);
   const years = S.huanan.years;
   S.chart.reserve(years.map((y) => y.liquid));
   const step = Math.max(20, Math.min(90, 2600 / years.length));
@@ -966,6 +1034,7 @@ function setLogView(view) {
 }
 
 function resetUniverses() {
+  show($('lg-band'), false);
   $('tl2').replaceChildren();
   show($('tl2'), false);
   show($('log-tabs'), false);
@@ -1021,9 +1090,12 @@ function renderComparison(a, b) {
   const odds = h('div', 'compare-odds', '正在把同樣的選擇放進 1,000 條命運…');
   box.appendChild(odds);
   setTimeout(() => {
-    const o = S.E.odds(S.persona, S.choices, S.data, 1000);
+    const o = S.E.odds(S.persona, S.choices, S.hnData || S.data, 1000);
     odds.textContent = `同樣的人生選擇放進 ${o.n.toLocaleString('en-US')} 條命運：華南配置有 ${Math.round(o.winRate * 100)}% 比較好，`
-      + `65 歲可動用資產中位數多 ${fm(o.medianGain)}；現金流斷裂 ${o.bankrupt.default} → ${o.bankrupt.huanan} 條。`;
+      + `65 歲可動用資產中位數多 ${fm(o.medianGain)}；現金流斷裂 ${o.bankrupt.default} → ${o.bankrupt.huanan} 條。圖上的淡色帶是這 1,000 條命運中間 80% 落在的範圍。`;
+    S.chart.setBands('red', o.bands.default);
+    S.chart.setBands('green', o.bands.huanan);
+    show($('lg-band'));
   }, 50);
   box.appendChild(h('div', 'panel-label', '華南防禦配置裝備'));
   box.appendChild(gearList());
@@ -1031,7 +1103,10 @@ function renderComparison(a, b) {
   const cta = h('button', 'btn btn-green btn-big', '把這套配置放進你的帳戶');
   cta.type = 'button';
   cta.addEventListener('click', () => openCta());
-  row.append(cta, resetButton());
+  const again = h('button', 'btn btn-ghost', '換一套配置重跑');
+  again.type = 'button';
+  again.addEventListener('click', () => { clearHuanan(); renderRerunStage(); });
+  row.append(cta, again, resetButton());
   box.appendChild(row);
   box.appendChild(h('div', 'fine-print', '以今天的錢計算；報酬與利率為假設，僅供情境模擬，不構成投資建議。'));
   stage.appendChild(box);
@@ -1157,7 +1232,7 @@ function universeCell(log, other, result, otherResult, tone, ownText) {
 
 function gearList() {
   const ul = h('ul', 'gear-list');
-  const gear = (S.data.assumptions.strategies.huanan.gear) || [];
+  const gear = ((S.hnData || S.data).assumptions.strategies.huanan.gear) || [];
   for (const g of gear) {
     const li = h('li', 'gear');
     li.appendChild(h('span', 'gear-check', '✓'));

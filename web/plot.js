@@ -25,6 +25,7 @@ export function createChart(container, { formatMoney = (n) => String(Math.round(
     x0: 20, x1: 65,
     target: null,
     reserveY: [],
+    bands: { red: null, green: null },  // 蒙地卡羅：1,000 條命運每一歲的 p10–p90
     series: {
       red: { color: 'var(--red)', points: [] },
       green: { color: 'var(--green)', points: [] },
@@ -82,6 +83,16 @@ export function createChart(container, { formatMoney = (n) => String(Math.round(
     g.appendChild(el('text', { x: w - PAD.right - 4, y: y - 7, class: 'target-label' }, `退休目標 ${formatMoney(model.target)}`));
   }
 
+  // 色帶不撐大 y 軸（p90 常常比這條命運高很多，會把兩條線壓扁），超出的部分切在圖框
+  function drawBand(g, s, key, h) {
+    const b = model.bands[key];
+    if (!b || !b.length) return;
+    const cl = (y) => Math.min(h - PAD.bottom, Math.max(PAD.top, y)).toFixed(1);
+    const up = b.map((p, i) => `${i ? 'L' : 'M'}${s.sx(p.age).toFixed(1)},${cl(s.sy(p.p90))}`).join(' ');
+    const down = b.slice().reverse().map((p) => `L${s.sx(p.age).toFixed(1)},${cl(s.sy(p.p10))}`).join(' ');
+    g.appendChild(el('path', { d: `${up} ${down} Z`, class: `band band-${key}`, fill: model.series[key].color }));
+  }
+
   function drawSeries(g, s, key) {
     const { points, color } = model.series[key];
     if (!points.length) return;
@@ -105,6 +116,8 @@ export function createChart(container, { formatMoney = (n) => String(Math.round(
     const s = scales(w, h);
     const g = el('g');
     drawAxes(g, s, w, h);
+    drawBand(g, s, 'red', h);
+    drawBand(g, s, 'green', h);
     drawTarget(g, s, w);
     drawSeries(g, s, 'red');
     drawSeries(g, s, 'green');
@@ -121,6 +134,7 @@ export function createChart(container, { formatMoney = (n) => String(Math.round(
     reserve(ys) { model.reserveY = ys.filter(Number.isFinite); redraw(); },
     addPoint(key, p) { model.series[key].points.push(p); redraw(); },
     setSeries(key, pts) { model.series[key].points = pts.slice(); redraw(); },
+    setBands(key, bands) { model.bands[key] = bands; redraw(); },
     markCard(key, x) {
       const p = model.series[key].points.find((q) => q.x === x);
       if (p) { p.card = true; redraw(); }
@@ -129,6 +143,7 @@ export function createChart(container, { formatMoney = (n) => String(Math.round(
       model.series.red.points = [];
       model.series.green.points = [];
       model.reserveY = [];
+      model.bands = { red: null, green: null };
       redraw();
     },
     redraw,

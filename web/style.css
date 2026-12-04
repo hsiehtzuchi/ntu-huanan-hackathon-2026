@@ -901,3 +901,23 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 .tl2-gap-down { color: var(--red); }
 @media (max-width: 800px) { .tl2-grid { grid-template-columns: 52px 1fr 1fr; } }
 .tl2-age-span { grid-row: span 2; }
+
+/* 華南配置面板（重開前自己調） */
+.cfg { text-align: left; margin: 0 auto 16px; max-width: 640px; padding: 14px 16px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: var(--card); }
+.cfg-title { font-weight: 800; font-size: 17px; margin-bottom: 6px; }
+.cfg-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 7px 0; border-top: 1px dashed var(--line); }
+.cfg-label { width: 7em; flex: none; font-size: 15px; font-weight: 700; color: var(--muted); }
+.cfg-seg { display: flex; flex-wrap: wrap; gap: 2px; background: var(--card2); border-radius: 999px; padding: 3px; }
+.cfg-opt { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.cfg-opt.is-on { background: var(--green); color: #fff; }
+.cfg-hint { font-size: 13px; color: var(--muted); }
+.cfg-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 800px) {
+  .cfg-label { width: 100%; }
+  .cfg-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; border-radius: 12px; }
+  .cfg-opt { padding: 6px 2px; border-radius: 9px; font-size: 13px; }
+}
+/* 蒙地卡羅色帶 */
+.band { opacity: .14; stroke: none; }
+.band-green { opacity: .17; }
+.lg-band::before { background: rgba(61, 53, 48, .18); height: 10px; border-radius: 3px; }
