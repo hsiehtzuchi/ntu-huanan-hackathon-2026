@@ -282,3 +282,15 @@ test("achievements read the life record", () => {
   assert.ok(ids.includes("diamond"));
   if (tl.some((y) => y.cardId === "fraud")) assert.ok(ids.includes("antifraud"));
 });
+
+test("player-set card count and gap: exact count, gap respected, all before retirement", () => {
+  for (const [count, gap] of [[8, 4], [4, 6], [8, 1]]) {
+    const d = { ...data, assumptions: { ...A, cardsPerLife: count, cardGap: gap, cardsExact: true } };
+    for (let seed = 0; seed < 50; seed++) {
+      const ages = E.makeTimeline(seed, persona("A"), d).filter((y) => y.cardId).map((y) => y.age);
+      assert.equal(ages.length, count);
+      for (let i = 1; i < ages.length; i++) assert.ok(ages[i] - ages[i - 1] >= gap);
+      assert.ok(ages.at(-1) < A.retireAge);
+    }
+  }
+});
