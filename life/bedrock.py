@@ -12,7 +12,8 @@ import subprocess
 import tempfile
 import time
 
-MODEL = os.environ.get("LIFE_MODEL", "us.anthropic.claude-sonnet-5-5")
+# Haiku 4.5 寫一段旁白或一批事件約 4 秒，Sonnet 5.5 要 15 秒以上（2026-12 實測），現場要快所以預設用 Haiku
+MODEL = os.environ.get("LIFE_MODEL", "us.anthropic.claude-haiku-4-5-20251001-v1:0")
 REGION = os.environ.get("LIFE_AWS_REGION", "us-west-2")
 GAP = max(1.2, float(os.environ.get("BEDROCK_SLOT_GAP", "2.0") or 2.0))
 LOCK = os.environ.get("BEDROCK_SLOT_LOCK", "/tmp/hackathon_bedrock_slot.lock")
@@ -66,11 +67,11 @@ def _via_boto3(req):
     return client.converse(**req)
 
 
-def converse(system, prompt, max_tokens=800, tries=2, slot=take_slot, send=None, sleep=time.sleep):
+def converse(system, prompt, max_tokens=800, tries=2, slot=take_slot, send=None, sleep=time.sleep, model_id=None):
     """送一則訊息給模型，回傳文字。被節流會等一下再試一次，其他錯誤直接丟 RuntimeError。"""
     send = send or (_via_cli if shutil.which("aws") else _via_boto3)
     req = {
-        "modelId": MODEL,
+        "modelId": model_id or MODEL,
         "system": [{"text": system}],
         "messages": [{"role": "user", "content": [{"text": prompt}]}],
         "inferenceConfig": {"maxTokens": max_tokens},

@@ -78,7 +78,8 @@ async function postApi(path, payload) {
     });
     if (!res.ok) return null;
     const body = await res.json();
-    return typeof body.text === 'string' && body.text.trim() ? body : null;
+    const ok = (typeof body.text === 'string' && body.text.trim()) || (Array.isArray(body.items) && body.items.length);
+    return ok ? body : null;
   } catch {
     return null;
   } finally {
@@ -328,6 +329,7 @@ function selectPersona(id) {
 async function runImport() {
   const persona = currentPersona();
   if (!persona) return;
+  prefetchEventTexts(persona); // 匯入動畫那幾秒先讓模型寫前幾年的事件
   const runId = ++S.runId;
   $('btn-import').disabled = true;
   const list = $('import-list');
@@ -629,7 +631,7 @@ async function startLife() {
     const { state, log } = S.E.simulateYear(S.sim, S.strategy, year, choice, S.data);
     S.sim = state;
     const snap = S.E.snapshot(state);
-    appendLog(log);
+    appendLog(withEventText(log, year));
     appendWageFact(log.age, snap.salary);
     S.chart.addPoint('red', { x: snap.age, y: snap.liquid });
     updateStatus(snap);
@@ -646,7 +648,8 @@ async function startLife() {
 
 function appendLog(log) {
   const ol = $('log');
-  const li = h('li', `log-item log-${log.kind}`);
+  const li = h('li', `log-item log-${log.kind}${log.ai ? ' log-ai' : ''}`);
+  if (log.ai) li.title = 'AI 依你的人設改寫的事件文案，數字由引擎計算';
   li.appendChild(h('span', 'log-age', `${log.age} 歲`));
   const body = h('div', 'log-body');
   body.appendChild(h('div', 'log-text', log.text));
@@ -672,6 +675,44 @@ function appendWageFact(age, salary) {
 }
 
 // ----- Reigns-style card -----
+// ----- 日常事件文案（LLM）-----
+// 哪一年發生什麼事、數字怎麼變都是引擎決定的，模型只把句子改寫得像這個人的日記。
+// 分批送：第一批小、先回來，後面幾批趁玩家在看前幾年時寫完；沒回來的年份照用本地文案。
+const EVENT_CHUNKS = [6, 9, 9, 9, 9];
+
+function prefetchEventTexts(persona) {
+  applyLifeSettings();
+  const token = {};
+  S.eventToken = token;
+  S.eventTexts = new Map();
+  const tl = S.E.makeTimeline(S.params.seed, persona, S.data);
+  const years = [];
+  for (const y of tl) {
+    const ev = !y.cardId && y.eventId && S.data.events.find((e) => e.id === y.eventId);
+    if (ev) years.push({ age: y.age, base: ev.text, effect: safeDescribe(ev.effects) });
+  }
+  let i = 0;
+  for (const n of EVENT_CHUNKS) {
+    const batch = years.slice(i, i + n);
+    i += n;
+    if (!batch.length) break;
+    postApi('/api/events', { persona: persona.label, city: persona.city || '', years: batch }).then((body) => {
+      if (!body || S.eventToken !== token) return;
+      for (const it of body.items) {
+        if (typeof it.text === 'string' && Number.isInteger(it.age)) S.eventTexts.set(it.age, it.text);
+      }
+    });
+  }
+}
+
+function withEventText(log, year) {
+  const t = S.eventTexts && S.eventTexts.get(log.age);
+  const ev = year.eventId && S.data.events.find((e) => e.id === year.eventId);
+  if (!t || log.kind !== 'daily' || !ev || !log.text.startsWith(ev.text)) return log;
+  const rest = log.text.slice(ev.text.length); // 引擎接在後面的數字效果，原封不動
+  return { ...log, text: t + (rest && !rest.startsWith('。') ? `。${rest}` : rest), ai: true };
+}
+
 function cardById(id) {
   return S.data.cards.find((c) => c.id === id);
 }
