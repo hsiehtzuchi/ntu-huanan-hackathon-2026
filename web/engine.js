@@ -73,6 +73,10 @@ export function makeTimeline(seed, persona, data) {
   if (opening && !cardsByAge.has(persona.age)) cardsByAge.set(persona.age, opening.id);
   const scripted = shiftScripted(A.market.scripted || {}, cards, cardsByAge);
   const used = new Set();
+  // 有前置條件的事件（要有小孩、還在租屋…）先備好一個沒條件的替代事件，當年條件不符就換它。
+  // 用另一條亂數，主線的市場和事件跟加這功能之前一模一樣
+  const altRng = makeRng((seed ^ 0x2545f491) >>> 0);
+  const altUsed = new Set();
   const years = [];
   for (let age = persona.age; age < A.retireAge; age++) {
     // Always draw z so scripted years don't shift the random stream.
@@ -90,7 +94,18 @@ export function makeTimeline(seed, persona, data) {
         used.add(eventId);
       }
     }
-    years.push({ age, z, eventId: cardId ? null : eventId, cardId });
+    let altEventId = null;
+    const picked = !cardId && eventId && events.find((e) => e.id === eventId);
+    if (picked && picked.requires) {
+      const plain = events.filter((e) => !e.requires && age >= e.ages[0] && age <= e.ages[1]);
+      const fresh = plain.filter((e) => !used.has(e.id) && !altUsed.has(e.id));
+      const pool = fresh.length ? fresh : plain;
+      if (pool.length) {
+        altEventId = pool[Math.floor(altRng() * pool.length)].id;
+        altUsed.add(altEventId); // 不放進 used，主線之後抽到哪些事件才不受影響
+      }
+    }
+    years.push({ age, z, eventId: cardId ? null : eventId, altEventId, cardId });
   }
   return years;
 }
@@ -116,6 +131,13 @@ export function resolveStrategy(key, persona, assumptions) {
   };
 }
 
+// 事件的前置條件：renting、married、kids 要和狀態一樣，minInvest 是投資部位至少多少
+export function meetsRequires(req, s) {
+  if (!req) return true;
+  for (const k of ["renting", "married", "kids"]) if (req[k] !== undefined && s[k] !== req[k]) return false;
+  return !(req.minInvest && s.invest < req.minInvest);
+}
+
 export function createState(persona, strategy, assumptions) {
   const state = {
     age: persona.age,
@@ -132,6 +154,8 @@ export function createState(persona, strategy, assumptions) {
     recurring: [],
     incomeCuts: [],
     renting: true,
+    married: false,
+    kids: false,
     rent: persona.rent,
     living: persona.living,
     spendRatio: persona.spendRatio,
@@ -212,6 +236,8 @@ function applyEffects(s, effects, ctx) {
   if (e.health) s.health = clamp(s.health + e.health, 0, 100);
   if (e.happiness) s.happiness = clamp(s.happiness + e.happiness, 0, 100);
   if (e.autoInvest) s.autoInvest += e.autoInvest;
+  if (e.married) s.married = true;
+  if (e.kids) s.kids = true;
   if (e.recurring) {
     const r = e.recurring;
     s.recurring.push({ monthly: r.monthly, untilAge: s.age + r.years, label: r.label });
@@ -340,7 +366,10 @@ export function simulateYear(state, strategy, year, choiceIndex, data) {
     kind = "card";
     text = `${card.title}：${opt.label}。${opt.result}`;
   } else if (year.eventId) {
-    const ev = (data.events || []).find((e) => e.id === year.eventId);
+    const find = (id) => (data.events || []).find((e) => e.id === id);
+    let ev = find(year.eventId);
+    // 沒小孩不會繳補習費、買了房不會被房東漲租；看的是年初的狀態，兩個宇宙各自判斷
+    if (ev && !meetsRequires(ev.requires, s)) ev = find(year.altEventId);
     if (ev) {
       // 同一件事發生在兩個宇宙，華南配置有不同的後果（卡費全額扣繳、詐騙轉帳被攔下）；note 寫為什麼
       const alt = strategy.autoDiscipline && ev.huanan;

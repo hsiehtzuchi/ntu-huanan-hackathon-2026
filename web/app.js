@@ -706,6 +706,11 @@ function resetButton() {
 
 function resetToSelect() {
   S.runId++;
+  // 換一個人生就換一條命運；網址指定 ?seed= 是彩排或挑戰朋友，照原本那條
+  if (!S.params.seedGiven) {
+    S.params.seed = Math.floor(Math.random() * 1e6);
+    $('seed-tag').textContent = `命運 #${S.params.seed}`;
+  }
   for (const id of ['card-overlay', 'card-return', 'gameover-overlay', 'cta-overlay']) show($(id), false);
   show($('screen-game'), false);
   show($('screen-select'));

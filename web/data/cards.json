@@ -263,7 +263,9 @@
             "years": 20,
             "label": "養小孩（你負擔的部分）"
           },
-          "happiness": 12
+          "happiness": 12,
+          "married": true,
+          "kids": true
         }
       },
       {
@@ -276,7 +278,9 @@
             "years": 20,
             "label": "養小孩（你負擔的部分）"
           },
-          "happiness": 10
+          "happiness": 10,
+          "married": true,
+          "kids": true
         }
       },
       {
@@ -284,7 +288,8 @@
         "result": "兩個人的生活，週末可以睡到自然醒。",
         "effects": {
           "cash": -50000,
-          "happiness": 6
+          "happiness": 6,
+          "married": true
         }
       }
     ],
