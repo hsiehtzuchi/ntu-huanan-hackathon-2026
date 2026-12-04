@@ -1,15 +1,2 @@
-# 詐騙健檢和運氣檢查要的套件；uv run --no-project --python 3.12 --with-requirements requirements.txt python -m pytest -q tests luck
-# 用 3.12：LINE 機器人讀對帳單的本機文字辨識 rapidocr-onnxruntime 只支援到 3.12，新版 Python 會跳過它，讀圖測試也跟著跳過
+# 伺服器只用 Python 標準庫，叫 Bedrock 用 aws 指令。沒裝 aws 指令的機器要另外 pip install boto3
 pytest
-pytest-cov
-numpy
-pandas
-scipy
-arch
-pillow
-requests
-boto3  # LINE 大腦叫 Bedrock；桌機沒有 aws 指令（DIRECTION 12:57）
-matplotlib
-yfinance
-rapidocr-onnxruntime; python_version < "3.13"
-playwright  # e2e 的 test_info_pages、test_line_group 要它，瀏覽器另跑 playwright install chromium
