@@ -1087,12 +1087,13 @@ function renderComparison(a, b) {
   grades.append(gradeChip('原本的你', a, 'red'), h('div', 'cmp-arrow', '→'), gradeChip('華南理財配置', b, 'green'));
   box.appendChild(grades);
   // 回答「這條命運是不是挑過的」：同樣的人生選擇放進 1,000 條命運；先畫完畫面再算，大約一秒
-  const odds = h('div', 'compare-odds', '正在把同樣的選擇放進 1,000 條命運…');
+  const odds = h('div', 'compare-odds', '正在跑蒙地卡羅模擬：把同樣的選擇放進 1,000 條命運…');
   box.appendChild(odds);
   setTimeout(() => {
     const o = S.E.odds(S.persona, S.choices, S.hnData || S.data, 1000);
-    odds.textContent = `同樣的人生選擇放進 ${o.n.toLocaleString('en-US')} 條命運：華南配置有 ${Math.round(o.winRate * 100)}% 比較好，`
-      + `65 歲可動用資產中位數多 ${fm(o.medianGain)}；現金流斷裂 ${o.bankrupt.default} → ${o.bankrupt.huanan} 條。圖上的淡色帶是這 1,000 條命運中間 80% 落在的範圍。`;
+    odds.textContent = `蒙地卡羅模擬：同樣的人生選擇放進 ${o.n.toLocaleString('en-US')} 條隨機命運（股市漲跌、日常事件、抉擇卡出現的年紀都重抽），`
+      + `華南配置有 ${Math.round(o.winRate * 100)}% 比較好，65 歲可動用資產中位數多 ${fm(o.medianGain)}；現金流斷裂 ${o.bankrupt.default} → ${o.bankrupt.huanan} 條。`
+      + `圖上的淡色帶是這 ${o.n.toLocaleString('en-US')} 條命運中間 80% 落在的範圍。`;
     S.chart.setBands('red', o.bands.default);
     S.chart.setBands('green', o.bands.huanan);
     show($('lg-band'));
