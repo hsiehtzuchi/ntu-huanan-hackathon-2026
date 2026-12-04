@@ -342,8 +342,12 @@ export function simulateYear(state, strategy, year, choiceIndex, data) {
   } else if (year.eventId) {
     const ev = (data.events || []).find((e) => e.id === year.eventId);
     if (ev) {
-      pending.push(applyEffects(s, ev.effects, ctx));
-      text = joinSentence(ev.text, describeEffects(ev.effects, s.salary));
+      // 同一件事發生在兩個宇宙，華南配置有不同的後果（卡費全額扣繳、詐騙轉帳被攔下）；note 寫為什麼
+      const alt = strategy.autoDiscipline && ev.huanan;
+      const effects = alt ? ev.huanan.effects : ev.effects;
+      if (alt && ev.huanan.note) notes.push(ev.huanan.note);
+      pending.push(applyEffects(s, effects, ctx));
+      text = joinSentence(ev.text, describeEffects(effects, s.salary));
     }
   }
 

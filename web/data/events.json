@@ -36,17 +36,6 @@
   }
  },
  {
-  "id": "typhoon_day",
-  "ages": [
-   22,
-   64
-  ],
-  "text": "颱風假在家追劇睡到自然醒，難得沒罪惡感",
-  "effects": {
-   "happiness": 6
-  }
- },
- {
   "id": "wedding_invite",
   "ages": [
    24,
@@ -77,7 +66,7 @@
    22,
    64
   ],
-  "text": "連假飛日本玩一趟，藥妝和甜點都沒放過",
+  "text": "連假飛日本玩一趟，機票住宿刷卡分 6 期",
   "effects": {
    "cash": -45000,
    "happiness": 8
@@ -89,7 +78,7 @@
    22,
    64
   ],
-  "text": "整個月每天一杯手搖，月底看帳單才驚覺",
+  "text": "整個月每天一杯手搖，月底看信用卡帳單才驚覺",
   "effects": {
    "cash": -3500,
    "happiness": 2
@@ -171,17 +160,6 @@
   }
  },
  {
-  "id": "reunion_compare",
-  "ages": [
-   26,
-   50
-  ],
-  "text": "同學會上被比較，有人買房有人創業，你默默吃菜",
-  "effects": {
-   "happiness": -6
-  }
- },
- {
   "id": "invoice_win",
   "ages": [
    22,
@@ -211,10 +189,16 @@
    30,
    64
   ],
-  "text": "接到假冒客服的電話，一時緊張被騙走一筆錢",
+  "text": "接到假冒電商客服的電話，說訂單設錯要你去網銀操作",
   "effects": {
    "cash": -40000,
    "happiness": -8
+  },
+  "huanan": {
+   "effects": {
+    "happiness": -2
+   },
+   "note": "華南防詐守門：收款帳戶在警示名單，這筆轉帳先攔下，打 165 確認是詐騙"
   }
  },
  {
@@ -252,19 +236,6 @@
    "cash": -15000,
    "health": 2,
    "happiness": -2
-  }
- },
- {
-  "id": "run_marathon",
-  "ages": [
-   24,
-   50
-  ],
-  "text": "下定決心跑完半馬，腿痠了一週但很爽",
-  "effects": {
-   "health": 6,
-   "happiness": 6,
-   "cash": -2500
   }
  },
  {
@@ -377,17 +348,6 @@
   }
  },
  {
-  "id": "pet_joy",
-  "ages": [
-   24,
-   64
-  ],
-  "text": "家裡的貓狗今天特別黏人，下班心情全好了",
-  "effects": {
-   "happiness": 5
-  }
- },
- {
   "id": "online_course",
   "ages": [
    22,
@@ -451,18 +411,6 @@
   }
  },
  {
-  "id": "flu_vaccine",
-  "ages": [
-   25,
-   64
-  ],
-  "text": "今年有乖乖去打流感疫苗，整個冬天都沒中",
-  "effects": {
-   "cash": -1500,
-   "health": 3
-  }
- },
- {
   "id": "typhoon_flood",
   "ages": [
    22,
@@ -472,19 +420,6 @@
   "effects": {
    "cash": -30000,
    "happiness": -5
-  }
- },
- {
-  "id": "night_market",
-  "ages": [
-   22,
-   64
-  ],
-  "text": "和朋友逛夜市吃到飽，鹹酥雞配珍奶，罪惡但快樂",
-  "effects": {
-   "cash": -1200,
-   "happiness": 4,
-   "health": -1
   }
  },
  {
@@ -509,17 +444,6 @@
   "effects": {
    "cash": -22000,
    "happiness": 2
-  }
- },
- {
-  "id": "coworker_resign",
-  "ages": [
-   26,
-   60
-  ],
-  "text": "最要好的同事離職，辦公室瞬間冷清",
-  "effects": {
-   "happiness": -4
   }
  },
  {
@@ -608,18 +532,6 @@
   }
  },
  {
-  "id": "hiking_trip",
-  "ages": [
-   40,
-   64
-  ],
-  "text": "週末爬了郊山，健康指數好像又回升了",
-  "effects": {
-   "health": 5,
-   "happiness": 5
-  }
- },
- {
   "id": "retire_friend",
   "ages": [
    55,
@@ -653,18 +565,6 @@
   "effects": {
    "cash": -35000,
    "happiness": -4
-  }
- },
- {
-  "id": "grandkid_born",
-  "ages": [
-   50,
-   64
-  ],
-  "text": "迎來第一個孫子，整個家族手機都被洗版",
-  "effects": {
-   "happiness": 9,
-   "cash": -8000
   }
  },
  {
@@ -704,19 +604,6 @@
   }
  },
  {
-  "id": "sports_injury",
-  "ages": [
-   24,
-   50
-  ],
-  "text": "打籃球扭到腳踝，在家躺了兩週",
-  "effects": {
-   "cash": -6000,
-   "health": -5,
-   "happiness": -2
-  }
- },
- {
   "id": "big_promotion",
   "ages": [
    36,
@@ -727,6 +614,169 @@
    "raise": 0.15,
    "health": -4,
    "happiness": 3
+  }
+ },
+ {
+  "id": "card_revolve",
+  "ages": [
+   22,
+   45
+  ],
+  "text": "卡費只繳最低應繳，剩下的滾循環利息（年利率上限 15%）",
+  "effects": {
+   "cash": -18000,
+   "happiness": -2
+  },
+  "huanan": {
+   "effects": {},
+   "note": "華南配置：卡費設定全額自動扣繳，不滾循環利息"
+  }
+ },
+ {
+  "id": "card_theft",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "信用卡在海外網站被盜刷",
+  "effects": {
+   "cash": -12000,
+   "happiness": -4
+  },
+  "huanan": {
+   "effects": {
+    "happiness": -1
+   },
+   "note": "華南配置：刷卡即時通知，第一筆就發現，當天掛失止付，交給發卡行處理"
+  }
+ },
+ {
+  "id": "installment_scam",
+  "ages": [
+   30,
+   64
+  ],
+  "text": "接到電話說網購被設成「重複扣款」，要你照指示解除分期",
+  "effects": {
+   "cash": -50000,
+   "happiness": -8
+  },
+  "huanan": {
+   "effects": {
+    "happiness": -2
+   },
+   "note": "華南防詐守門：要轉去的是警示帳戶，交易被擋下；ATM 和網銀本來就不能解除分期"
+  }
+ },
+ {
+  "id": "hot_stock",
+  "ages": [
+   25,
+   55
+  ],
+  "text": "同事報了一檔熱門股，你用存款追高",
+  "effects": {
+   "cash": -30000,
+   "happiness": -5
+  },
+  "huanan": {
+   "effects": {},
+   "note": "華南配置：每月的錢先進定期定額 ETF，沒有閒錢追明牌"
+  }
+ },
+ {
+  "id": "appendicitis",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "急性盲腸炎開刀，住院五天",
+  "effects": {
+   "medical": 60000,
+   "health": -6
+  }
+ },
+ {
+  "id": "student_loan",
+  "ages": [
+   22,
+   30
+  ],
+  "text": "學貸開始還款，一年還了 3.6 萬",
+  "effects": {
+   "cash": -36000,
+   "happiness": -1
+  }
+ },
+ {
+  "id": "phone_installment",
+  "ages": [
+   22,
+   50
+  ],
+  "text": "新手機 24 期零利率分期，每月 1,500 看起來很輕鬆",
+  "effects": {
+   "cash": -18000,
+   "happiness": 2
+  }
+ },
+ {
+  "id": "price_up",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "外食漲價，便當從 80 元變 100 元，一年多花 7,000",
+  "effects": {
+   "cash": -7000,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "card_cashback",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "認真整理信用卡回饋，一年折抵了 4,000 元",
+  "effects": {
+   "cash": 4000,
+   "happiness": 2
+  }
+ },
+ {
+  "id": "labor_news",
+  "ages": [
+   25,
+   60
+  ],
+  "text": "勞保財務的新聞又上熱搜，你第一次上網查自己的勞保年資和勞退帳戶",
+  "effects": {
+   "happiness": -2
+  }
+ },
+ {
+  "id": "deposit_move",
+  "ages": [
+   22,
+   40
+  ],
+  "text": "換租屋處，押金兩個月加搬家費一次付清",
+  "effects": {
+   "cash": -40000,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "nhi_supplement",
+  "ages": [
+   35,
+   64
+  ],
+  "text": "股利一次入帳超過 2 萬，被扣了 2.11% 二代健保補充保費",
+  "effects": {
+   "cash": -600,
+   "happiness": -1
   }
  }
 ]

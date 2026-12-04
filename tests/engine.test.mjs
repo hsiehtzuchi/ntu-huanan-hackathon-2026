@@ -130,6 +130,22 @@ test("insured medical pays only (1 - coverage)", () => {
   close(run(true) - run(false), 100_000 * A0.insurance.coverage);
 });
 
+test("an event's huanan variant replaces its effects only under autoDiscipline", () => {
+  const p = persona("A");
+  const d = { ...data, events: [{ id: "rev", ages: [0, 99], text: "循環", effects: { cash: -18_000 }, huanan: { effects: {}, note: "全額扣繳" } }] };
+  const base = { ...E.resolveStrategy("default", p, A), cashRate: A.inflation };
+  const run = (autoDiscipline) => {
+    const strat = { ...base, autoDiscipline };
+    const s = stateAt(p, strat, 38, { cash: 1_000_000 });
+    return E.simulateYear(s, strat, { age: 38, z: 0, eventId: "rev", cardId: null }, null, d);
+  };
+  const plain = run(false);
+  const hn = run(true);
+  close(hn.state.cash - plain.state.cash, 18_000);
+  assert.ok(hn.log.notes.includes("全額扣繳"));
+  assert.ok(!plain.log.notes.includes("全額扣繳"));
+});
+
 test("buyHouse with too little cash borrows from family; mortgage is an annuity", () => {
   const p = persona("A");
   const strat = E.resolveStrategy("default", p, A);
