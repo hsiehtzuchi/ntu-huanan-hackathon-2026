@@ -331,6 +331,7 @@ function enterGame(persona) {
   buildStatus();
   updateStatus(E.snapshot(S.sim));
   renderDebuffs(E.debuffs(persona, S.strategy, data.assumptions));
+  renderPeers(E.peers(persona, data.assumptions));
   renderIntroStage(persona);
   loadNarration(persona);
 }
@@ -424,6 +425,29 @@ function renderDebuffs(list) {
     if (d.detail) chip.title = d.detail;
     box.appendChild(chip);
   }
+}
+
+// 開局「跟同齡、同城市的人比」，數字出處在 assumptions.peers（主計總處）
+function renderPeers(list) {
+  const box = $('peers');
+  box.replaceChildren();
+  for (const p of list) {
+    const chip = h('span', 'chip chip-peer');
+    chip.appendChild(h('span', 'chip-icon', '≈'));
+    chip.appendChild(h('span', 'chip-label', p.label));
+    if (p.detail) chip.title = p.detail;
+    box.appendChild(chip);
+  }
+}
+
+function badgeRow(result) {
+  const row = h('div', 'badges');
+  for (const a of S.E.achievements(result, S.data)) {
+    const b = h('span', 'chip chip-badge', a.label);
+    b.title = a.detail;
+    row.appendChild(b);
+  }
+  return row;
 }
 
 // 重開後狀態列顯示華南配置的全程；起始 Debuff 是開局的狀態，放在這裡會像華南配置還有病
@@ -656,6 +680,8 @@ function renderResultPane(result) {
   head.appendChild(titleBox);
   pane.appendChild(head);
   pane.appendChild(keyNumbers(result));
+  pane.appendChild(h('div', 'panel-label', '成就'));
+  pane.appendChild(badgeRow(result));
   pane.appendChild(h('div', 'panel-label', '人生財務診斷書'));
   const diag = h('p', 'diagnosis', '診斷中…');
   diag.id = 'diagnosis';
@@ -820,10 +846,18 @@ function renderComparison(a, b) {
   const grades = h('div', 'cmp-grades');
   grades.append(gradeChip('原本的你', a, 'red'), h('div', 'cmp-arrow', '→'), gradeChip('華南防禦配置', b, 'green'));
   box.appendChild(grades);
+  // 回答「這條命運是不是挑過的」：同樣的人生選擇放進 1,000 條命運；先畫完畫面再算，大約一秒
+  const odds = h('div', 'compare-odds', '正在把同樣的選擇放進 1,000 條命運…');
+  box.appendChild(odds);
+  setTimeout(() => {
+    const o = S.E.odds(S.persona, S.choices, S.data, 1000);
+    odds.textContent = `同樣的人生選擇放進 ${o.n.toLocaleString('en-US')} 條命運：華南配置有 ${Math.round(o.winRate * 100)}% 比較好，`
+      + `65 歲可動用資產中位數多 ${fm(o.medianGain)}；現金流斷裂 ${o.bankrupt.default} → ${o.bankrupt.huanan} 條。`;
+  }, 50);
   box.appendChild(h('div', 'panel-label', '華南防禦配置裝備'));
   box.appendChild(gearList());
   const row = h('div', 'btn-row');
-  const cta = h('button', 'btn btn-green btn-big', '一鍵在華南開啟此配置');
+  const cta = h('button', 'btn btn-green btn-big', '把這套配置放進你的帳戶');
   cta.type = 'button';
   cta.addEventListener('click', () => openCta());
   row.append(cta, resetButton());
