@@ -62,7 +62,7 @@ test("scripted crash ages get the scripted return", () => {
 });
 
 test("interactive loop equals runLife", () => {
-  const choices = { invest_start: 1, housing: 0, black_swan: 1, crash: 0, elder_care: 0, marriage: 2, fraud: 2, layoff: 1 };
+  const choices = { invest_start: 1, housing: 0, black_swan: 1, crash: 0, elder_care: 0, marriage: 2, fraud: 2, layoff: 1, hackathon: 0 };
   for (const p of data.personas) {
     for (const key of ["default", "huanan"]) {
       const tl = E.makeTimeline(11, p, data);
@@ -236,7 +236,7 @@ test("card ages are drawn inside their windows, at least two years apart, and va
   const seen = new Set();
   for (let seed = 1; seed <= 50; seed++) {
     const tl = E.makeTimeline(seed, persona("A"), data);
-    const cards = tl.filter((y) => y.cardId);
+    const cards = tl.filter((y) => y.cardId && y.cardId !== "hackathon");
     for (const y of cards) {
       const [lo, hi] = data.cards.find((c) => c.id === y.cardId).ages;
       assert.ok(y.age >= lo && y.age <= hi, `${y.cardId} ${y.age}`);
@@ -260,7 +260,7 @@ test("odds is deterministic and its counts add up", () => {
 
 test("each life draws cardsPerLife cards with the required ones, and selling half keeps half", () => {
   for (let seed = 1; seed <= 30; seed++) {
-    const ids = E.makeTimeline(seed, persona("A"), data).filter((y) => y.cardId).map((y) => y.cardId);
+    const ids = E.makeTimeline(seed, persona("A"), data).filter((y) => y.cardId && y.cardId !== "hackathon").map((y) => y.cardId);
     // 非必出的卡被前一張擠出年齡區間就跳過，所以最多 cardsPerLife 張
     assert.ok(ids.length <= A.cardsPerLife && ids.length >= 3, `${seed} 抽到 ${ids.length} 張`);
     for (const c of data.cards.filter((k) => k.required)) assert.ok(ids.includes(c.id), `${seed} 缺 ${c.id}`);
@@ -287,7 +287,7 @@ test("player-set card count and gap: exact count, gap respected, all before reti
   for (const [count, gap] of [[8, 4], [4, 6], [8, 1]]) {
     const d = { ...data, assumptions: { ...A, cardsPerLife: count, cardGap: gap, cardsExact: true } };
     for (let seed = 0; seed < 50; seed++) {
-      const ages = E.makeTimeline(seed, persona("A"), d).filter((y) => y.cardId).map((y) => y.age);
+      const ages = E.makeTimeline(seed, persona("A"), d).filter((y) => y.cardId && y.cardId !== "hackathon").map((y) => y.age);
       assert.equal(ages.length, count);
       for (let i = 1; i < ages.length; i++) assert.ok(ages[i] - ages[i - 1] >= gap);
       assert.ok(ages.at(-1) < A.retireAge);
@@ -300,4 +300,12 @@ test("wageFact speaks once when entering an age band", () => {
   assert.ok(f && f.fact.includes("30 到 39 歲") && f.url.startsWith("https://"));
   assert.equal(E.wageFact(31, 50000, A), null);
   assert.equal(E.wageFact(22, 50000, A), null);
+});
+
+test("the hackathon opening card sits in the first year without shifting anything else", () => {
+  for (const p of data.personas) {
+    const tl = E.makeTimeline(7, p, data);
+    assert.equal(tl[0].cardId, "hackathon");
+    assert.equal(tl.filter((y) => y.cardId === "hackathon").length, 1);
+  }
 });
