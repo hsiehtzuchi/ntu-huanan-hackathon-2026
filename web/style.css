@@ -921,3 +921,12 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 .band { opacity: .14; stroke: none; }
 .band-green { opacity: .17; }
 .lg-band::before { background: rgba(61, 53, 48, .18); height: 10px; border-radius: 3px; }
+
+@media (max-width: 800px) {
+  /* 結算後要讀結果、調配置、看時間軸；狀態列和舞台再黏住的話，手機只剩一半畫面能看 */
+  .phase-result .hud, .phase-result .stage { position: static; }
+  .phase-result .stage { background: none; }
+  /* 拇指按得到：配置選項和時間軸分頁至少 36–40px 高 */
+  .cfg-opt { min-height: 40px; }
+  .log-tab { min-height: 36px; }
+}
