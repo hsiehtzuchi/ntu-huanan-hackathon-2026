@@ -50,6 +50,8 @@ function readParams() {
     speed: Number.isFinite(speed) && speed > 0 ? speed : 700,
     autoplay: q.get('autoplay') === '1',
     persona: q.get('persona'),
+    cards: q.get('cards'), // 彩排用：?cards=5&gap=4，和開局畫面的兩個選單一樣
+    gap: q.get('gap'),
   };
 }
 
@@ -115,6 +117,7 @@ async function boot() {
       ['assumptions', 'personas', 'events', 'cards'].map((n) => fetchJson(`./data/${n}.json`)),
     );
     S.data = { assumptions, personas, events, cards };
+    S.baseAssumptions = assumptions;
   } catch (err) {
     bootError(err.message);
     return;
@@ -122,6 +125,7 @@ async function boot() {
   S.fallback = await fetchJson('./data/fallback.json', null);
   wireStaticButtons();
   renderPersonas();
+  buildLifeSettings();
   const okIds = [...S.data.personas.slice(0, PRESET_COUNT).map((p) => p.id), CUSTOM_ID];
   // 網址指定 C、D、E 這類沒放在開局的人設也照樣能跑，彩排用
   selectPersona(S.params.persona && (okIds.includes(S.params.persona) || S.data.personas.some((p) => p.id === S.params.persona))
@@ -146,6 +150,37 @@ function wireStaticButtons() {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') show($('cta-overlay'), false);
   });
+}
+
+// ---------- screen 1: life settings ----------
+// 抉擇次數和間隔都寫進 assumptions 再交給引擎，所以第二輪平行宇宙用的是同一條時間軸
+function buildLifeSettings() {
+  const A = S.baseAssumptions;
+  const required = S.data.cards.filter((c) => c.required).length;
+  const fill = (sel, items, wanted) => {
+    sel.replaceChildren();
+    for (const [value, text] of items) {
+      const o = h('option', '', text);
+      o.value = value;
+      sel.appendChild(o);
+    }
+    if (items.some(([v]) => v === String(wanted))) sel.value = String(wanted);
+  };
+  const counts = [['', `預設（每局抽 ${A.cardsPerLife || S.data.cards.length} 張，年紀擠到會少幾張）`]];
+  for (let n = Math.max(1, required); n <= S.data.cards.length; n++) counts.push([String(n), `${n} 次`]);
+  fill($('set-cards'), counts, S.params.cards);
+  const gaps = [['', `預設（至少隔 ${A.cardGap ?? 2} 年）`]];
+  for (let g = 1; g <= 6; g++) gaps.push([String(g), `${g} 年`]);
+  fill($('set-gap'), gaps, S.params.gap);
+}
+
+function applyLifeSettings() {
+  const A = { ...S.baseAssumptions };
+  const count = $('set-cards').value;
+  const gap = $('set-gap').value;
+  if (count) Object.assign(A, { cardsPerLife: Number(count), cardsExact: true });
+  if (gap) A.cardGap = Number(gap);
+  S.data = { ...S.data, assumptions: A };
 }
 
 // ---------- screen 1: persona select ----------
@@ -322,6 +357,7 @@ async function runImport() {
 
 // ---------- screen 2: intro + fast-forward ----------
 function enterGame(persona) {
+  applyLifeSettings();
   const { E, data } = S;
   S.persona = persona;
   S.strategy = E.resolveStrategy('default', persona, data.assumptions);

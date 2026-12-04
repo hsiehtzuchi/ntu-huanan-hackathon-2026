@@ -24,6 +24,17 @@
     </section>
     <section id="persona-list" class="persona-list" aria-label="選擇人設"></section>
     <form id="custom-form" class="custom-form hidden" aria-label="自訂人設" onsubmit="return false"></form>
+    <form id="life-settings" class="life-settings" aria-label="人生設定" onsubmit="return false">
+      <label class="setting">
+        <span class="setting-label">關鍵抉擇幾次</span>
+        <select id="set-cards"></select>
+      </label>
+      <label class="setting">
+        <span class="setting-label">抉擇之間至少隔</span>
+        <select id="set-gap"></select>
+      </label>
+      <span class="setting-hint">不選就用預設</span>
+    </form>
     <section class="import-row">
       <button id="btn-import" class="btn btn-primary btn-big" type="button">
         <span class="btn-icon">⇄</span> 匯入跨行資產，開始人生

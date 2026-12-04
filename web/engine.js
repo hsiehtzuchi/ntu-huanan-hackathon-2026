@@ -23,9 +23,13 @@ function normal(rng) {
 }
 
 // 關鍵卡在各自的年齡區間（ages）裡照 seed 抽，兩個宇宙共用同一條時間軸；用另一條亂數，市場和日常事件的順序不受影響。
-// 卡和卡至少隔兩年。flexible 的卡起始年齡已經過了就挪到開局後一年；其他已經過了的卡跳過。
-// 每一局抽 cardsPerLife 張：required 的一定有，其他從卡池照 seed 抽，再照年齡區間的起點排好
-function pickCards(rng, cards, A) {
+// 卡和卡至少隔 cardGap 年（預設 2）。flexible 的卡起始年齡已經過了就挪到開局後一年；其他已經過了的卡跳過。
+// 每一局抽 cardsPerLife 張：required 的一定有，其他從卡池照 seed 抽，再照年齡區間的起點排好。
+// cardsExact 是玩家自己指定張數時開的：區間被擠掉的卡改放在最早可以的年紀，只要還沒退休就照樣出現，
+// 不然選 8 張可能只出 5 張；預設關掉，彩排過的 seed 結果不變。
+function pickCards(rng, cards, A, persona) {
+  // 指定張數時先拿掉年紀已經過了的卡，抽到的才真的會出現
+  if (A.cardsExact) cards = cards.filter((c) => c.flexible || (c.ages || [c.age, c.age])[1] >= persona.age);
   const want = A.cardsPerLife || cards.length;
   const rest = cards.filter((c) => !c.required);
   const picked = new Set(cards.filter((c) => c.required).map((c) => c.id));
@@ -38,11 +42,12 @@ function cardAges(seed, persona, cards, A) {
   const rng = makeRng((seed ^ 0x5bd1e995) >>> 0);
   const byAge = new Map();
   let prev = -Infinity;
-  for (const card of pickCards(rng, cards, A)) {
+  const gap = A.cardGap ?? 2;
+  for (const card of pickCards(rng, cards, A, persona)) {
     const [lo0, hi] = card.ages || [card.age, card.age];
     if (!card.flexible && hi < persona.age) continue;
-    const lo = Math.max(lo0, prev + 2, card.flexible ? persona.age + 1 : persona.age);
-    const age = lo <= hi ? lo + Math.floor(rng() * (hi - lo + 1)) : card.flexible || card.required ? lo : null;
+    const lo = Math.max(lo0, prev + gap, card.flexible ? persona.age + 1 : persona.age);
+    const age = lo <= hi ? lo + Math.floor(rng() * (hi - lo + 1)) : card.flexible || card.required || A.cardsExact ? lo : null;
     if (age === null || age >= A.retireAge) continue;
     byAge.set(age, card.id);
     prev = age;
