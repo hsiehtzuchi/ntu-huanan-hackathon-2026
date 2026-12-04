@@ -228,9 +228,9 @@ body {
 .log-bankrupt .log-text { color: var(--red); font-weight: 800; text-decoration: underline wavy var(--red); text-underline-offset: 5px; }
 
 /* ---------- status bar ---------- */
-/* 儀表和 Debuff 疊在同一張卡；頂端色條標示現在是哪個宇宙 */
-.hud { padding: 14px 6px 12px; border-top: 4px solid var(--red); transition: border-color .3s; }
-.hud:has(.status[data-universe="green"]) { border-top-color: var(--green); }
+/* 儀表和 Debuff 疊在同一張卡 */
+/* 哪個宇宙由資產便利貼的顏色表示（黃／綠） */
+.hud { padding: 14px 6px 12px; }
 .status { display: grid; grid-template-columns: 0.8fr 1.4fr 1.2fr 1fr 1fr; gap: 0; }
 .stat { padding: 2px 14px; border-radius: 10px; }
 .stat + .stat { border-left: 1px solid var(--line); border-radius: 0; }
