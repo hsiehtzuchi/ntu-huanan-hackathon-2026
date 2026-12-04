@@ -3,6 +3,7 @@
   python3 server.py                 事件由 Bedrock 寫，失敗時那一年改用內建事件
   LIFE_OFFLINE=1 python3 server.py  斷網，只用內建事件
   LIFE_PORT=8790                    換埠號
+  LIFE_HOST=0.0.0.0                 讓別台機器連得進來（Docker 裡用）
 """
 import json
 import os
@@ -137,9 +138,10 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     port = int(os.environ.get("LIFE_PORT", "8790"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    host = os.environ.get("LIFE_HOST", "127.0.0.1")
+    server = ThreadingHTTPServer((host, port), Handler)
     mode = "斷網，只用內建事件" if OFFLINE else f"事件由 Bedrock {MODEL} 寫"
-    print(f"人生模擬器：http://127.0.0.1:{port}/ （{mode}）", flush=True)
+    print(f"人生模擬器：http://{host}:{port}/ （{mode}）", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
