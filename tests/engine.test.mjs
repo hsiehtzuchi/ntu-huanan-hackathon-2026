@@ -62,7 +62,7 @@ test("scripted crash ages get the scripted return", () => {
 });
 
 test("interactive loop equals runLife", () => {
-  const choices = { invest_start: 1, housing: 0, black_swan: 1, crash: 0, elder_care: 0 };
+  const choices = { invest_start: 1, housing: 0, black_swan: 1, crash: 0, elder_care: 0, marriage: 2, fraud: 2, layoff: 1 };
   for (const p of data.personas) {
     for (const key of ["default", "huanan"]) {
       const tl = E.makeTimeline(11, p, data);
@@ -197,7 +197,7 @@ test("flexible card moves to start age + 1; non-flexible earlier cards are skipp
   const ageOf = (id) => tl.find((y) => y.cardId === id)?.age;
   assert.equal(ageOf("invest_start"), 29);
   assert.equal(ageOf("early"), undefined);
-  assert.ok(ageOf("housing") >= 31 && ageOf("housing") <= 36, "housing 在區間內、離投資啟蒙至少兩年");
+  if (ageOf("housing") !== undefined) assert.ok(ageOf("housing") >= 31 && ageOf("housing") <= 36, "housing 在區間內、離投資啟蒙至少兩年");
   const a = E.makeTimeline(5, persona("A"), d).find((y) => y.cardId === "invest_start").age;
   assert.ok(a >= 25 && a <= 28, "A 的投資啟蒙落在 25 到 28 歲");
   for (const y of tl) if (y.cardId) assert.equal(y.eventId, null);
@@ -256,4 +256,29 @@ test("odds is deterministic and its counts add up", () => {
   assert.equal(o.bands.default.length, A.retireAge - p.age + 1);
   for (const b of o.bands.huanan) assert.ok(b.p10 <= b.p50 && b.p50 <= b.p90);
   assert.equal(E.peers(p, A).length, 3);
+});
+
+test("each life draws cardsPerLife cards with the required ones, and selling half keeps half", () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const ids = E.makeTimeline(seed, persona("A"), data).filter((y) => y.cardId).map((y) => y.cardId);
+    // 非必出的卡被前一張擠出年齡區間就跳過，所以最多 cardsPerLife 張
+    assert.ok(ids.length <= A.cardsPerLife && ids.length >= 3, `${seed} 抽到 ${ids.length} 張`);
+    for (const c of data.cards.filter((k) => k.required)) assert.ok(ids.includes(c.id), `${seed} 缺 ${c.id}`);
+  }
+  const p = persona("A");
+  const strat = E.resolveStrategy("default", p, A);
+  const s = stateAt(p, strat, 45, { invest: 1_000_000, cash: 0 });
+  const half = data.cards.find((c) => c.id === "crash").options.findIndex((o) => o.effects.sellAll === 0.5);
+  const out = E.simulateYear(s, strat, { age: 45, z: 0, eventId: null, cardId: "crash" }, half, data);
+  const after = 1_000_000 * (1 + A.market.diversified.mean - A.inflation);
+  close(out.state.invest, after / 2, 1);
+});
+
+test("achievements read the life record", () => {
+  const p = persona("C");
+  const tl = E.makeTimeline(9, p, data);
+  const holdAll = Object.fromEntries(data.cards.map((c) => [c.id, c.id === "crash" ? 1 : c.id === "fraud" ? 2 : 0]));
+  const ids = E.achievements(E.runLife(p, "default", tl, holdAll, data), data).map((a) => a.id);
+  assert.ok(ids.includes("diamond"));
+  if (tl.some((y) => y.cardId === "fraud")) assert.ok(ids.includes("antifraud"));
 });
