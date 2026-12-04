@@ -55,12 +55,40 @@ def test_nothing_found_keeps_send_me_hint(monkeypatch):
     assert ask("今天天氣很好")[0]["text"] == brain.NOT_FOUND + "\n" + bot.SEND_MORE
 
 
-def test_sos_ask_and_group_never_call_brain(monkeypatch):
+def test_sos_ask_never_call_brain(monkeypatch):
     calls = spy(monkeypatch)
     assert "1. 馬上撥 165" in "\n".join(m.get("text", "") for m in ask("我已經匯了五萬怎麼辦"))
     assert [m["text"] for m in ask("有人打電話說我的信用卡有問題")] == [bot.SOS_ASK]
-    assert ask("華南客服電話幾號", GROUP) == []
     assert calls == []
+
+
+RED = {"text": "紅燈　很可能是詐騙，像假投資\n為什麼：保證獲利\n下一步：先打 165", "light": "red", "answer": "", "via": "model"}
+
+
+@pytest.mark.parametrize("light,chatty,speaks", [("red", False, True), ("yellow", False, True), (None, False, False),
+                                                 ("yellow", True, True)])
+def test_group_reads_on_its_own(monkeypatch, light, chatty, speaks):
+    """12/04 使用者：他要自己自發讀群組訊息。沒 @ 的群組文字規則沒中就交大腦；紅燈黃燈都出聲（12/04 使用者選黃燈也出聲）。"""
+    from test_group_call import run, said
+    calls = spy(monkeypatch, lambda t, **kw: {**RED, "light": light})
+    got = said(run([text("大家下一波要上車的先把資金準備好，入金到平台帳戶")], bot.Guard(group_mode=True, chatty=chatty)))
+    (t, kw), = calls
+    assert t == "大家下一波要上車的先把資金準備好，入金到平台帳戶" and kw["allow_model"] is True and kw["uid"] == GROUP["groupId"]
+    assert got == ([RED["text"]] if speaks else [bot.CHATTY_GREEN] if chatty else [])
+
+
+def test_group_at_bot_question_goes_to_brain(monkeypatch):
+    """12/04 使用者：群組也要接啊。@機器人 問的那句拿掉 @ 後交大腦；只 @ 或打在嗎照舊回怎麼用。"""
+    from test_group_call import at_bot, run, said
+    calls = spy(monkeypatch)
+    assert said(run([at_bot("@老師你哪位 華南客服電話幾號")])) == ["假的回答\n來源：https://example.org"]
+    (t, kw), = calls
+    assert t == "華南客服電話幾號" and kw["allow_model"] is True and kw["uid"] == GROUP["groupId"]
+    assert said(run([at_bot("@老師你哪位 在嗎")])) == [bot.HELP] and said(run([at_bot("@老師你哪位")])) == [bot.HELP]
+    e = at_bot("😀@老師你哪位 華南客服電話幾號")
+    e["message"]["mention"]["mentionees"][0]["index"] = 2  # LINE 照 UTF-16 算，表情符號佔兩格
+    run([e])
+    assert calls[1][0] == "😀 華南客服電話幾號"  # 舊的照 Python 字元切會剩 😀@華南…
 
 
 def test_brain_error_falls_back_and_log_has_no_text(monkeypatch, caplog):
@@ -203,3 +231,10 @@ def test_brain_alarm_must_pass_line_guards():
 def test_165_script_list_only_when_asking_about_tricks():
     got = ask("鄰居說最近很多詐騙電話，叫我小心一點")[0]["text"]
     assert not got.startswith("1、"), got
+
+
+def test_group_at_bot_red_not_stripped_by_others_guard(monkeypatch):
+    """12/04 審查第 4 條：群組 @ 它問、講到大家的，大腦紅燈不准被一對一的轉述別人保護拿掉。"""
+    from test_group_call import at_bot, run, said
+    spy(monkeypatch, lambda t, **kw: RED)
+    assert said(run([at_bot("@老師你哪位 大家都說這個平台穩賺，要先入金")])) == [RED["text"]]

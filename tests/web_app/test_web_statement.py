@@ -145,7 +145,7 @@ def test_page_has_huanan_desk_and_transfer_guard():
     page = (ROOT / "src" / "web_app" / "static" / "statement.html").read_text(encoding="utf-8")
     assert 'href="tel:0221810101"' in page and "華南客服" in page and 'href="/bank"' in page
     site = (ROOT / "src" / "web_app" / "static" / "kit" / "site.css").read_text(encoding="utf-8")
-    assert ".src { margin-top: var(--s-2); font-size: 15px" in site and "13px" not in page  # 出處那行給長輩看，不用 13 px
+    assert ".src { margin-top: var(--s-2); font-size: 17px" in site and "13px" not in page  # 出處那行給長輩看，風格規格全站最小 17 px
 
 
 def test_two_phone_buttons_say_which_to_call():

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>photo</title>
+<!-- 預覽頁：?local=0.5 定姿勢（沒給就 0.5）、?mobile=1 少面數、?check 跑一輪自我檢查寫進 <pre id="e2e">。正式站不送 html。 -->
+<style>html,body{margin:0;height:100%;background:#0f1416;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>
+<script>
+window.__s3d = { ok: false, errors: [] };
+addEventListener('error', (e) => __s3d.errors.push(String(e.message)));
+addEventListener('unhandledrejection', (e) => __s3d.errors.push(String(e.reason)));
+</script>
+<script type="module">
+import * as THREE from '../../../vendor/three-0.185.1/three.module.min.js';
+import { textTexture } from '../text.js';
+import { create } from '../photo.js';
+
+const q = new URLSearchParams(location.search);
+const local = q.has('local') ? Number(q.get('local')) : 0.5;
+const colors = { bg: '#0f1416', surface: '#182226', ink: '#f4efe4', muted: '#b9b2a3', accent: '#e3b65c', red: '#ff8f80', green: '#7fd1a8' };
+const ctx = { colors, textTexture, mobile: q.has('mobile') ? q.get('mobile') === '1' : innerWidth < 600, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(colors.bg);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404048, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(-2, 3, 4);
+scene.add(key);
+// 先畫一次標準材質：r185 第一次用到會自建一張 DFG 查表貼圖，那是引擎的不算模組的
+const warm = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshStandardMaterial());
+scene.add(warm); renderer.render(scene, camera); scene.remove(warm);
+warm.geometry.dispose(); warm.material.dispose();
+renderer.render(scene, camera);
+const base = { ...renderer.info.memory };  // 模組放進來之前引擎自己佔的
+const m = create(THREE, ctx);
+scene.add(m.group);
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  // ponytail: 直式手機 2 單位寬會被切掉，鏡頭往後退到裝得下（引擎自己決定怎麼框）
+  camera.position.set(0, 0, Math.max(5, 1.15 / (Math.tan(THREE.MathUtils.degToRad(17.5)) * camera.aspect)));
+  camera.updateProjectionMatrix();
+}
+let raf = 0, last = 0;
+function frame(now) {
+  const dt = last ? (now - last) / 1000 : 1 / 60;
+  last = now;
+  const moving = m.update(local, dt);
+  renderer.render(scene, camera);
+  raf = moving ? requestAnimationFrame(frame) : (last = 0);
+}
+const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+addEventListener('resize', () => { resize(); wake(); });
+addEventListener('pointermove', (e) => { m.pointer(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); wake(); });
+resize();
+m.update(local, 0);
+renderer.render(scene, camera);
+
+if (q.has('check')) {
+  // 姿勢簽名：每個物件的世界矩陣、看不看得到、透明度、畫多少
+  const sig = () => {
+    m.group.updateMatrixWorld(true);
+    const a = [];
+    m.group.traverse((o) => a.push(o.visible ? 1 : 0, ...o.matrixWorld.elements.map((v) => v.toFixed(4)), o.material ? o.material.opacity.toFixed(4) : '', o.geometry ? o.geometry.drawRange.count : ''));
+    return a.join(',');
+  };
+  const out = {};
+  for (let l = 0; l <= 1.0001; l += 0.05) { m.update(l, 1 / 60); renderer.render(scene, camera); }
+  m.update(0.3, 1 / 60); const s1 = sig();
+  for (let l = 1; l >= -0.0001; l -= 0.05) { m.update(l, 1 / 60); renderer.render(scene, camera); }
+  m.update(0.3, 1 / 60);
+  out.same = sig() === s1;
+  m.update(0.8, 1 / 60); const s8 = sig();
+  out.differs = s8 !== s1;
+  m.pointer(0.8, -0.6);
+  let n = 0;
+  while (m.update(0.3, 1 / 60) && n < 600) n++;
+  out.tilted = sig() !== s1;
+  out.settle = n;
+  out.stopped = m.update(0.3, 1 / 60) === false;
+  m.pointer(0, 0);
+  while (m.update(0.3, 1 / 60) && n < 1200) n++;
+  out.back = sig() === s1;
+  out.calls = renderer.info.render.calls;
+  m.dispose();
+  scene.remove(m.group);
+  renderer.render(scene, camera);
+  out.mem = { ...renderer.info.memory };
+  out.base = base;
+  out.errors = __s3d.errors;
+  const pre = document.createElement('pre');
+  pre.id = 'e2e'; pre.hidden = true; pre.textContent = JSON.stringify(out);
+  document.body.append(pre);
+}
+__s3d.ok = __s3d.errors.length === 0;
+</script>
+</html>

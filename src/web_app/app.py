@@ -13,7 +13,7 @@ from pathlib import Path
 STATIC = Path(__file__).resolve().parent / "static"
 PAGES = {"/": STATIC / "home.html", "/ask": STATIC / "ask.html"}
 KINDS = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".css": "text/css; charset=utf-8",
-         ".js": "text/javascript; charset=utf-8"}
+         ".js": "text/javascript; charset=utf-8", ".webp": "image/webp"}
 KIT = STATIC / "kit"  # 共用設計系統（docs/web/設計系統.md），每頁從 /kit/ 拿
 MAX_TEXT_BODY = 8000  # 對話框限 2000 字，中文一字 3 位元組再留點餘裕
 GAP = 3.0  # 同一個來源幾秒一次
@@ -104,13 +104,14 @@ def kit(path):
 
 
 def assets(*names):
-    """/vendor/、/fx/ 底下的 js、css 開機時逐檔登記進 PAGES；只認完整路徑，../ 和別的副檔名對不上就是 404。"""
+    """/vendor/、/fx/、/img/ 底下的 js、css、webp 開機時逐檔登記進 PAGES；只認完整路徑，../ 和別的副檔名對不上就是 404。"""
     # ponytail: 開機掃一次，新加的檔要重開才送
     return {"/" + p.relative_to(STATIC).as_posix(): p for n in names for p in (STATIC / n).rglob("*")
-            if p.suffix in (".js", ".css") and p.is_file()}
+            if p.suffix in (".js", ".css", ".webp") and p.is_file()
+            and p.resolve().is_relative_to((STATIC / n).resolve())}  # 符號連結指到資料夾外的不送
 
 
-ASSETS = assets("vendor", "fx")  # 3D 介面（web-3d 線）
+ASSETS = assets("vendor", "fx", "img")  # 3D 介面（web-3d 線）和首頁照片
 WEEK = "public, max-age=604800"  # 換版本靠網址：vendor 資料夾帶版號，shield.js 用 ?v=N
 
 

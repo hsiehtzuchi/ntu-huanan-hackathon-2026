@@ -2,6 +2,7 @@
 
 只用標準庫。群組訊息只在記憶體裡看，不寫檔、不進 log、不送 AWS：這支不 import bedrock_client。
 群組紅燈第一則交給 line_bot/sass.py 寫陰陽怪氣版，送 Bedrock 的只有本機算好的價格和 165 網域，不送原訊息和圖。
+例外（12/04 使用者：他要自己自發讀群組訊息）：群組文字規則沒中的，交 cs_brain 遮個資後送模型，紅燈才在群組出聲；@機器人 問的照一對一回答。
 一對一沒中規則、也不用問一句的，交給 cs_brain 回答附出處：本機知識庫加 Bedrock 模型，送前遮個資，8 秒沒回退回本機答案；LINE_BRAIN=0 關掉，回 PRIVATE_MISS。
 金鑰只讀環境變數 LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN；沒有存取權杖就乾跑，要送的內容放進 Api.sent。
 擋錢：POST /bank 收華南那邊的匯款和改規則事件，照 src/guard/rules.py 判斷，擋下就推播給綁定的家人。
@@ -38,7 +39,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import site_check  # noqa: E402
 import verdict  # noqa: E402
 from guard import rules  # noqa: E402
-from line_bot import sass, statement, talk  # noqa: E402
+from line_bot import chart, sass, statement, talk  # noqa: E402
 from line_bot.check_page import NAME, check_page, day, fmt  # noqa: E402
 from web_app import app as web_app  # noqa: E402
 
@@ -518,6 +519,11 @@ def meme(base):
             {"type": "text", "text": MEME_CAPTION, "weight": "bold", "size": "xl", "align": "center"}]}}}
 
 
+def cat(guard, say):
+    """群組出聲警告都在第二則配梗圖（12/04 使用者要的那隻貓）。沒有公開網址就不配，相對網址 LINE 會整批拒收。"""
+    return [*say[:1], meme(guard.base), *say[1:]] if guard.base and say else say
+
+
 def meme_file():
     p = Path(os.environ.get("LINE_MEME_APNG") or MEME_PLACEHOLDER)
     return p if p.is_file() else MEME_PLACEHOLDER
@@ -546,6 +552,8 @@ def _target(src):
 
 
 def send(api, event, messages, clock):
+    extra = event.pop("_extra", None) or []  # 線圖和股價附在後面；最後一則自己帶按鈕（問一句、求救）就不附，LINE 一次最多 5 則
+    messages = messages if not extra or "quickReply" in (messages or [{}])[-1] else [*messages, *extra][:5]
     if (event.get("source") or {}).get("type") == "user":
         messages = [*messages[:-1], {"quickReply": QUICK, **messages[-1]}]  # 自己帶快速回覆的那則不蓋掉
     # ponytail: 只看時間判斷權杖過期；回覆 API 回 400 時改推播，真的遇到再加
@@ -562,6 +570,16 @@ def _called(msg):
     """群組裡 @機器人，或整句只打說明、怎麼用、你是誰、小幫手，才算在叫它。"""
     return bool(GROUP_CALL_RE.fullmatch((msg.get("text") or "").strip())) or any(
         m.get("isSelf") for m in (msg.get("mention") or {}).get("mentionees", []))
+
+
+def _question(msg):
+    """群組 @機器人 那句拿掉 @ 自己那段，剩下的就是要問的。LINE 的 index、length 照 UTF-16 算，表情符號佔兩格。"""
+    b = (msg.get("text") or "").encode("utf-16-le")
+    me = [m for m in (msg.get("mention") or {}).get("mentionees", []) if m.get("isSelf")]
+    for m in sorted(me, key=lambda m: -m.get("index", 0)):
+        i = 2 * m.get("index", 0)
+        b = b[:i] + b[i + 2 * m.get("length", 0):]
+    return b.decode("utf-16-le", "ignore").strip()
 
 
 def on_event(e, api, clock, guard):
@@ -595,6 +613,8 @@ def on_event(e, api, clock, guard):
         print(f"加好友的人的 LINE 編號：{(e.get('source') or {}).get('userId')}　抄進 LINE_FAMILY_USER_ID", flush=True)
     light = case["light"] if case else None
     claim = kind == "message" and msg.get("type") == "text" and light in (None, "yellow") and claim_text(msg.get("text"))
+    e["_extra"] = chart.extras(msg.get("type") == "text" and msg.get("text"), claim, case, _target(e.get("source") or {}),
+                               not private, guard.base, clock())
     if light == "red":
         link = keep_check(guard, case, e, clock()) if case.get("trades") else None  # 網址紅燈沒有成交價可畫
         say = red_messages(case, link)
@@ -606,22 +626,29 @@ def on_event(e, api, clock, guard):
     elif light == "no_engine":  # 沒裝辨識引擎：一對一說一聲，群組照舊安靜
         if private:
             send(api, e, [{"type": "text", "text": NO_ENGINE}], clock)
-    elif light == "yellow" and not private and case.get("talk"):  # 話術黃燈：群組不出聲，只推播家人
-        say = [{"type": "text", "text": x} for x in (light_text(case) if guard.chatty or called else None, claim) if x]
+    elif light == "yellow" and not private and case.get("talk"):  # 話術黃燈：群組照樣講燈號（12/04 使用者選黃燈也出聲），再推播家人
+        say = [{"type": "text", "text": x} for x in (light_text(case), claim) if x]
         if say:  # 先回群組，家人推播出錯才不會連群組都沒回
-            send(api, e, say, clock)
+            send(api, e, cat(guard, say), clock)
         warn_family(api, guard, _target(e.get("source") or {}), clock(), case["talk"], spoke=bool(say))
-    elif light and (private or guard.chatty or called):  # 一對一問的才回黃燈綠燈；群組太吵長輩會把機器人踢掉
-        send(api, e, [{"type": "text", "text": x} for x in (light_text(case), claim) if x], clock)
+    elif light and (private or guard.chatty or called or light == "yellow"):  # 群組黃燈照講；綠燈只回一對一和叫它的，群組太吵長輩會把機器人踢掉
+        say = [{"type": "text", "text": x} for x in (light_text(case), claim) if x]
+        send(api, e, cat(guard, say) if not private and light == "yellow" else say, clock)
     elif private and kind == "message" and msg.get("type") == "text":  # 一對一沒中規則：弱訊號問一句，其他講查了什麼、不給燈號
         t = msg.get("text", "")
         lost = SOS_ATM_RE.search(t) and SOS_LOST.search(t) and not WEAK_CTX.search(t)
         say = LOST_CARD_MSG if lost else SOS_ASK_MSG if is_weak(t) else None
         send(api, e, [say or {"type": "text", "text": claim or brain_text(t, (e.get("source") or {}).get("userId"), api, clock()) or PRIVATE_MISS}], clock)
-    elif claim:  # 群組沒中話術但講了短期高報酬：公開算一次
-        send(api, e, [{"type": "text", "text": claim}], clock)
-    elif called:  # 群組裡叫它才回怎麼用；沒叫照舊安靜
-        send(api, e, [{"type": "text", "text": HELP}], clock)
+    elif claim:  # 群組沒中話術但講了短期高報酬：公開算一次，配梗圖
+        send(api, e, cat(guard, [{"type": "text", "text": claim}]), clock)
+    elif called:  # 群組裡叫它：有問題交 cs_brain 和一對一一樣答（12/04 使用者：群組也要接啊），只叫名字或說明回怎麼用；沒叫照舊安靜
+        q, src = _question(msg), e.get("source") or {}
+        hi = not q or GROUP_CALL_RE.fullmatch(q) or GREET_RE.fullmatch(q) or q.rstrip("?？ ") in ("在嗎", "在不在")
+        say = HELP if hi else brain_text(q, _target(src), None, clock(), group=True) or PRIVATE_MISS
+        send(api, e, [{"type": "text", "text": say}], clock)
+    elif not private and kind == "message" and msg.get("type") == "text" and (warn := brain_text(
+            msg.get("text", ""), _target(e.get("source") or {}), None, clock(), lights=("red", "yellow"), group=True)):
+        send(api, e, cat(guard, [{"type": "text", "text": warn}]), clock)  # 12/04 使用者：他要自己自發讀群組訊息；規則沒中的交大腦，紅燈黃燈都出聲
     elif guard.chatty and kind == "message" and msg.get("type") == "text":  # 測試模式：沒看出問題也出聲
         send(api, e, [{"type": "text", "text": CHATTY_GREEN}], clock)
     elif private and kind == "message" and msg.get("type") == "image":  # 一對一傳圖不准安靜，阿嬤會以為壞了
@@ -630,6 +657,8 @@ def on_event(e, api, clock, guard):
         send(api, e, [{"type": "text", "text": WELCOME}], clock)
     elif private and kind == "message":  # 一對一貼圖之類沒看出問題就教怎麼用
         send(api, e, [{"type": "text", "text": HELP}], clock)
+    if e.get("_extra"):  # 沒別的要回，只有提到台股那兩則
+        send(api, e, [], clock)
     log.info("event=%s light=%s src=%s", kind, light, (e.get("source") or {}).get("type"))  # 只記來源種類，不記編號
 
 
@@ -661,19 +690,21 @@ def _ask_brain(t, uid, model, wait):
     return box.get("r")
 
 
-def _brain_ok(t, r):
-    """大腦的燈號、報案卡、話術條列，照這條線的保護看能不能收。"""
+def _brain_ok(t, r, group=False):
+    """大腦的燈號、報案卡、話術條列，照這條線的保護看能不能收。
+    group：群組裡老師本來就講大家、很多人，轉述別人那條保護只給一對一（12/04 實測入金平台那句被它擋掉）。"""
     card = r.get("via") == "card"
     if (r.get("light") or card) and (_calm(t) or NO_LOSS.search(t) or BRAIN_SAFE.search(t)
-                                     or (SOS_OTHERS.search(t) and not SOS_SELF.search(t))):
+                                     or (not group and SOS_OTHERS.search(t) and not SOS_SELF.search(t))):
         return False
     if card and not (SOS_CHEAT.search(t) or CARD_ASK.search(t)):
         return False
     return r.get("light") or not re.match(r"\d、", r.get("answer") or r["text"]) or bool(TRICK_ASK.search(t))
 
 
-def brain_text(t, uid, api=None, now=0.0):
+def brain_text(t, uid, api=None, now=0.0, lights=None, group=False):
     """一對一沒中、也不用問一句的，叫 cs_brain.brain.answer(allow_model=True) 回文字和出處。
+    lights 給了是群組自己看：大腦的燈在 lights 裡、又過得了 _brain_ok 才回，其他回 None 不出聲。
     先送 LINE 讀取中；同一人 USER_GAP 秒內第二則不送模型；模型 BRAIN_WAIT 秒沒回改用本機答案。
     log 只記 brain=model、local、off、error，不記原文。
     ponytail: webhook 整批在同一把鎖裡，等模型那 2 到 8 秒別人的訊息也在排；人多了改成回 200 後另開執行緒回覆。"""
@@ -690,7 +721,9 @@ def brain_text(t, uid, api=None, now=0.0):
             except Exception:  # noqa: BLE001 讀取中動畫壞了不影響回覆
                 pass
     r = (model and _ask_brain(t, uid, True, BRAIN_WAIT)) or _ask_brain(t, uid, False, LOCAL_WAIT)
-    if r and not _brain_ok(t, r):  # 第 48 輪 JUDGE_47 第 1 件：擋掉的是燈號就留說明和出處，只拿掉燈號那三行
+    if lights is not None and not (r and r.get("light") in lights and _brain_ok(t, r, group=group)):
+        return log.info("brain=quiet")
+    if r and not _brain_ok(t, r, group=group):  # 第 48 輪 JUDGE_47 第 1 件：擋掉的是燈號就留說明和出處，只拿掉燈號那三行
         rest = "\n".join(r["text"].split("\n")[3:])  # compose 的燈號固定是前三行：燈、為什麼、下一步
         keep = r.get("light") and r.get("via") != "card" and r.get("answer") and rest.startswith(r["answer"]) \
             and not re.match(r"\d、", r["answer"])
@@ -713,9 +746,23 @@ def on_leave(e, api, guard):
     log.info("event=leave light=red")
 
 
+_seen = {}  # webhookEventId，只放記憶體；LINE 重送同一事件時認得出來
+
+
 def handle(body, api, clock=None, guard=None):
     clock, guard = clock or now, guard or Guard()  # 測試傳固定時間
     for e in body.get("events", []):
+        eid = e.get("webhookEventId")
+        if eid in _seen:  # 12/04 使用者：同一則訊息發了兩次。LINE 沒準時等到 200 會約一分鐘後重送同一事件，權杖過期就變推播再發一次
+            log.info("event=%s dup=1", e.get("type"))
+            continue
+        if eid:
+            _seen[eid] = 1
+            while len(_seen) > 2000:
+                _seen.pop(next(iter(_seen)))
+        if (e.get("deliveryContext") or {}).get("isRedelivery"):  # 先回 200 之後 LINE 不該再重送；重開後補送的舊事件權杖早過期，處理只會變推播再發一次
+            log.info("event=%s redelivery=1 skip=1", e.get("type"))
+            continue
         try:
             on_event(e, api, clock, guard)
         except Exception as err:  # 一則壞掉不拖垮整批；只記錯誤種類，不記內容
@@ -950,6 +997,9 @@ def handler(secret, api, guard=None):
                     h = guard.holds.get(path.removeprefix("/bank/"))
                     st = rules.status(h, when(now())) if h else None
                 return self.done(404) if st is None else self.done(200, {"status": st})
+            if path.startswith("/chart/"):
+                png = chart.get(path)
+                return self.give(png, "image/png") if png else self.done(404)
             if path == "/meme.png":
                 return self.give(meme_file().read_bytes(), "image/png")
             f = page_files().get(path) or (web_files().get(path) if api.token is None else None)
@@ -982,12 +1032,18 @@ def handler(secret, api, guard=None):
                 return self.done(400)
             if not isinstance(data, dict):
                 return self.done(400)
-            with lock:
-                if self.path == "/webhook":
+            if self.path == "/webhook":
+                # 12/04 使用者：同一句發兩次。先回 200 再處理：等模型那幾秒 LINE 等不及就會重送同一事件
+                self.send_response(200)
+                self.send_header("Content-Length", "0")  # 通道看到長度就轉回 LINE，不等連線關
+                self.end_headers()
+                self.wfile.flush()
+                with lock:
                     host = self.headers.get("Host") or ""  # 通道轉進來的是對外網址；簽章驗過才算數
                     guard.base = "" if not host or host.startswith(("127.0.0.1", "localhost")) else f"https://{host}"
                     handle(data, api, guard=guard)
-                    return self.done(200)
+                return
+            with lock:
                 try:  # ponytail: 華南那端和 LINE 共用頻道密鑰簽名；正式版換成行內自己的密鑰
                     out = demo(data, api, guard) if open_demo else bank(data, api, guard)
                 except rules.RuleError:
@@ -1030,4 +1086,5 @@ if __name__ == "__main__":
     keyfile.write_text(f"http://127.0.0.1:{port}/guard.html?bot=1&key={guard.key}\n", encoding="utf-8")
     keyfile.chmod(0o600)
     print("網銀頁已接上，本機網址寫在 logs/bank_key.txt", flush=True)  # 第 46 輪 DIRECTION 14:2x：開機輸出不印鑰匙也不印網址
+    chart.warm()  # 背景預抓股價、先畫當天的圖，webhook 只讀快取；LINE_CHART=0 不開
     ThreadingHTTPServer(("127.0.0.1", port), handler(secret, api, guard)).serve_forever()
