@@ -613,6 +613,7 @@ function resetToSelect() {
 async function startLife() {
   const runId = ++S.runId;
   $('log').replaceChildren();
+  resetUniverses();
   const stage = $('stage');
   stage.replaceChildren(h('div', 'panel running-stage', '人生快轉中… 以今天的錢計算'));
   for (const year of S.timeline) {
@@ -903,6 +904,31 @@ async function rerunHuanan(btn) {
   }
   if (runId !== S.runId) return;
   renderComparison(S.result, S.huanan);
+  showUniverses(S.result, S.huanan);
+}
+
+// 重開華南配置之後，人生時間軸換成兩個宇宙並排；可以切回只看原本的逐年紀錄
+function showUniverses(a, b) {
+  $('tl2').replaceChildren(renderUniverses(a, b));
+  $('log-tabs').onclick = (e) => {
+    const tab = e.target.closest('[data-view]');
+    if (tab) setLogView(tab.dataset.view);
+  };
+  show($('log-tabs'));
+  setLogView('both');
+}
+
+function setLogView(view) {
+  show($('tl2'), view === 'both');
+  show($('log'), view !== 'both');
+  for (const tab of $('log-tabs').children) tab.classList.toggle('is-on', tab.dataset.view === view);
+}
+
+function resetUniverses() {
+  $('tl2').replaceChildren();
+  show($('tl2'), false);
+  show($('log-tabs'), false);
+  show($('log'));
 }
 
 // ----- comparison panel -----
@@ -969,6 +995,68 @@ function renderComparison(a, b) {
   box.appendChild(h('div', 'fine-print', '以今天的錢計算；報酬與利率為假設，僅供情境模擬，不構成投資建議。'));
   stage.appendChild(box);
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// 兩個宇宙的時間軸並排：同一條命運，差在哪幾年。預設只列關鍵年份，展開看每一年
+const TL2_KEY = /華南|理賠|負債|欠債|斷裂|信貸|借/;
+
+function renderUniverses(a, b) {
+  const wrap = h('div', 'tl2');
+  const rows = (ages) => {
+    const grid = h('div', 'tl2-grid');
+    grid.append(h('div', 'tl2-head'), h('div', 'tl2-head tl2-red', '原本的你'), h('div', 'tl2-head tl2-green', '華南防禦配置'));
+    for (const age of ages) grid.append(...universeRow(age, a, b));
+    return grid;
+  };
+  const ages = [...new Set([...a.logs, ...b.logs].map((l) => l.age))].sort((x, y) => x - y);
+  const isKey = (age) => {
+    const year = S.timeline.find((y) => y.age === age);
+    const card = year && year.cardId ? cardById(year.cardId) : null;
+    if (card && !card.opening) return true;
+    return [a, b].some((r) => {
+      const l = r.logs.find((x) => x.age === age);
+      return l && (l.kind === 'bankrupt' || (l.notes || []).some((n) => TL2_KEY.test(n)));
+    });
+  };
+  const key = ages.filter(isKey);
+  const top = h('details', 'tl2-box');
+  top.open = true;
+  top.appendChild(h('summary', 'tl2-title', `兩個宇宙的時間軸：差在這 ${key.length} 年`));
+  top.appendChild(rows(key));
+  const all = h('details', 'tl2-box tl2-all');
+  all.appendChild(h('summary', 'tl2-more', `看每一年（${ages.length} 年）`));
+  all.appendChild(rows(ages));
+  wrap.append(top, all);
+  return wrap;
+}
+
+function universeRow(age, a, b) {
+  const la = a.logs.find((x) => x.age === age);
+  const lb = b.logs.find((x) => x.age === age);
+  const cells = [h('div', 'tl2-age', `${age} 歲`)];
+  const shared = la && lb && la.text === lb.text && la.kind === lb.kind;
+  if (shared) cells.push(h('div', `tl2-shared tl2-${la.kind}`, la.text));
+  cells.push(universeCell(la, a, 'red', shared), universeCell(lb, b, 'green', shared));
+  return cells;
+}
+
+function universeCell(log, result, tone, shared) {
+  const cell = h('div', `tl2-cell tl2-cell-${tone}`);
+  if (!log) {
+    cell.classList.add('tl2-over');
+    cell.textContent = result.bankrupt ? `這個宇宙在 ${result.endAge} 歲現金流斷裂` : '';
+    return cell;
+  }
+  if (!shared) cell.appendChild(h('div', `tl2-text tl2-${log.kind}`, log.text));
+  for (const n of log.notes || []) {
+    const hn = /華南|理賠/.test(n);
+    const bad = /負債|欠債|斷裂|借/.test(n);
+    cell.appendChild(h('div', `tl2-note${hn ? ' tl2-hn' : ''}${bad ? ' tl2-bad' : ''}`, n));
+  }
+  const i = result.logs.indexOf(log);
+  const snap = result.years[i + 1];
+  if (snap) cell.appendChild(h('div', 'tl2-money', `可動用 ${fm(snap.liquid)}`));
+  return cell;
 }
 
 function gearList() {

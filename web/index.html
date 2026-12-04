@@ -71,7 +71,14 @@
           <div class="panel-label">開局旁白 <span id="narration-source" class="source-tag"></span></div>
           <p id="narration" class="narration"></p>
         </div>
-        <div class="panel-label">人生時間軸</div>
+        <div class="log-head">
+          <div class="panel-label">人生時間軸</div>
+          <div id="log-tabs" class="log-tabs hidden">
+            <button type="button" class="log-tab is-on" data-view="both">兩個宇宙並排</button>
+            <button type="button" class="log-tab" data-view="mine">只看原本</button>
+          </div>
+        </div>
+        <div id="tl2" class="tl2-pane hidden"></div>
         <ol id="log" class="log"></ol>
       </section>
     </div>

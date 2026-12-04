@@ -847,3 +847,46 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 
 /* 時間軸裡揭曉的現實數字（lemonilemon 15:3x 加的，15:37 合併時被蓋掉，補回） */
 .log-fact { opacity: .85; font-style: italic; }
+
+/* 兩個宇宙的時間軸並排（對比區） */
+.tl2 { margin: 6px 0 16px; }
+.tl2-box { border-top: 1px dashed var(--line); padding-top: 10px; }
+.tl2-box + .tl2-box { margin-top: 10px; }
+.tl2-title { font-size: 18px; font-weight: 800; cursor: pointer; margin-bottom: 8px; }
+.tl2-more { color: var(--muted); font-size: 15px; font-weight: 700; cursor: pointer; }
+.tl2-all[open] .tl2-more { margin-bottom: 8px; }
+.tl2-grid { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 0 12px; }
+.tl2-head { font-size: 13px; font-weight: 800; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.tl2-red { color: var(--red); }
+.tl2-green { color: var(--green); }
+.tl2-age { grid-column: 1; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; padding-top: 8px; border-top: 1px solid var(--line); }
+.tl2-head + .tl2-head + .tl2-head + .tl2-age { border-top: none; }
+.tl2-shared { grid-column: 2 / span 2; font-size: 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tl2-head + .tl2-head + .tl2-head + .tl2-age + .tl2-shared { border-top: none; }
+.tl2-cell { grid-column: auto; font-size: 15px; padding: 4px 0 8px; min-width: 0; }
+.tl2-age + .tl2-cell, .tl2-age + .tl2-cell + .tl2-cell { padding-top: 8px; border-top: 1px solid var(--line); }
+.tl2-head + .tl2-head + .tl2-head + .tl2-age + .tl2-cell, .tl2-head + .tl2-head + .tl2-head + .tl2-age + .tl2-cell + .tl2-cell { border-top: none; }
+.tl2-shared + .tl2-cell { grid-column: 2; }
+.tl2-card { font-weight: 700; }
+.tl2-bankrupt { color: var(--red); font-weight: 800; }
+.tl2-text { margin-bottom: 2px; }
+.tl2-note { color: var(--muted); }
+.tl2-note::before { content: "↳ "; }
+.tl2-hn { color: var(--green); font-weight: 700; }
+.tl2-bad { color: var(--red); }
+.tl2-money { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tl2-over { color: var(--muted); font-style: italic; }
+@media (max-width: 800px) {
+  .tl2-grid { grid-template-columns: 40px 1fr 1fr; gap: 0 8px; }
+  .tl2-cell, .tl2-shared { font-size: 14px; }
+}
+
+/* 人生時間軸的分頁：重開華南配置後才出現 */
+.log-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.log-head .panel-label { margin-bottom: 0; }
+.log-tabs { display: flex; gap: 2px; background: var(--card2); border-radius: 999px; padding: 3px; }
+.log-tab { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.log-tab.is-on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(61, 53, 48, .15); }
+.tl2-pane { flex: 1; min-height: 0; overflow-y: auto; }
+.tl2-pane .tl2 { margin-top: 0; }
+.tl2-pane .tl2-box:first-child { border-top: none; padding-top: 0; }
