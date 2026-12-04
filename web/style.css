@@ -714,7 +714,7 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
   .narration.expanded, .diagnosis.expanded { display: block; -webkit-line-clamp: unset; }
   .narration:not(.expanded)::after, .diagnosis:not(.expanded)::after { content: none; }
-  .narration-panel .panel-label::after, .result-pane .panel-label::after { content: "　點文字展開"; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .narration-panel .panel-label::after, .result-pane .panel-label:has(+ .diagnosis)::after { content: "　點文字展開"; font-weight: 400; color: var(--muted); font-size: 11px; }
   .narration::first-letter { font-size: 1em; color: inherit; }
 
   .log { max-height: 240px; }
@@ -781,7 +781,8 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 .card-refs { margin-top: 6px; font-size: 12px; opacity: .85; }
 .card-ref { margin: 2px 0; }
 .ref-src { color: inherit; text-decoration: underline; }
-.refs-open { position: fixed; left: 10px; bottom: 6px; z-index: 60; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(138, 127, 117, .45); background: transparent; color: inherit; cursor: pointer; }
+.refs-open { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 999px; border: 1.5px dashed var(--line-strong); background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.refs-open:hover { color: var(--ink); background: var(--card2); }
 .refs-modal { max-width: 720px; text-align: left; }
 .refs-list { max-height: 58vh; overflow: auto; padding-left: 18px; font-size: 13px; }
 .ref-item { margin: 6px 0; }
@@ -798,4 +799,48 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 @media (max-width: 800px) {
   .card-options:has(.option:nth-child(3)) { grid-template-columns: 1fr; }
   .card-options .option { transform: none; }
+}
+
+/* ---------- 合併後新元件的手帳樣式 ---------- */
+/* 自訂人設：還沒選時是一張空白的虛線頁 */
+.persona-card.persona-custom:not(.selected) { border: 2px dashed var(--line-strong); background: transparent; box-shadow: none; }
+.persona-card.persona-custom:not(.selected)::before { opacity: .5; }
+.custom-form { border-radius: 6px; }
+.custom-field input, .custom-field select, .setting select { border: 1.5px solid var(--line-strong); background: var(--card); }
+.custom-field input:focus, .custom-field select:focus, .setting select:focus { outline: 3px solid var(--highlight); border-color: var(--ink); }
+
+/* 同齡同城比較：中性的資訊，不是警告，用藍色索引貼 */
+.hud .peers { border-top: 0; margin-top: 8px; padding-top: 0; }
+.peers:empty { display: none; }
+.chip-peer { color: var(--ink); background: var(--sky); border-color: transparent; font-weight: 600; }
+.chip-peer .chip-icon { color: var(--muted); }
+
+/* 成就徽章：像貼紙，一律用墨水色，不分好壞 */
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.chip-badge { color: var(--ink); background: var(--note-a); border: 1.5px solid var(--ink); border-radius: var(--wobble2); box-shadow: 2px 2px 0 var(--ink); font-size: 14px; }
+.chip-badge:nth-child(3n+2) { background: var(--note-b); }
+.chip-badge:nth-child(3n) { background: var(--sage); }
+
+/* 抉擇結果下方的資料出處 */
+.card-refs { color: var(--muted); }
+.ref-src { color: var(--muted); }
+.refs-list li::marker { color: var(--brand); }
+
+/* 三個以上選項時卡片放寬，便利貼才不會擠成窄條 */
+.life-card:has(.option:nth-child(3)) { width: min(900px, 100%); }
+.compare-odds { color: var(--ink); font-size: 16px; line-height: 1.7; margin: 4px 0 6px; }
+
+@media (max-width: 800px) {
+  .custom-form { grid-template-columns: 1fr; gap: 10px; padding: 16px; margin-top: 16px; }
+  .life-settings { margin-top: 18px; justify-content: stretch; }
+  .setting { flex: 1 1 100%; }
+  .setting select { min-width: 0; width: 100%; }
+  .setting-hint { padding: 0; }
+  .refs-open { font-size: 12px; padding: 2px 8px; margin-left: 6px; }
+  .brand { gap: 8px; }
+  .brand-zh { font-size: 16px; letter-spacing: 1px; white-space: nowrap; }
+  .topbar { gap: 8px; }
+  .speed-ctl button { padding: 3px 6px; white-space: nowrap; }
+  .compare-odds { font-size: 14px; }
+  .chip-badge { font-size: 13px; }
 }
