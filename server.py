@@ -1,4 +1,4 @@
-"""《財務平行宇宙》本機伺服器：靜態檔（web/）加兩個 LLM API。
+"""《財務平行宇宙》本機伺服器：靜態檔（web/）加三個 LLM API（旁白、診斷書、日常事件文案）。
 
   python3 server.py                 有快取讀快取，沒有就叫 Bedrock
   LIFE_OFFLINE=1 python3 server.py  只讀 cache/llm/ 的快取
@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)  # 讓 python3 -I server.py 也找得到 life
 
 from life import story  # noqa: E402
 
-ROUTES = {"/api/narration": "narration", "/api/diagnosis": "diagnosis"}
+ROUTES = {"/api/narration": "narration", "/api/diagnosis": "diagnosis", "/api/events": "events"}
 MAX_BODY = 64 * 1024
 
 
@@ -66,6 +66,9 @@ def make_handler(web_dir, model=None, offline=False, cache_dir=None):
             except (ValueError, UnicodeDecodeError):
                 return self._send(400, {"error": "bad json"})
             try:
+                if kind == "events":
+                    items, source = story.generate_events(data, model=model, offline=offline, cache_dir=cache_dir)
+                    return self._send(200, {"items": items, "source": source})
                 text, source = story.generate(kind, data, model=model, offline=offline, cache_dir=cache_dir)
             except story.StoryError as e:
                 return self._send(503, {"error": str(e)})

@@ -72,3 +72,43 @@ def test_model_failure(tmp_path):
     with pytest.raises(story.StoryError):
         story.generate("diagnosis", DIAG, model=boom, cache_dir=str(tmp_path))
     assert os.listdir(tmp_path) == []
+
+
+EVENTS = {"persona": "24 歲台北租屋軟體工程師", "city": "臺北市", "evil": 1,
+          "years": [{"age": 25, "base": "颱風假在家追劇", "effect": "快樂 +6", "x": 1},
+                    {"age": 26, "base": "手機摔碎", "effect": "現金 −2.8 萬"}, {"age": "27"}, "junk"]}
+
+
+def test_events_sanitize_and_prompt():
+    c = story.sanitize_events(EVENTS)
+    assert "evil" not in c and [y["age"] for y in c["years"]] == [25, 26]
+    assert "x" not in c["years"][0]
+    p = story.build_events_prompt(c)
+    assert "25 歲｜颱風假在家追劇｜快樂 +6" in p and "−2.8 萬" in p
+    with pytest.raises(story.StoryError):
+        story.sanitize_events({"years": []})
+
+
+def test_events_parse_drops_numbers_unknown_ages_and_long_lines():
+    out = '好的：\n```json\n[{"age": 25, "text": "颱風假睡到中午，主管的LINE已讀不回。"},' \
+          '{"age": 26, "text": "手機摔碎花了 28000"}, {"age": 99, "text": "不該出現的年紀"},' \
+          '{"age": 26, "text": "' + "長" * 40 + '"}]\n```'
+    assert story.parse_events(out, {25, 26}) == [{"age": 25, "text": "颱風假睡到中午，主管的LINE已讀不回"}]
+    assert story.parse_events("not json", {25}) == []
+
+
+def test_events_cache_and_offline(tmp_path):
+    calls = []
+
+    def fake(system, prompt, max_tokens):
+        calls.append(prompt)
+        return '[{"age": 25, "text": "颱風假睡到中午"}, {"age": 26, "text": "手機摔得比心還碎"}]'
+
+    items, src = story.generate_events(EVENTS, model=fake, cache_dir=str(tmp_path), model_name="m")
+    assert src == "bedrock" and len(items) == 2
+    items2, src2 = story.generate_events(EVENTS, model=fake, offline=True, cache_dir=str(tmp_path), model_name="m")
+    assert src2 == "cache" and items2 == items and len(calls) == 1
+    with pytest.raises(story.StoryError):
+        story.generate_events(dict(EVENTS, persona="別人"), offline=True, cache_dir=str(tmp_path), model_name="m")
+    with pytest.raises(story.StoryError):
+        story.generate_events(EVENTS, model=lambda *a, **k: "[]", cache_dir=str(tmp_path / "x"), model_name="m")
