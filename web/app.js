@@ -683,7 +683,7 @@ function askCard(year, runId) {
     card.options.forEach((opt, i) => {
       const b = h('button', `btn option option-${i}`);
       b.type = 'button';
-      b.appendChild(h('span', 'option-key', String.fromCharCode(65 + i)));  // A、B、C，三選一的卡也標得對
+      b.appendChild(h('span', 'option-key', String.fromCharCode(65 + i)));  // A、B、C、D…，選項幾個都標得對
       b.appendChild(h('span', 'option-label', opt.label));
       b.addEventListener('click', () => resolve(runId === S.runId ? i : null), { once: true });
       opts.appendChild(b);

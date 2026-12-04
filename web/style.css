@@ -787,11 +787,15 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 .ref-item { margin: 6px 0; }
 .ref-title { font-weight: 700; }
 
-/* 三選一的卡：第三張便條紙和三欄排版；手機照舊一欄 */
-.option-2 { background: #e6f1de; }
-.card-options:has(.option-2) { grid-template-columns: repeat(3, 1fr); }
-@media (min-width: 801px) { .option-2 { transform: rotate(-1deg); } }
+/* 選項不只兩個時：便條紙顏色照順序三色循環（第 1、4 個同色，以此類推）；
+   3、5、6 個排三欄，4 個排 2×2；手機一律一欄 */
+.card-options .option:nth-child(3n+1) { background: var(--note-a); }
+.card-options .option:nth-child(3n+2) { background: var(--note-b); }
+.card-options .option:nth-child(3n) { background: #e6f1de; }
+.card-options:has(.option:nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+.card-options:has(.option:nth-child(4)):not(:has(.option:nth-child(5))) { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 801px) { .card-options .option:nth-child(3n) { transform: rotate(-1deg); } }
 @media (max-width: 800px) {
-  .card-options:has(.option-2) { grid-template-columns: 1fr; }
-  .option-2 { transform: none; }
+  .card-options:has(.option:nth-child(3)) { grid-template-columns: 1fr; }
+  .card-options .option { transform: none; }
 }
