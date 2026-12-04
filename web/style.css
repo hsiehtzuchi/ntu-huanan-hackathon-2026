@@ -465,9 +465,40 @@ body {
 .log-note::before { content: "✎ "; }
 
 /* 儀表：資產用螢光筆標起來，其他維持安靜 */
-.stat + .stat { border-left: 1.5px dashed var(--line); }
-.stat-liquid .stat-value { display: inline; padding: 0 4px; background: linear-gradient(transparent 58%, var(--highlight) 58%); }
-.hud:has(.status[data-universe="green"]) .stat-liquid .stat-value { background: linear-gradient(transparent 58%, var(--sage) 58%); }
+/* 儀表：資產是一張貼上去的便利貼，其他四項是旁邊的手寫小字 */
+.hud { padding: 18px 20px 14px; }
+.status { grid-template-columns: minmax(230px, 1.15fr) 1fr 1fr; grid-template-rows: auto auto; gap: 4px 22px; align-items: center; }
+.stat, .stat + .stat { border: 0; border-radius: 0; padding: 6px 2px; }
+.stat-age { grid-column: 2; grid-row: 1; }
+.stat-monthlyFlow { grid-column: 3; grid-row: 1; }
+.stat-happiness { grid-column: 2; grid-row: 2; }
+.stat-health { grid-column: 3; grid-row: 2; }
+.stat:not(.stat-liquid) { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1.5px dotted var(--line-strong); }
+.stat:not(.stat-liquid) .stat-label { font-size: 14px; }
+.stat:not(.stat-liquid) .stat-value { font-size: 22px; }
+.stat:not(.stat-liquid) .bar { display: none; }
+/* 沒有進度條了，用數字顏色提示好壞 */
+.stat:has(.bar-fill[data-tone="bad"]) .stat-value { color: var(--red); }
+.stat:has(.bar-fill[data-tone="warn"]) .stat-value { color: var(--warn); }
+.stat-liquid {
+  grid-column: 1; grid-row: 1 / span 2; position: relative;
+  background: var(--note-a); border-radius: 2px 2px 18px 2px !important; padding: 18px 18px 14px !important;
+  transform: rotate(-1.5deg); box-shadow: 2px 5px 12px rgba(61, 53, 48, .13);
+  transition: background .4s;
+}
+.stat-liquid::before { /* 紙膠帶 */
+  content: ""; position: absolute; top: -9px; left: 50%; width: 70px; height: 18px; transform: translateX(-50%) rotate(2deg);
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.45) 0 5px, transparent 5px 10px), var(--peach); opacity: .9;
+}
+.stat-liquid .stat-label { color: var(--ink); opacity: .7; }
+.stat-liquid .stat-value { font-size: 36px; }
+.stat-liquid .bar { background: rgba(255, 255, 255, .7); height: 7px; }
+.hud:has(.status[data-universe="green"]) .stat-liquid { background: var(--sage); }
+/* 便利貼本身有底色，閃爍改用外框，不然底色會被動畫蓋掉 */
+.stat-liquid.flash-up { animation: noteUp .6s ease-out; }
+.stat-liquid.flash-down { animation: noteDown .6s ease-out; }
+@keyframes noteUp { 0% { box-shadow: 0 0 0 4px var(--green), 2px 5px 12px rgba(61,53,48,.13); } 100% { box-shadow: 2px 5px 12px rgba(61,53,48,.13); } }
+@keyframes noteDown { 0% { box-shadow: 0 0 0 4px var(--red), 2px 5px 12px rgba(61,53,48,.13); } 100% { box-shadow: 2px 5px 12px rgba(61,53,48,.13); } }
 .chip { background: var(--card); border: 1.5px solid currentColor; border-radius: var(--wobble); }
 .chip-ok { background: var(--green-dim); }
 
@@ -554,7 +585,8 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 /* ---------- mid widths ---------- */
 @media (max-width: 1279px) {
   #screen-game { grid-template-columns: 1fr 1.3fr; }
-  .stat-value { font-size: 22px; }
+  .stat-liquid .stat-value { font-size: 30px; }
+  .stat:not(.stat-liquid) .stat-value { font-size: 19px; }
 }
 
 /* ---------- mobile：不是把桌機縮小，而是重排成一條直向動線 ----------
@@ -612,19 +644,18 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 
   /* 精簡儀表：第一行資產＋年齡，第二行三個小數字；捲動時固定在頂端 */
   .hud { position: sticky; top: 0; z-index: 15; margin: 0 -12px; padding: 8px 6px 8px; border-radius: 0 0 14px 14px; }
-  .status { grid-template-columns: repeat(6, 1fr); row-gap: 6px; }
-  .stat, .stat + .stat { padding: 2px 8px 4px; }
-  .stat-liquid, .stat-monthlyFlow { border-left: 0 !important; }
-  .stat-age { border-left: 1.5px dashed var(--line); }
-  .stat-liquid { grid-column: 1 / span 4; order: -1; }
-  .stat-age { grid-column: 5 / span 2; }
-  .stat-monthlyFlow, .stat-happiness, .stat-health { grid-column: span 2; }
-  .stat-label { font-size: 11px; }
+  .hud { padding: 12px 14px 8px; }
+  .status { grid-template-columns: 1.1fr 1fr; grid-template-rows: repeat(4, auto); gap: 0 16px; }
+  .stat-liquid { grid-column: 1; grid-row: 1 / span 4; padding: 14px 12px 10px !important; }
+  .stat-age, .stat-monthlyFlow, .stat-happiness, .stat-health { grid-column: 2; }
+  .stat-age { grid-row: 1; } .stat-monthlyFlow { grid-row: 2; } .stat-happiness { grid-row: 3; } .stat-health { grid-row: 4; }
+  .stat:not(.stat-liquid) { padding: 3px 0; }
+  .stat:not(.stat-liquid) .stat-label { font-size: 12px; }
+  .stat:not(.stat-liquid) .stat-value { font-size: 16px; }
+  .stat-liquid .stat-label { font-size: 12px; }
   .stat-sub { display: none; }
-  .stat-value { font-size: 17px; }
-  .stat-liquid .stat-value, .stat-age .stat-value { font-size: 24px; }
-  .bar { height: 5px; margin-top: 3px; border-width: 1px; }
-  .stat-age .bar { display: none; }
+  .stat-liquid .stat-value { font-size: 26px; }
+  .stat-liquid .bar { height: 6px; }
 
   /* Debuff／裝備：單行橫向滑動，不佔高度 */
   .debuffs { flex-wrap: nowrap; overflow-x: auto; margin: 8px 0 0; padding: 8px 8px 0; scrollbar-width: none; }
@@ -718,5 +749,5 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 /* result phase: give the comparison panel room */
 @media (min-width: 801px) {
   .phase-result .chart { height: 250px; }
-  .phase-result .status .stat-value { font-size: 24px; }
+  .phase-result .stat-liquid .stat-value { font-size: 30px; }
 }
