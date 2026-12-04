@@ -132,3 +132,11 @@ html[data-tone="dark"] .nav :focus-visible, .ground-inverse :focus-visible, html
 html[data-light="red"] [data-fx="shield"] { color: var(--red); }
 html[data-light="yellow"] [data-fx="shield"] { color: var(--yellow); }
 html[data-light="green"] [data-fx="shield"] { color: var(--green); }
+/* Safari 縮到 50% 時視窗等於 1600 以上高，每屏照 100svh 會拉成一大片空白：視窗特別高時每屏最高 1000px */
+@media (min-height: 1101px) {
+  main > :is(section, .section), footer.closing { max-height: calc(var(--h, 1) * 1000px); }
+}
+/* 320 寬的手機：鍵上的字可以換行，撥打華南客服那顆才不會撐出畫面 */
+@media (max-width: 359px) {
+  .btn { white-space: normal; height: auto; min-height: 48px; padding-block: var(--s-2); line-height: 1.3; text-align: center; }
+}
