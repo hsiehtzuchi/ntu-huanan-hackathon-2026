@@ -61,7 +61,7 @@ OLD_TESTS=1 uv run --no-project --with-requirements requirements.txt python -m p
 
 隊友 mtmatt、Hyper、lemonilemon 在 claude/life-sim 做的財務人生模擬器，和上面的詐騙健檢並存，互不影響。
 
-2026 臺大×華南金融科技黑客松，賽道三 Open Finance × AI。財務人生模擬器：匯入（示範是模擬的）跨行帳戶建角，40 年人生快轉，5 張關鍵卡二選一，結算後用同一套命運、套用華南防禦配置重開一次，紅線綠線疊在一起比。企劃見 `docs/企劃書.md`，工程合約見 `docs/SPEC.md`。
+2026 臺大×華南金融科技黑客松，賽道三 Open Finance × AI。財務人生模擬器：匯入（示範是模擬的）跨行帳戶建角，40 年人生快轉，5 張關鍵卡二選一，結算後用同一套命運、套用華南理財配置重開一次，紅線綠線疊在一起比。企劃見 `docs/企劃書.md`，工程合約見 `docs/SPEC.md`。
 
 ### 怎麼跑
 

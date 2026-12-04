@@ -70,7 +70,7 @@
       "autoDiscipline": false
     },
     "huanan": {
-      "name": "華南防禦配置",
+      "name": "華南理財配置",
       "cashRate": "sny",
       "autoInvest": 8000,
       "emergencyMonths": 6,

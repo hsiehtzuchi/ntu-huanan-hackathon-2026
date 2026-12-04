@@ -909,7 +909,7 @@ function renderRerunStage() {
   const stage = $('stage');
   stage.replaceChildren();
   const box = h('div', 'panel rerun-stage');
-  const btn = h('button', 'btn btn-green btn-huge', '保留同一套命運，套用華南防禦配置重開這一生');
+  const btn = h('button', 'btn btn-green btn-huge', '保留同一套命運，套用華南理財配置重開這一生');
   btn.type = 'button';
   btn.id = 'btn-rerun';
   btn.addEventListener('click', () => rerunHuanan(btn), { once: true });
@@ -1065,7 +1065,7 @@ function compareFi(a, b) {
   }
   if (a.fiAge == null && b.fiAge != null) return `原本到 65 歲都達不到，華南配置 ${b.fiAge} 歲達成`;
   if (a.fiAge != null && b.fiAge == null) return `原本 ${a.fiAge} 歲達成；華南配置未達成`;
-  if (a.bankrupt || b.bankrupt) return b.bankrupt ? '兩個宇宙都沒撐到退休目標：這套命運連防禦配置都很吃力' : `原本 ${a.endAge} 歲斷裂；華南配置 65 歲缺口 ${fm(b.gap)}`;
+  if (a.bankrupt || b.bankrupt) return b.bankrupt ? '兩個宇宙都沒撐到退休目標：這套命運連華南理財配置都很吃力' : `原本 ${a.endAge} 歲斷裂；華南配置 65 歲缺口 ${fm(b.gap)}`;
   return `兩邊都還沒達標，但缺口從 ${fm(a.gap)} 縮小到 ${fm(b.gap)}`;
 }
 
@@ -1084,7 +1084,7 @@ function renderComparison(a, b) {
   box.appendChild(h('div', 'compare-headline', compareHeadline(a, b)));
   box.appendChild(h('div', 'compare-fi', compareFi(a, b)));
   const grades = h('div', 'cmp-grades');
-  grades.append(gradeChip('原本的你', a, 'red'), h('div', 'cmp-arrow', '→'), gradeChip('華南防禦配置', b, 'green'));
+  grades.append(gradeChip('原本的你', a, 'red'), h('div', 'cmp-arrow', '→'), gradeChip('華南理財配置', b, 'green'));
   box.appendChild(grades);
   // 回答「這條命運是不是挑過的」：同樣的人生選擇放進 1,000 條命運；先畫完畫面再算，大約一秒
   const odds = h('div', 'compare-odds', '正在把同樣的選擇放進 1,000 條命運…');
@@ -1097,7 +1097,7 @@ function renderComparison(a, b) {
     S.chart.setBands('green', o.bands.huanan);
     show($('lg-band'));
   }, 50);
-  box.appendChild(h('div', 'panel-label', '華南防禦配置裝備'));
+  box.appendChild(h('div', 'panel-label', '華南理財配置裝備'));
   box.appendChild(gearList());
   const row = h('div', 'btn-row');
   const cta = h('button', 'btn btn-green btn-big', '把這套配置放進你的帳戶');
@@ -1131,7 +1131,7 @@ function renderUniverses(a, b) {
   const logAt = (r, age) => r.logs.find((x) => x.age === age);
   const rows = (ages) => {
     const grid = h('div', 'tl2-grid');
-    grid.append(h('div', 'tl2-head'), h('div', 'tl2-head tl2-red', '原本的你'), h('div', 'tl2-head tl2-green', '華南防禦配置'));
+    grid.append(h('div', 'tl2-head'), h('div', 'tl2-head tl2-red', '原本的你'), h('div', 'tl2-head tl2-green', '華南理財配置'));
     for (const age of ages) grid.append(...universeRow(age, a, b));
     return grid;
   };
