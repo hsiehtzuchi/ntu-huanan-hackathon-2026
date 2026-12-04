@@ -120,3 +120,13 @@ def test_green_called_has_no_cat():
     g = bot.Guard(group_mode=True)
     g.base = "https://bot.example"
     assert all(m["type"] == "text" for _, p in run([text("說明")], g).sent for m in p["messages"])
+
+
+
+def test_line_redelivery_same_event_replies_once():
+    """12/04 使用者：同一則訊息發了兩次。LINE 重送同一個 webhookEventId 只回一次。"""
+    e = text("我上個月獲利200%") | {"webhookEventId": "01HTESTDUP"}
+    api = bot.Api(token=None)
+    bot.handle({"events": [e]}, api, lambda: NOW, bot.Guard(group_mode=True))
+    bot.handle({"events": [e | {"deliveryContext": {"isRedelivery": True}}]}, api, lambda: NOW + 62, bot.Guard(group_mode=True))
+    assert len(api.sent) == 1

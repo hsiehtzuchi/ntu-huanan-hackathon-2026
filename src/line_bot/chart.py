@@ -1,17 +1,19 @@
 """LINE 裡看得到的線圖：報酬誇大、提到台股、假對帳單紅燈各一張 PNG。
 
 圖只放記憶體 30 分鐘，由機器人出 GET /chart/<亂數>.png；guard.base 空的時候不送圖。
-抓價只送股票代號給證交所 STOCK_DAY 和 Yahoo chart，不送訊息原文；3 秒逾時，抓不到就只回文字。
-LINE_CHART=0 全關，測試用，免得連網。
+抓價只送股票代號給證交所 STOCK_DAY 和 Yahoo chart，不送訊息原文。webhook 只讀快取不連網（12/04 審查：
+同步抓最多卡近 9 秒、拖住 handler 的 lock）；快取沒有就這次只回文字、背景去抓，下一則就有。開機 warm() 背景預抓、
+每 10 分鐘更新，當天的圖也先畫好；抓壞了舊資料照用。LINE_CHART=0 全關，測試用，免得連網。
 """
 import glob
 import io
 import os
 import re
 import secrets
+import threading
 import time
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, time as clock, timedelta
 from pathlib import Path
 
 from statement_check import URL, _num
@@ -26,30 +28,48 @@ STOCK_RE = re.compile("|".join([*(re.escape(n) for n in STOCKS.values()), r"(?<!
 BY_NAME = {n: c for c, n in STOCKS.items()}
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{code}.TW?range=1y&interval=1d"
 PERIODS = {"一天": 250, "一週": 52, "一個月": 12}  # 跟 bot.CLAIM_K 同一套
-PNG, _cache, _said = {}, {}, {}  # 亂數 → (時間, 圖)；網址 → (時間, 資料)；(群組, 代號) → 上次回的時間
+PNG, _cache, _said, _tok = {}, {}, {}, {}  # 亂數 → (過期時間, 圖)；網址 → (時間, 資料)；(群組, 代號) → 上次回的時間；當天圖 → 亂數
+_busy, _lock, _ink = set(), threading.Lock(), threading.RLock()  # 正在抓的網址；pyplot 不能兩條執行緒同時畫
 QUOTE = "證交所 {d} 收盤：{s} {c} 元，當天最高 {h}、最低 {lo}。只是查價，不是買賣建議。"
 FONTS = [*glob.glob("/System/Library/AssetsV2/*/*/AssetData/PingFang.ttc"), "/System/Library/Fonts/STHeiti Medium.ttc",
          "/System/Library/Fonts/Hiragino Sans GB.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"]
 
 
+def _fetch(url):
+    """抓一次寫進快取，同一個網址同時只抓一次；抓壞了快取裡的舊資料留著。"""
+    with _lock:
+        if url in _busy:
+            return
+        _busy.add(url)
+    try:
+        import json
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=WAIT) as r:
+            _cache[url] = (time.time(), json.load(r))
+    except Exception:  # noqa: BLE001 逾時、斷線、壞 JSON 都等下一輪
+        pass
+    finally:
+        with _lock:
+            _busy.discard(url)
+
+
 def _json(url, ttl):
-    """3 秒逾時、記憶體快取；壞了丟例外給呼叫的人。"""
+    """只讀快取，不在回覆路上連網；過期或沒有就丟背景去抓。沒有資料回 None，過期的照回舊的。"""
     hit = _cache.get(url)
-    if hit and time.time() - hit[0] < ttl:
-        return hit[1]
-    import json
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=WAIT) as r:
-        data = json.load(r)
-    _cache[url] = (time.time(), data)
-    return data
+    if not hit or time.time() - hit[0] >= ttl:
+        threading.Thread(target=_fetch, args=(url,), daemon=True).start()
+    return hit and hit[1]
+
+
+def _urls(code, t):
+    return [URL.format(ym=f"{y}{m:02d}", code=code) for y, m in ((t.year - (t.month == 1), t.month - 1 or 12), (t.year, t.month))]
 
 
 def daily(code, today=None):
     """證交所這個月和上個月的日行情，回 [(日期, 高, 低, 收)]，舊到新。"""
-    t = today or date.today()
-    out = []
-    for y, m in ((t.year - (t.month == 1), t.month - 1 or 12), (t.year, t.month)):
-        raw = _json(URL.format(ym=f"{y}{m:02d}", code=code), 600)
+    raws, out = [_json(u, 600) for u in _urls(code, today or date.today())], []  # 兩個月都先丟去抓，下一則才齊
+    if None in raws:
+        raise KeyError("還沒抓到")
+    for raw in raws:
         for row in raw.get("data") or [] if raw.get("stat") == "OK" else []:
             ry, rm, rd = (int(x) for x in row[0].split("/"))
             try:
@@ -61,7 +81,7 @@ def daily(code, today=None):
 
 def year_0050():
     """Yahoo 的 0050 過去一年日收盤，回 [(日期, 收)]。"""
-    r = _json(YAHOO.format(code="0050"), 6 * 3600)["chart"]["result"][0]
+    r = (_json(YAHOO.format(code="0050"), 6 * 3600) or {})["chart"]["result"][0]
     return [(datetime.fromtimestamp(s).date(), c) for s, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c]
 
 
@@ -147,16 +167,69 @@ def range_png(trades):
     return _png(fig, plt)
 
 
-def keep(png, base, now):
-    """存起來回 LINE 圖片訊息；沒有對外網址或沒圖回 None。"""
-    if not (png and base):
-        return None
-    for k in [k for k, v in PNG.items() if now - v[0] > TTL]:
+def _put(png, now, until):
+    for k in [k for k, v in PNG.items() if now >= v[0]]:
         del PNG[k]
+    for k in [k for k, t in _tok.items() if t not in PNG]:
+        del _tok[k]
     tok = secrets.token_urlsafe(16)
-    PNG[tok] = (now, png)
+    PNG[tok] = (until, png)
+    return tok
+
+
+def _msg(tok, base):
+    if not (tok and base):
+        return None
     url = f"{base}/chart/{tok}.png"
     return {"type": "image", "originalContentUrl": url, "previewImageUrl": url}
+
+
+def keep(png, base, now):
+    """存起來回 LINE 圖片訊息，30 分鐘過期；沒有對外網址或沒圖回 None。"""
+    with _ink:
+        return _msg(_put(png, now, now + TTL), base) if png and base else None
+
+
+def art(key, draw, now):
+    """當天的圖只畫一次：同一個 key 回同一個亂數（同一張圖、同一個網址），隔天零點才失效；畫不出來回 None。"""
+    with _ink:
+        tok = _tok.get(key)
+        if tok not in PNG or now >= PNG[tok][0]:
+            png = draw()
+            # ponytail: 本機時區的零點；key 裡有最後交易日，新資料進來本來就換一張
+            tok = _tok[key] = _put(png, now, datetime.combine(date.fromtimestamp(now) + timedelta(1), clock()).timestamp()) if png else None
+        return tok
+
+
+def _quote_art(code, rows, now):
+    return art(("q", code, rows[-1][0]), lambda: quote_png(code, rows[-23:]), now)
+
+
+def _round(gap):
+    for url in [*(u for c in STOCKS for u in _urls(c, date.today())), YAHOO.format(code="0050")]:
+        _fetch(url)
+        time.sleep(gap)
+    for c in STOCKS:
+        try:
+            rows = daily(c)
+            if rows:
+                _quote_art(c, rows, time.time())
+        except Exception:  # noqa: BLE001 抓不到、畫不出來都等下一輪
+            pass
+
+
+def warm(gap=0.3, every=600):
+    """開機背景預抓 STOCKS 每檔的日行情和 0050 一年，每次之間隔 gap 秒，順便畫好當天的圖；之後每 every 秒重來。"""
+    if os.environ.get("LINE_CHART") == "0":
+        return None
+
+    def loop():
+        while True:
+            _round(gap)
+            time.sleep(every)
+    t = threading.Thread(target=loop, daemon=True, name="chart-warm")
+    t.start()
+    return t
 
 
 def get(path):
@@ -181,7 +254,7 @@ def quote(text, target, group, base, now):
     _said[(target, code)] = now
     d, h, lo, c = rows[-1]
     out = [{"type": "text", "text": QUOTE.format(d=day(d.isoformat()), s=f"{code} {STOCKS[code]}", c=fmt(c), h=fmt(h), lo=fmt(lo))}]
-    return out + [x for x in [keep(quote_png(code, rows[-23:]), base, now)] if x]
+    return out + [x for x in [_msg(base and _quote_art(code, rows, now), base)] if x]
 
 
 def extras(text, claim, case, target, group, base, now):
@@ -191,9 +264,11 @@ def extras(text, claim, case, target, group, base, now):
     out = []
     try:
         if case and case.get("light") == "red" and case.get("trades"):
-            out.append(keep(range_png(case["trades"]), base, now))
+            with _ink:  # 背景 warm 也在畫，pyplot 一次一張
+                out.append(keep(range_png(case["trades"]), base, now))
         if claim and base:
-            out.append(keep(claim_png(claim, year_0050()), base, now))
+            real = year_0050()
+            out.append(_msg(real and art(("c", claim, real[-1][0]), lambda: claim_png(claim, real), now), base))
         out += quote(text, target, group, base, now) if text else []
     except Exception:  # noqa: BLE001 抓不到、資料怪、畫圖套件壞了都不附圖，警告文字照回（12/04 審查第 3 條）
         pass

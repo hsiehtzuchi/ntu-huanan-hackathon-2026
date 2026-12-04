@@ -775,9 +775,22 @@ def on_leave(e, api, guard):
     log.info("event=leave light=red")
 
 
+_seen = {}  # webhookEventId，只放記憶體；LINE 重送同一事件時認得出來
+
+
 def handle(body, api, clock=None, guard=None):
     clock, guard = clock or now, guard or Guard()  # 測試傳固定時間
     for e in body.get("events", []):
+        eid = e.get("webhookEventId")
+        if eid in _seen:  # 12/04 使用者：同一則訊息發了兩次。LINE 沒準時等到 200 會約一分鐘後重送同一事件，權杖過期就變推播再發一次
+            log.info("event=%s dup=1", e.get("type"))
+            continue
+        if eid:
+            _seen[eid] = 1
+            while len(_seen) > 2000:
+                _seen.pop(next(iter(_seen)))
+        if (e.get("deliveryContext") or {}).get("isRedelivery"):
+            log.info("event=%s redelivery=1", e.get("type"))  # 沒看過的重送照處理（第一次可能剛好在重開）
         try:
             on_event(e, api, clock, guard)
         except Exception as err:  # 一則壞掉不拖垮整批；只記錯誤種類，不記內容
@@ -1098,4 +1111,5 @@ if __name__ == "__main__":
     keyfile.write_text(f"http://127.0.0.1:{port}/guard.html?bot=1&key={guard.key}\n", encoding="utf-8")
     keyfile.chmod(0o600)
     print("網銀頁已接上，本機網址寫在 logs/bank_key.txt", flush=True)  # 第 46 輪 DIRECTION 14:2x：開機輸出不印鑰匙也不印網址
+    chart.warm()  # 背景預抓股價、先畫當天的圖，webhook 只讀快取；LINE_CHART=0 不開
     ThreadingHTTPServer(("127.0.0.1", port), handler(secret, api, guard)).serve_forever()

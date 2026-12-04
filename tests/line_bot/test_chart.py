@@ -115,3 +115,104 @@ def test_plot_import_failure_keeps_text(monkeypatch):
     assert chart.extras("台積電", None, {"light": "red", "trades": [{"ok": False, "price": 1, "low": 2, "high": 3,
                                                                   "date": "2026-11-05", "code": "2330", "side": "buy"}]},
                         "C1", True, "https://b.example", 0.0) == []
+
+
+# 12/04 審查：webhook 只讀快取不連網，背景抓；同一網址同時只抓一次；過期抓壞用舊的；當天的圖只畫一次
+TWSE = {"stat": "OK", "data": [["115/12/01", "", "", "", "1,010", "990", "1,000"], ["115/12/02", "", "", "", "1,020", "995", "1,015"]]}
+
+
+@pytest.fixture
+def net(monkeypatch):
+    """假 urlopen：記下每次呼叫，gate 沒開就一直等，模擬證交所很慢。"""
+    import json
+    import threading
+    monkeypatch.delenv("LINE_CHART", raising=False)
+    for d in (chart._cache, chart._said, chart._tok, chart._busy):
+        d.clear()
+    calls, gate = [], threading.Event()
+    box = {"fail": False}
+
+    def fake(req, timeout=None):
+        calls.append(req.full_url)
+        assert gate.wait(5)
+        if box["fail"]:
+            raise OSError("timeout")
+        return io.BytesIO(json.dumps(TWSE).encode())
+    monkeypatch.setattr(chart.urllib.request, "urlopen", fake)
+    return calls, gate, box
+
+
+def settle(calls, n):
+    import time
+    end = time.time() + 5
+    while (len(calls) < n or chart._busy) and time.time() < end:
+        time.sleep(.01)
+    assert len(calls) >= n and not chart._busy
+
+
+def test_cold_cache_returns_now_then_background_fills(net):
+    import time
+    calls, gate, _ = net
+    t0 = time.time()
+    assert chart.quote("台積電", "U1", False, "", NOW) == []  # 快取空：立刻回，不等網路
+    assert time.time() - t0 < .5 and all(u not in chart._cache for u in calls)
+    gate.set()
+    settle(calls, 2)
+    (msg,) = chart.quote("台積電", "U1", False, "", NOW)
+    assert "1,015" in msg["text"] and "最高 1,020" in msg["text"]
+
+
+def test_same_url_fetched_once_concurrently(net):
+    import threading
+    calls, gate, _ = net
+    url = chart._urls("2330", date(2026, 12, 4))[1]
+    ts = [threading.Thread(target=chart._fetch, args=(url,)) for _ in range(5)]
+    for t in ts:
+        t.start()
+    import time
+    end = time.time() + 5
+    while not calls and time.time() < end:
+        time.sleep(.01)
+    for t in ts[1:]:
+        t.join(.2)  # 第一條還卡在 gate，其他四條看到在抓就走
+    gate.set()
+    for t in ts:
+        t.join(5)
+    assert calls == [url] and url in chart._cache
+
+
+def test_stale_and_fetch_fails_keeps_old(net, monkeypatch):
+    calls, gate, box = net
+    box["fail"] = True
+    gate.set()
+    for u in chart._urls("2330", date.today()):
+        chart._cache[u] = (0.0, TWSE)  # 很久以前抓的
+    assert chart.daily("2330")[-1][3] == 1015.0  # 過期照回舊的，同時背景去抓
+    settle(calls, 2)
+    assert chart.daily("2330")[-1][3] == 1015.0 and all(chart._cache[u][0] == 0.0 for u in calls)
+
+
+def test_same_day_chart_drawn_once(on, monkeypatch):
+    n = []
+    real = chart.quote_png
+    monkeypatch.setattr(chart, "quote_png", lambda code, rows: n.append(code) or real(code, rows))
+    chart._tok.clear()
+    a = chart.quote("鴻海", "U1", False, BASE, NOW)[1]
+    b = chart.quote("鴻海", "U1", False, BASE, NOW + 3600)[1]
+    assert n == ["2317"] and a == b
+    png_size(a["originalContentUrl"])
+    c = chart.quote("鴻海", "U1", False, BASE, NOW + 86400 * 2)[1]  # 隔天失效，重畫
+    assert n == ["2317", "2317"] and c != a
+
+
+def test_warm_round_fetches_all_and_draws(net, monkeypatch):
+    calls, gate, _ = net
+    gate.set()
+    gaps, drawn = [], []
+    monkeypatch.setattr(chart.time, "sleep", gaps.append)
+    monkeypatch.setattr(chart, "quote_png", lambda code, rows: drawn.append(code) or b"png")
+    chart._round(.3)
+    assert len(calls) == 2 * len(chart.STOCKS) + 1 and gaps == [.3] * len(calls)  # 每檔兩個月加 0050 一年，每次隔 0.3 秒
+    assert sorted(drawn) == sorted(chart.STOCKS) and len(chart._tok) == len(chart.STOCKS)
+    monkeypatch.setenv("LINE_CHART", "0")
+    assert chart.warm() is None  # 測試和 LINE_CHART=0 不開預抓
