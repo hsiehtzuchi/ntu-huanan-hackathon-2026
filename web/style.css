@@ -550,54 +550,165 @@ body {
   .stat-value { font-size: 22px; }
 }
 
-/* ---------- mobile: stack ---------- */
+/* ---------- mobile：不是把桌機縮小，而是重排成一條直向動線 ----------
+   頂端固定一條精簡儀表（資產最大），中間是圖表和當下要做的事，
+   長文字（旁白、診斷）先折疊，時間軸只留一小段，主要按鈕貼在畫面底部。 */
 @media (max-width: 800px) {
   body { font-size: 16px; }
-  .topbar { padding: 0 14px; height: 52px; }
-  .brand-zh { font-size: 19px; }
+  .seed-tag { display: none; }
+  .topbar { padding: 0 14px; height: 48px; }
+  .brand-mark { width: 28px; height: 28px; font-size: 20px; }
+  .brand-zh { font-size: 18px; }
   .brand-en, .topbar-note { display: none; }
-  #screen-select { padding: 28px 16px; }
-  .hero { margin-bottom: 26px; }
-  .hero h1 { font-size: 30px; }
-  .hero-sub { font-size: 16px; }
-  .persona-list { grid-template-columns: 1fr; gap: 18px; }
-  .persona-blurb { min-height: 0; }
-  .import-row-item { grid-template-columns: 1fr auto; font-size: 16px; }
-  .import-type { grid-column: 1; grid-row: 2; font-size: 14px; }
-  .import-ok { grid-column: 2; grid-row: 2; text-align: right; }
-  #screen-game { display: flex; flex-direction: column; height: auto; min-height: 0; padding: 12px; }
-  .col-right { order: -1; overflow: visible; padding: 0; }
-  .status { grid-template-columns: repeat(2, 1fr); row-gap: 10px; }
-  .stat + .stat { border-left: none; }
-  .stat-liquid { grid-column: span 2; }
-  .stat-value { font-size: 22px; }
-  .chart { height: 240px; }
-  .log-panel { max-height: 50vh; }
-  .log { background-position: -10px 0; }
-  .log-item { grid-template-columns: 56px 1fr; gap: 10px; }
-  .log { background: linear-gradient(90deg, transparent 56px, rgba(208, 84, 60, .3) 56px 57.5px, transparent 57.5px); background-attachment: local; }
-  .key-numbers { grid-template-columns: repeat(2, 1fr); }
-  .grade { width: 68px; height: 68px; font-size: 40px; }
-  .grade-title { font-size: 20px; }
-  .compare-headline { font-size: 22px; }
-  .compare-fi { font-size: 17px; }
-  .cmp-grades { flex-direction: column; align-items: stretch; }
-  .cmp-arrow { display: none; }
-  .gear-list { grid-template-columns: 1fr; }
-  .life-card { padding: 30px 18px 22px 30px; background:
-    linear-gradient(90deg, transparent 18px, rgba(208, 84, 60, .3) 18px 20px, transparent 20px),
-    repeating-linear-gradient(transparent 0 39px, var(--sky) 39px 40px), var(--card); }
-  .card-text { line-height: 1.8; }
-  .stat:nth-child(odd), .stat:nth-child(even), .option-0, .option-1 { transform: none; }
+
+  /* 首頁：卡片精簡，匯入按鈕貼底 */
+  #screen-select { padding: 22px 16px 0; }
+  .hero { margin-bottom: 22px; }
+  .hero h1 { font-size: 28px; }
+  .hero h1::after { width: 120px; margin-top: 8px; }
+  .hero-sub { font-size: 15px; }
+  .persona-list { grid-template-columns: 1fr; gap: 16px; }
+  .persona-card, .persona-card:nth-child(n) { transform: none; padding: 18px 18px 16px; gap: 6px; }
+  .persona-card:hover { transform: none; }
+  .persona-label { font-size: 20px; }
+  .persona-blurb { min-height: 0; font-size: 15px; }
+  .persona-facts span { font-size: 13px; }
   .persona-card.selected::after { right: 6px; }
-  .card-title { font-size: 28px; }
-  .card-text { font-size: 17px; }
-  .card-options { grid-template-columns: 1fr; }
-  .option { font-size: 17px; min-height: 0; padding: 14px; }
-  .btn-huge { font-size: 18px; padding: 16px; }
+  .import-row {
+    position: sticky; bottom: 0; z-index: 20; margin: 18px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--paper) 22%); gap: 6px;
+  }
+  .import-row .btn { width: 100%; font-size: 18px; padding: 13px; }
+  .import-hint { font-size: 12px; text-align: center; }
+  .import-panel { margin-bottom: 16px; padding: 16px; }
+  .import-row-item { grid-template-columns: 1fr auto; font-size: 15px; padding: 8px 0; }
+  .import-type { grid-column: 1; grid-row: 2; font-size: 13px; }
+  .import-ok { grid-column: 2; grid-row: 2; text-align: right; font-size: 13px; }
+
+  /* 遊戲畫面：拆掉左右兩欄，直接用 order 排一條動線 */
+  #screen-game { display: flex; flex-direction: column; gap: 12px; height: auto; min-height: 0; padding: 0 12px 16px; }
+  .col { display: contents; }
+  .status { order: 1; }
+  .debuffs { order: 2; }
+  .chart-panel { order: 3; }
+  .stage { order: 4; }
+  .result-pane { order: 5; }
+  .narration-panel { order: 6; }
+  .log-panel { order: 7; }
+  .phase-result .result-pane { order: 3; }
+  .phase-result .chart-panel { order: 4; }
+  .phase-result .stage { order: 5; }
+  .panel { padding: 14px 16px; }
+  .panel::before { width: 56px; height: 16px; top: -8px; }
+
+  /* 精簡儀表：第一行資產＋年齡，第二行三個小數字；捲動時固定在頂端 */
+  .status {
+    position: sticky; top: 0; z-index: 15; margin: 0 -12px; padding: 8px 12px 10px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 8px;
+    background: var(--card); border-bottom: 2px dashed var(--line-strong);
+  }
+  .stat, .stat + .stat, .stat:nth-child(n) { transform: none; padding: 4px 8px 6px; border-width: 0; border-radius: 10px; }
+  .status[data-universe="green"] .stat { border: 0; }
+  .status[data-universe="green"] { border-bottom: 2px dashed var(--green); }
+  .status[data-universe="red"] .stat-liquid { border: 0; box-shadow: inset 3px 0 0 var(--red); }
+  .status[data-universe="green"] .stat-liquid { box-shadow: inset 3px 0 0 var(--green); }
+  .stat-liquid { grid-column: 1 / span 4; order: -1; }
+  .stat-age { grid-column: 5 / span 2; }
+  .stat-monthlyFlow, .stat-happiness, .stat-health { grid-column: span 2; }
+  .stat-label { font-size: 11px; }
+  .stat-sub { display: none; }
+  .stat-value { font-size: 17px; }
+  .stat-liquid .stat-value, .stat-age .stat-value { font-size: 24px; }
+  .bar { height: 5px; margin-top: 3px; border-width: 1px; }
+  .stat-age .bar { display: none; }
+
+  /* Debuff／裝備：單行橫向滑動，不佔高度 */
+  .debuffs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 4px 12px 6px; scrollbar-width: none; }
+  .debuffs::-webkit-scrollbar { display: none; }
+  .chip, .chip:nth-child(even) { flex: none; transform: none; font-size: 13px; padding: 3px 10px; }
+
+  .chart-head { gap: 4px; }
+  .legend { gap: 10px; font-size: 12px; }
+  .lg::before { width: 14px; }
+  .chart { height: 200px; }
+  .phase-result .chart { height: 190px; }
+
+  /* 舞台（開始／重開按鈕）貼在畫面底部，拇指按得到 */
+  .stage { position: sticky; bottom: 0; z-index: 14; margin: 0 -12px; padding: 0 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--paper) 18px); }
+  .stage .panel::before { content: none; }
+  .intro-stage { padding: 14px; }
+  .intro-who { font-size: 18px; }
+  .intro-blurb { font-size: 14px; }
+  .intro-stage .btn-row { margin-top: 10px; flex-wrap: nowrap; }
+  .intro-stage .btn-primary { flex: 1; font-size: 18px; padding: 12px; }
+  .running-stage { padding: 10px; font-size: 14px; }
+  .rerun-stage { padding: 12px; }
+  .rerun-note, .rerun-stage .btn-row { display: none; }
+  .btn-huge { font-size: 17px; padding: 14px; }
+  .btn-ghost { padding: 8px 16px; }
+  /* 對比結果出來後就不再貼底，讓它正常展開 */
+  .stage:has(.compare) { position: static; background: none; padding: 0; margin: 0; }
+
+  /* 長文字先折疊，點一下展開 */
+  .narration, .diagnosis { font-size: 15px; line-height: 1.75; cursor: pointer;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .narration.expanded, .diagnosis.expanded { display: block; -webkit-line-clamp: unset; }
+  .narration:not(.expanded)::after, .diagnosis:not(.expanded)::after { content: none; }
+  .narration-panel .panel-label::after, .result-pane .panel-label::after { content: "　點文字展開"; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .narration::first-letter { font-size: 1em; color: inherit; }
+
+  .log-panel { max-height: 260px; }
+  .log-item { grid-template-columns: 50px 1fr; gap: 10px; padding: 6px 0; }
+  .log-age { font-size: 13px; }
+  .log-text { font-size: 15px; }
+  .log-note { font-size: 13px; }
+  .log { background: linear-gradient(90deg, transparent 50px, rgba(208, 84, 60, .3) 50px 51.5px, transparent 51.5px); background-attachment: local; }
+
+  /* 結算 */
+  .grade-row { gap: 14px; }
+  .grade { width: 60px; height: 60px; font-size: 34px; }
+  .grade-kicker { font-size: 12px; }
+  .grade-title { font-size: 18px; }
+  .key-numbers { grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; }
+  .kn { padding: 6px 10px; }
+  .kn-value { font-size: 16px; }
+  .compare { padding: 16px; }
+  .compare-headline { font-size: 21px; }
+  .compare-fi { font-size: 15px; margin-bottom: 10px; }
+  /* 兩個評分並排成兩欄；裝備在上方滑動列已經列過，這裡不再重複 */
+  .cmp-grades { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cmp-grade { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; }
+  .cmp-green { transform: none; }
+  .cmp-grade-title { font-size: 13px; }
+  .cmp-arrow, .compare > .panel-label, .compare > .gear-list { display: none; }
+  .compare .btn-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .compare .btn-green { font-size: 18px; }
+
+  /* 抉擇卡：從底部滑上來的 bottom sheet */
+  .overlay:not(.overlay-danger) { place-items: end stretch; padding: 0; }
+  .life-card, .cta-modal {
+    width: 100%; max-height: 92vh; overflow-y: auto;
+    border-radius: 20px 20px 0 0; padding: 26px 18px calc(18px + env(safe-area-inset-bottom));
+    animation: sheetUp .35s var(--ease);
+  }
+  .life-card { background: var(--card); box-shadow: 0 -10px 40px rgba(61,53,48,.18); }
+  .life-card::before { top: 8px; width: 44px; height: 5px; border-radius: 3px; clip-path: none; background: var(--line-strong); transform: translateX(-50%); }
+  .card-enter { animation: sheetUp .35s var(--ease); }
+  .card-title { font-size: 26px; margin: 8px 0 6px; }
+  .card-text { font-size: 16px; line-height: 1.7; }
+  .card-effects { font-size: 14px; }
+  .card-options { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+  .option, .option-0, .option-1 { transform: none; font-size: 16px; min-height: 0; padding: 14px; }
+  .option:hover:not(:disabled), .option-1:hover:not(:disabled) { transform: none; }
+  .card-result-text { font-size: 16px; }
+  .card-result-delta { font-size: 14px; }
+  .card-continue, #card-continue { width: 100%; }
+
   .gameover { padding: 32px 20px 26px; }
   .gameover-big { font-size: 44px; }
+  .gameover-sub { font-size: 20px; }
 }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 
 /* result phase: give the comparison panel room */
 @media (min-width: 801px) {
