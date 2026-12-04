@@ -1,81 +1,74 @@
 import json
-import random
+import os
+import sys
 import threading
 import urllib.error
 import urllib.request
 
 import pytest
 
-import server
-from life.engine import Life
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import server  # noqa: E402
+from http.server import ThreadingHTTPServer  # noqa: E402
 
 
 @pytest.fixture
-def base_url(monkeypatch):
-    monkeypatch.setattr(server, "OFFLINE", True)
-    httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+def srv(tmp_path):
+    web = tmp_path / "web"
+    web.mkdir()
+    (web / "index.html").write_text("<h1>hi</h1>", encoding="utf-8")
+    state = {"offline": False}
+
+    def fake(system, prompt, max_tokens=0):
+        return "假文字。"
+
+    class H(server.make_handler(str(web), model=fake, cache_dir=str(tmp_path / "c"))):
+        pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    yield base, web, tmp_path
     httpd.shutdown()
     httpd.server_close()
 
 
-def post(url, body):
-    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+def req(url, body=None, raw=None):
+    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+    r = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET")
     try:
-        with urllib.request.urlopen(req) as r:
-            return r.status, json.load(r)
+        with urllib.request.urlopen(r) as resp:
+            return resp.status, resp.read()
     except urllib.error.HTTPError as e:
-        return e.code, json.load(e)
+        return e.code, e.read()
 
 
-def test_serves_the_page(base_url):
-    with urllib.request.urlopen(base_url + "/") as r:
-        assert "人生模擬器" in r.read().decode()
+def test_static_and_errors(srv):
+    base, _, _ = srv
+    assert req(base + "/") == (200, b"<h1>hi</h1>")
+    assert req(base + "/nope.js")[0] == 404
+    assert req(base + "/../server.py")[0] == 404
+    assert req(base + "/api/zzz", {})[0] == 404
+    assert req(base + "/api/narration", raw=b"{bad")[0] == 400
+    assert req(base + "/api/narration", raw=b"[1]")[0] == 400
 
 
-def test_play_one_year_offline(base_url):
-    status, game = post(base_url + "/api/new", {"name": "壬"})
-    assert status == 200 and game["life"]["age"] == 0
-    status, ev = post(base_url + "/api/event", {"id": game["id"]})
-    assert status == 200 and ev["source"] == "offline" and len(ev["event"]["choices"]) >= 2
-    assert "effects" not in json.dumps(ev)  # 選之前看不到結果
-    _, again = post(base_url + "/api/event", {"id": game["id"]})
-    assert again["event"] == ev["event"]  # 沒選之前重問是同一件事
-    status, out = post(base_url + "/api/choose", {"id": game["id"], "choice": 0})
-    assert status == 200 and out["life"]["age"] == 1 and len(out["life"]["log"]) == 1
+def test_endpoints(srv):
+    base, _, _ = srv
+    for path in ("narration", "diagnosis"):
+        code, body = req(f"{base}/api/{path}", {"persona": "x", "cash": 5})
+        assert code == 200 and json.loads(body) == {"text": "假文字。", "source": "bedrock"}
+        assert json.loads(req(f"{base}/api/{path}", {"persona": "x", "cash": 5})[1])["source"] == "cache"
 
 
-def test_bad_requests(base_url):
-    assert post(base_url + "/api/event", {"id": "nope"})[0] == 404
-    _, game = post(base_url + "/api/new", {})
-    assert game["life"]["name"] == "無名氏"
-    assert post(base_url + "/api/choose", {"id": game["id"], "choice": 0})[0] == 409  # 還沒有事件
-    post(base_url + "/api/event", {"id": game["id"]})
-    assert post(base_url + "/api/choose", {"id": game["id"], "choice": 9})[0] == 400
-    assert post(base_url + "/api/choose", {"id": game["id"], "choice": True})[0] == 400
-
-
-def test_bedrock_failure_falls_back_to_offline(monkeypatch):
-    monkeypatch.setattr(server, "OFFLINE", False)
-
-    def boom(system, prompt):
-        raise RuntimeError("沒網路")
-
-    ev, source = server.next_event(Life("癸", age=40), random.Random(1), ask=boom)
-    assert source == "offline" and ev["choices"]
-
-
-def test_next_year_is_written_right_after_choosing(base_url, monkeypatch):
-    calls = []
-
-    def fake(life, rng):
-        calls.append(life.age)
-        return server.offline_event(life, rng), "offline"
-
-    monkeypatch.setattr(server, "next_event", fake)
-    _, game = post(base_url + "/api/new", {"name": "子"})
-    post(base_url + "/api/event", {"id": game["id"]})
-    post(base_url + "/api/choose", {"id": game["id"], "choice": 0})
-    post(base_url + "/api/event", {"id": game["id"]})
-    assert calls == [0, 1]  # 1 歲是選完就先寫的，按「過一年」時不會再寫一次
+def test_offline_miss_503(tmp_path):
+    h = server.make_handler(str(tmp_path), offline=True, cache_dir=str(tmp_path / "c"))
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        code, body = req(f"http://127.0.0.1:{httpd.server_address[1]}/api/diagnosis", {"persona": "x"})
+        assert code == 503 and "error" in json.loads(body)
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

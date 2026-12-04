@@ -1,2 +1,2 @@
-# 伺服器只用 Python 標準庫，叫 Bedrock 用 aws 指令。沒裝 aws 指令的機器要另外 pip install boto3
+# The server uses only the stdlib and needs the aws CLI (or pip install boto3) for Bedrock; pytest is for tests.
 pytest
