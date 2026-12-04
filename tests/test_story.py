@@ -97,6 +97,12 @@ def test_events_parse_drops_numbers_unknown_ages_and_long_lines():
     assert story.parse_events("not json", {25}) == []
 
 
+def test_events_parse_drops_institutions_not_in_the_original():
+    out = '[{"age": 25, "text": "盲腸開刀住院，才知道健保是騙人的"}, {"age": 26, "text": "勞保新聞又上熱搜，你默默查了年資"}]'
+    bases = {25: "急性盲腸炎開刀，住院五天", 26: "勞保財務的新聞又上熱搜"}
+    assert story.parse_events(out, bases) == [{"age": 26, "text": "勞保新聞又上熱搜，你默默查了年資"}]
+
+
 def test_events_cache_and_offline(tmp_path):
     calls = []
 
