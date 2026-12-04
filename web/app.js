@@ -1149,7 +1149,7 @@ function renderConfigPanel() {
   row('投資標的', 'holding', [['diversified', '分散型 ETF'], ['single', '單一標的']]);
   row('SnY 高利活存', 'sny', [[true, '開'], [false, '關']]);
   row('醫療險', 'insured', [[true, '開'], [false, '關']]);
-  box.appendChild(h('div', 'cfg-note', '防詐守門、股災續扣、卡費全額扣繳一律開著；沒調就是預設的華南配置。'));
+  box.appendChild(h('div', 'cfg-note', '雷神智能防護網、股災續扣、卡費全額扣繳一律開著；沒調就是預設的華南配置。'));
   return box;
 }
 
