@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-type="software" data-radius="round" data-buttons="solid" data-motion>
+<html lang="zh-Hant" class="night" data-type="software" data-radius="round" data-buttons="solid" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,30 +13,76 @@
 <link rel="stylesheet" href="/kit/layout/layout.css">
 <link rel="stylesheet" href="/kit/site.css">
 <style>
-  /* 右欄是真的輸入框：上面是盾牌（3D 另外接），下面打字或按加號，送出就到 /ask 接著問 */
-  .start { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s-5); padding: var(--s-6);
-    background: var(--p-surface); border: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); border-radius: var(--r-lg); }
-  .fx--home { flex: 1 1 0; min-height: 0; }
-  .start__label { display: block; margin-bottom: var(--s-3); font-weight: 500; }
-  .start__note { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.5; color: var(--p-muted); }
-  /* 手機上框和按鈕收窄一點，提示字一行放得下；更窄的手機也只排一行，不會切成半行 */
-  @media (max-width: 639px) { .start { padding: var(--s-5) var(--s-4); } .start .composer .btn { padding-inline: var(--s-4); } .start .composer textarea { padding-inline: 4px; }
+  /* 首頁是深色電影感：第一屏夜色底配照片和 3D 盾牌，四件事一屏一件深淺交替，結尾回到夜色打 165 */
+  html.night { --t-body: 18px; }
+  .gold { color: var(--accent); }
+  /* 第一屏：大標宋體兩行，金色只給三個字；說明用米灰；兩個大數字下面配 17px 說明 */
+  .hero h1 { font-size: 40px; line-height: 1.15; }
+  @media (min-width: 640px) { .hero h1 { font-size: 56px; } }
+  @media (min-width: 1024px) { .hero h1 { font-size: clamp(56px, 7.03vw - 14px, 76px); } }
+  .hero .t-lead { max-width: 26em; font-size: 19px; line-height: 1.7; color: var(--muted); }
+  @media (min-width: 1024px) { .hero .t-lead { font-size: 22px; } }
+  .nums { grid-template-columns: repeat(2, max-content); column-gap: var(--s-7); }
+  .nums > div { display: flex; flex-direction: column-reverse; gap: var(--s-1); }
+  /* 數字和小節標題一樣大，讀起來是資料不是標題；數字用宋體：Georgia 的數字高低不齊（舊式數字），長輩不好認 */
+  .nums dd { font-family: var(--font-display); font-weight: 600; font-size: var(--t-h2); line-height: 1; color: var(--accent); font-variant-numeric: lining-nums; }
+  .nums div + div dd { color: var(--c-sun); }
+  .nums dt { font-size: 17px; line-height: 1.6; color: var(--muted); }
+  /* 照片放在右欄裡，不疊字；盾牌放在照片右上的暗處 */
+  .hero-photo { display: block; width: 100%; height: 100%; }
+  .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; border-radius: var(--r-lg); }
+  .hero-shield { position: absolute; top: var(--s-5); right: var(--s-5); width: 132px; height: 148px; }
+  .fx--home { width: 100%; height: 100%; }
+  /* 手機：照片在上、字在下，主要按鈕滿寬 */
+  /* kit 在手機藏掉 hero-facts；規格 390 寬也要 165 和 4，照片會自己縮來讓出位置 */
+  @media (max-width: 1023px) { .hero .nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s-5); } .hero-split > .hero-visual { order: -1; } .hero-shield { top: var(--s-3); right: var(--s-3); width: 84px; height: 94px; } }
+  @media (max-width: 639px) { .hero .btn-row { display: grid; gap: var(--s-3); } .hero .btn-row .btn { width: 100%; } }
+  /* 進場：大標 700ms，後面每一塊晚 120ms，全部 1.5 秒內停；只動透明度和 16px 位移；要減少動態時直接出現 */
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > *, .hero-visual { animation: rise var(--d-enter) var(--ease-out) both; }
+    .hero-copy > :nth-child(2) { animation-delay: 120ms; } .hero-copy > :nth-child(3) { animation-delay: 240ms; }
+    .hero-copy > :nth-child(4) { animation-delay: 360ms; } .hero-visual { animation-delay: 120ms; }
+  }
+  /* 四件事：一屏一件，左文五欄、右圖七欄，下一件左右對調；編號、宋體標題、兩行說明、一顆按鈕 */
+  .tool .grid { height: 100%; align-items: center; }
+  .tool__copy > * + * { margin-top: var(--s-5); }
+  .tool__copy > .btn { margin-top: var(--s-6); }
+  .tool__no { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.6; color: var(--accent); font-variant-numeric: lining-nums; }
+  .tool__copy p:not(.tool__no) { max-width: 24em; }
+  .tool__shot { display: flex; flex-direction: column; justify-content: center; gap: var(--s-4); min-height: 360px; padding: var(--s-7);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  .tool .tool__shot { border-radius: var(--r-lg); }
+  .tool__chat { display: flex; flex-direction: column; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+  .tool__shot .msg { max-width: 82%; font-size: 18px; line-height: 1.6; }
+  @media (min-width: 1024px) { .tool--flip .tool__copy { grid-column: 8 / span 5; grid-row: 1; } .tool--flip .tool__shot { grid-column: 1 / span 7; grid-row: 1; } }
+  @media (min-width: 1024px) { .tool__shot { min-height: 500px; } .tool__shot .msg { font-size: 20px; } }
+  @media (max-width: 1023px) { .tool .grid { align-content: start; row-gap: var(--s-6); } .tool__shot { min-height: 0; padding: var(--s-5); } }
+  @media (max-width: 639px) { .tool__go { width: 100%; } .tool__shot .msg { max-width: 100%; align-self: stretch; } }
+  /* 深色區的燈號換成在夜色上看得清的顏色 */
+  html.night :is(main > section:not(.ground-inverse), footer) { --red: #ff8f80; --yellow: #e3b65c; --green: #7fd1a8; }
+  /* 淺紙底：主要按鈕也是金底黑字，全頁只有一種主要按鈕；黃燈字加深，在泡泡上也過 4.5 比 1；焦點框改深色 */
+  html.night .ground-inverse { --action: var(--c-gold); --action-ink: var(--c-on-gold); --yellow: #7a4f00; }
+  html.night .ground-inverse :focus-visible { outline-color: var(--c-ink); }
+  /* 第一件事的右邊是真的輸入框：打字或按加號，送出就到 /ask 接著問 */
+  .start { justify-content: center; }
+  .start__label { display: block; margin-bottom: var(--s-3); font-size: 20px; font-weight: 600; }
+  /* 輸入框底下那句在米色漸層上，次要灰在最深處只剩 4.5 比 1，改用主要字色 */
+  .start__note { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.6; color: var(--ink); }
+  @media (max-width: 639px) { .start .composer .btn { padding-inline: var(--s-4); } .start .composer textarea { padding-inline: 4px; }
     .start .composer textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-  /* 卡片下方的小畫面：真的回答長相，一張卡一個 */
-  /* 兩個畫面高（kit 的 g2）：上面標題和前兩張，下面後兩張；卡片拉到畫面底，小畫面跟著長，放一來一回的對話 */
-  #tools .panel { --p-h: 160px; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s-3); padding: var(--s-5); background: var(--p-bg); background-image: none; }
-  #tools .panel::before { display: none; }
-  #tools .panel .msg.bot { background: var(--p-surface); max-width: 100%; }
-  /* 手機一個畫面放標題和兩張卡，放不下一來一回，只留小幫手的回答；卡片和桌機一樣拉到畫面底 */
-  @media (max-width: 639px) { #tools .panel { --p-h: 96px; padding: var(--s-4); } #tools .panel .msg.me { display: none; }
-    #tools > .wrap > .grid, #tools .group > .grid { align-self: stretch; flex: 1 1 auto; min-height: 0; } }
-  .qr { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-6); color: var(--p-muted); font-size: 17px; }
-  .qr img { width: 112px; height: 112px; flex: none; }
+  /* 結尾：165 大數字、撥打鍵、LINE 條碼（電腦上）、隱私一句話 */
+  .call-num { font-family: var(--font-display); font-weight: 600; font-size: var(--t-h2); line-height: 1; color: var(--accent); }
+  .call-num span { display: block; margin-top: var(--s-2); font-family: var(--font-text); font-size: 17px; font-weight: 400; line-height: 1.6; color: var(--muted); }
+  .closing .section-head p { color: var(--muted); }
+  .qr { display: flex; align-items: center; gap: var(--s-4); margin: 0; color: var(--muted); font-size: 17px; }
+  .qr img { width: 112px; height: 112px; flex: none; padding: 8px; background: #ffffff; border-radius: var(--r-md); }
   @media (max-width: 1023px) { .qr { display: none; } }
+  .footer__legal { color: var(--muted); font-size: 17px; }
 </style>
 </head>
 <body>
-<!-- 設計系統：docs/web/設計系統.md。type software、radius round、buttons solid；hero split、nav 單列、close type -->
+<!-- 設計系統：docs/web/設計系統.md。type software、radius round、buttons solid；hero split、nav 單列、close type；風格照 work/web_style/風格規格.md -->
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="nav__logo" href="/">防詐小幫手</a>
@@ -60,16 +106,38 @@
     <div class="wrap">
       <div class="hero-text grid hero-split">
         <div class="hero-copy span-6">
-          <h1 id="hero-h">長輩和家人的防詐騙小幫手</h1>
-          <p class="t-lead">收到可疑訊息、接到怪電話、有人叫你去銀行轉帳，先問我。在 LINE 和這個網站都能問，答案附上資料來源。</p>
+          <h1 id="hero-h">收到怪訊息，<br><span class="gold">先問我</span>再動作。</h1>
+          <p class="t-lead">可疑簡訊、怪電話、叫你去轉帳，先貼給防詐小幫手看。LINE 和網站都能問，答案附上資料來源。</p>
+          <dl class="hero-facts nums">
+            <div><dt>反詐騙諮詢專線</dt><dd>165</dd></div>
+            <div><dt>件事幫你擋</dt><dd>4</dd></div>
+          </dl>
           <div class="btn-row">
             <a class="btn btn--primary" href="https://line.me/R/ti/p/@555msalb" rel="noopener">加 LINE 好友</a>
             <a class="btn btn--secondary" href="/ask">在網站上問</a>
           </div>
-          <p class="qr"><img src="/line_qr.svg" alt="LINE 加好友條碼" width="112" height="112">用手機的 LINE 掃這個條碼加好友。LINE ID：@555msalb</p>
         </div>
-        <div class="hero-visual start span-6 start-7 ui ui-app">
-          <div class="fx fx--home" data-fx="shield" aria-hidden="true"></div>
+        <div class="hero-visual span-6 start-7">
+          <picture class="hero-photo">
+            <source media="(max-width: 639px)" srcset="/img/hero_hands_720.webp" width="720" height="331">
+            <img src="/img/hero_hands_1344.webp" alt="長輩雙手拿著手機" width="1344" height="618" fetchpriority="high">
+          </picture>
+          <div class="hero-shield"><div class="fx fx--home" data-fx="shield" aria-hidden="true"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tool ground-inverse" id="tool-1" aria-labelledby="tool-1-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="tool__copy span-5">
+          <p class="tool__no">01</p>
+          <h2 id="tool-1-h">檢查一則訊息或網址</h2>
+          <p>貼上收到的簡訊、LINE 訊息或網址，比對 165 公布的涉詐網站和常見詐騙說法。</p>
+          <a class="btn btn--secondary tool__go" href="/check">打開查訊息</a>
+        </div>
+        <div class="tool__shot panel start span-7 ui ui-app">
           <form id="hf" class="start__form" action="/ask">
             <label class="start__label" for="hq">現在就問，不用加好友</label>
             <div class="composer">
@@ -85,37 +153,57 @@
       </div>
     </div>
   </section>
-
-  <section class="section g2 g2m" id="tools" aria-labelledby="tools-h">
+  <section class="section tool tool--flip" id="tool-2" aria-labelledby="tool-2-h">
     <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="tools-h">不用加好友也能用的四件事 <span class="muted">打開就能用，你送來的東西不會存下來</span></h2>
+      <div class="grid">
+        <div class="tool__copy span-5">
+          <p class="tool__no">02</p>
+          <h2 id="tool-2-h">對帳單截圖</h2>
+          <p>上傳投資平台的截圖，對照當天真的成交價格，看數字是不是編的。</p>
+          <a class="btn btn--secondary tool__go" href="/statement">打開看對帳單</a>
         </div>
-        <div class="grid">
-        <a class="card card--row span-6" href="/check">
-          <h3>檢查一則訊息或網址</h3>
-          <p>貼上收到的簡訊、LINE 訊息或網址，比對 165 公布的涉詐網站和常見詐騙說法</p>
-          <div class="panel panel--flush" role="img" aria-label="檢查訊息的回答：黃燈，先別點連結"><div class="msg me">包裹地址不完整，請點連結更新，今天沒改就退回</div><div class="msg bot"><div class="light yellow">黃燈　先別點連結，自己打開官網查</div></div></div>
-        </a>
-        <a class="card card--row span-6" href="/statement">
-          <h3>對帳單截圖</h3>
-          <p>上傳投資平台的截圖，對照當天真的成交價格，看數字是不是編的</p>
-          <div class="panel panel--flush" role="img" aria-label="對帳單的回答：紅燈，價格對不上"><div class="msg me">老師說這個平台已經幫我賺了兩成，這張對帳單是真的嗎</div><div class="msg bot"><div class="light red">紅燈　截圖上的價格當天沒有出現過</div></div></div>
-        </a>
+        <div class="tool__shot span-7 ui ui-chat" role="img" aria-label="對帳單的回答：紅燈，價格對不上">
+          <ol class="tool__chat">
+            <li class="msg me">老師說這個平台已經幫我賺了兩成，這張對帳單是真的嗎</li>
+            <li class="msg bot"><div class="light red">紅燈　截圖上的價格當天沒有出現過</div></li>
+          </ol>
         </div>
       </div>
+    </div>
+  </section>
+  <section class="section tool ground-inverse" id="tool-3" aria-labelledby="tool-3-h">
+    <div class="wrap">
       <div class="grid">
-        <a class="card card--row span-6" href="/photo">
-          <h3>人物照片</h3>
-          <p>網路上認識的人傳來的照片，查它是不是從別處盜來的</p>
-          <div class="panel panel--flush" role="img" aria-label="照片的回答：黃燈，照片在別處出現過"><div class="msg me">網友說他在國外當醫生，這張是他本人嗎</div><div class="msg bot"><div class="light yellow">黃燈　這張照片在別的網站出現過</div></div></div>
-        </a>
-        <a class="card card--row span-6" href="/bank">
-          <h3>轉帳前先擋一下</h3>
-          <p>大筆錢要轉給剛認識的帳戶，先停一下，讓家人看過再送出</p>
-          <div class="panel panel--flush" role="img" aria-label="轉帳的回答：先停一下，請家人看過"><div class="msg me">要轉 30 萬到一個沒轉過的帳戶</div><div class="msg bot"><div class="light yellow">先停一下　請家人看過再轉</div></div></div>
-        </a>
+        <div class="tool__copy span-5">
+          <p class="tool__no">03</p>
+          <h2 id="tool-3-h">人物照片</h2>
+          <p>網路上認識的人傳來的照片，查它是不是從別處盜來的。</p>
+          <a class="btn btn--secondary tool__go" href="/photo">打開查照片</a>
+        </div>
+        <div class="tool__shot span-7 ui ui-chat" role="img" aria-label="照片的回答：黃燈，照片在別處出現過">
+          <ol class="tool__chat">
+            <li class="msg me">網友說他在國外當醫生，這張是他本人嗎</li>
+            <li class="msg bot"><div class="light yellow">黃燈　這張照片在別的網站出現過</div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section tool tool--flip" id="tool-4" aria-labelledby="tool-4-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="tool__copy span-5">
+          <p class="tool__no">04</p>
+          <h2 id="tool-4-h">轉帳前先擋一下</h2>
+          <p>大筆錢要轉給剛認識的帳戶，先停一下，讓家人看過再送出。</p>
+          <a class="btn btn--secondary tool__go" href="/bank">打開轉帳前檢查</a>
+        </div>
+        <div class="tool__shot span-7 ui ui-chat" role="img" aria-label="轉帳的回答：先停一下，請家人看過">
+          <ol class="tool__chat">
+            <li class="msg me">要轉 30 萬到一個沒轉過的帳戶</li>
+            <li class="msg bot"><div class="light yellow">先停一下　請家人看過再轉</div></li>
+          </ol>
+        </div>
       </div>
     </div>
   </section>
@@ -127,10 +215,12 @@
         <h2 id="close-h">急的話直接打電話</h2>
         <p>已經轉了錢或正在被催，先打 165 反詐騙專線；帳戶的事打華南客服。</p>
       </div>
+      <p class="call-num">165<span>反詐騙諮詢專線</span></p>
       <div class="btn-row">
         <a class="btn btn--primary" href="tel:165">撥打 165</a>
         <a class="btn btn--secondary" href="tel:0221810101">撥打華南客服 (02)2181-0101</a>
       </div>
+      <p class="qr"><img src="/line_qr.svg" alt="LINE 加好友條碼" width="112" height="112">用手機的 LINE 掃這個條碼加好友。LINE ID：@555msalb</p>
     </div>
     <div class="closing__links">
       <div class="footer__legal">

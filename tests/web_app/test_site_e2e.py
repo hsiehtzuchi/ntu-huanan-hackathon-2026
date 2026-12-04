@@ -45,7 +45,7 @@ setTimeout(dump, 55000);  // 卡住也把走到哪一步吐出來
   out.add = add.getAttribute('href'); out.addTop = add.getBoundingClientRect().bottom <= h.innerHeight;
   out.qr = hd.querySelector('.qr img').naturalWidth; out.homeSmall = small(hd, 'main a, footer a, #hplus, #hsend, #hq');
   out.askHref = hd.querySelector('.hero a[href="/ask"]').getAttribute('href');
-  out.tools = [...hd.querySelectorAll('#tools a.card')].map(a => a.getAttribute('href'));
+  out.tools = [...hd.querySelectorAll('.tool a.tool__go')].map(a => a.getAttribute('href'));  // 四件事一屏一件，每屏一顆按鈕
   out.homeFx = hd.querySelectorAll('[data-fx="shield"][aria-hidden="true"]').length;
   out.homeFake = hd.querySelectorAll('.hero .chat-frame, .hero .msg').length;  // 下面工具卡的燈號樣子不算
   out.homePlaceholder = hd.getElementById('hq').placeholder;
