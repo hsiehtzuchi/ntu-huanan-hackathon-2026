@@ -25,12 +25,20 @@
           "autoInvest": 5000,
           "happiness": 2
         }
+      },
+      {
+        "label": "先放 SnY 高利活存，想清楚再說",
+        "result": "錢沒有跑掉，也沒有長大多少。",
+        "effects": {
+          "happiness": 1
+        }
       }
     ],
     "ages": [
       24,
       28
-    ]
+    ],
+    "required": true
   },
   {
     "id": "housing",
@@ -52,6 +60,18 @@
         "effects": {
           "toInvest": 1200000,
           "happiness": -3
+        }
+      },
+      {
+        "label": "搬回家跟爸媽住 3 年，先存頭期款",
+        "result": "省下房租，但每天被問什麼時候要結婚。",
+        "effects": {
+          "recurring": {
+            "monthly": -10000,
+            "years": 3,
+            "label": "省下的房租"
+          },
+          "happiness": -6
         }
       }
     ],
@@ -87,7 +107,8 @@
     "ages": [
       33,
       44
-    ]
+    ],
+    "required": true
   },
   {
     "id": "crash",
@@ -111,12 +132,22 @@
         "effects": {
           "happiness": -8
         }
+      },
+      {
+        "label": "賣一半，剩下的繼續扣",
+        "result": "睡得比較好，但也只吃到一半的反彈。",
+        "effects": {
+          "sellAll": 0.5,
+          "happiness": -3
+        }
       }
     ],
     "ages": [
       40,
       50
-    ]
+    ],
+    "required": true,
+    "huananNote": "華南自動平衡：扣款不中斷，低點照樣買進"
   },
   {
     "id": "elder_care",
@@ -146,11 +177,148 @@
           },
           "happiness": -12
         }
+      },
+      {
+        "label": "和兄弟姊妹分攤，每月出 1.2 萬",
+        "result": "電話裡吵了幾次，最後還是談成了。",
+        "effects": {
+          "recurring": {
+            "monthly": 12000,
+            "years": 6,
+            "label": "分攤看護"
+          },
+          "happiness": -7
+        }
       }
     ],
     "ages": [
       48,
       58
+    ]
+  },
+  {
+    "id": "marriage",
+    "ages": [
+      27,
+      35
+    ],
+    "title": "結婚",
+    "text": "交往五年，決定結婚。婚禮要辦多大、要不要生小孩，都會改變之後二十年的現金流。",
+    "options": [
+      {
+        "label": "辦 30 桌婚宴，隔年生小孩",
+        "result": "喜宴很熱鬧，紅包收支差不多打平，接下來是尿布和學費。",
+        "effects": {
+          "cash": -300000,
+          "recurring": {
+            "monthly": 15000,
+            "years": 20,
+            "label": "養小孩（你負擔的部分）"
+          },
+          "happiness": 12
+        }
+      },
+      {
+        "label": "簡單登記，隔年生小孩",
+        "result": "去戶政事務所拍了張照，省下來的錢先留給孩子。",
+        "effects": {
+          "cash": -50000,
+          "recurring": {
+            "monthly": 15000,
+            "years": 20,
+            "label": "養小孩（你負擔的部分）"
+          },
+          "happiness": 10
+        }
+      },
+      {
+        "label": "簡單登記，先不生",
+        "result": "兩個人的生活，週末可以睡到自然醒。",
+        "effects": {
+          "cash": -50000,
+          "happiness": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "fraud",
+    "ages": [
+      28,
+      42
+    ],
+    "title": "飆股群組",
+    "huananPick": 2,
+    "huananNote": "華南防詐守門：收款帳戶在警示名單，這筆匯款先攔下",
+    "text": "LINE 投資群組的老師說跟著他每月穩賺 10%，換成一年是 213.8%。助理請你先匯 30 萬到他的個人帳戶。",
+    "options": [
+      {
+        "label": "先匯 30 萬給助理試試",
+        "result": "三個月後老師的帳號消失了，30 萬拿不回來。",
+        "effects": {
+          "cash": -300000,
+          "happiness": -12
+        }
+      },
+      {
+        "label": "先匯 5 萬試水溫",
+        "result": "第一個月真的有「獲利」，第二個月平台就關了。",
+        "effects": {
+          "cash": -50000,
+          "happiness": -5
+        }
+      },
+      {
+        "label": "打 165 查證後封鎖",
+        "result": "165 說這是假投資群組，你順手檢舉了。",
+        "effects": {
+          "happiness": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "layoff",
+    "ages": [
+      36,
+      44
+    ],
+    "title": "裁員",
+    "text": "公司組織重整，你在裁員名單上，拿到 3 個月遣散費。",
+    "effects": {
+      "bonusMonths": 3
+    },
+    "options": [
+      {
+        "label": "休息半年去上課，轉職加薪 10%",
+        "result": "半年沒收入很焦慮，但新工作比較有前景。",
+        "effects": {
+          "lostMonths": 6,
+          "raise": 0.1,
+          "happiness": 4
+        }
+      },
+      {
+        "label": "馬上找工作，薪水先降 10%",
+        "result": "沒有空窗期，只是每個月少了一點。",
+        "effects": {
+          "raise": -0.1,
+          "happiness": -5
+        }
+      },
+      {
+        "label": "拿 30 萬存款創業",
+        "result": "前兩年收入剩一半，之後生意上軌道，比上班多兩成。",
+        "effects": {
+          "cash": -300000,
+          "raise": 0.2,
+          "incomeCut": {
+            "factor": 0.5,
+            "years": 2
+          },
+          "happiness": 8
+        }
+      }
     ]
   }
 ]

@@ -24,15 +24,25 @@ function normal(rng) {
 
 // 關鍵卡在各自的年齡區間（ages）裡照 seed 抽，兩個宇宙共用同一條時間軸；用另一條亂數，市場和日常事件的順序不受影響。
 // 卡和卡至少隔兩年。flexible 的卡起始年齡已經過了就挪到開局後一年；其他已經過了的卡跳過。
+// 每一局抽 cardsPerLife 張：required 的一定有，其他從卡池照 seed 抽，再照年齡區間的起點排好
+function pickCards(rng, cards, A) {
+  const want = A.cardsPerLife || cards.length;
+  const rest = cards.filter((c) => !c.required);
+  const picked = new Set(cards.filter((c) => c.required).map((c) => c.id));
+  while (picked.size < want && rest.length) picked.add(rest.splice(Math.floor(rng() * rest.length), 1)[0].id);
+  const start = (c) => (c.ages ? c.ages[0] : c.age);
+  return cards.filter((c) => picked.has(c.id)).sort((a, b) => start(a) - start(b));
+}
+
 function cardAges(seed, persona, cards, A) {
   const rng = makeRng((seed ^ 0x5bd1e995) >>> 0);
   const byAge = new Map();
   let prev = -Infinity;
-  for (const card of cards) {
+  for (const card of pickCards(rng, cards, A)) {
     const [lo0, hi] = card.ages || [card.age, card.age];
     if (!card.flexible && hi < persona.age) continue;
     const lo = Math.max(lo0, prev + 2, card.flexible ? persona.age + 1 : persona.age);
-    const age = lo <= hi ? lo + Math.floor(rng() * (hi - lo + 1)) : card.flexible ? lo : null;
+    const age = lo <= hi ? lo + Math.floor(rng() * (hi - lo + 1)) : card.flexible || card.required ? lo : null;
     if (age === null || age >= A.retireAge) continue;
     byAge.set(age, card.id);
     prev = age;
@@ -202,7 +212,7 @@ function applyEffects(s, effects, ctx) {
     s.invest += amount;
   }
   if (e.buyHouse) buyHouse(s, A, buffer, notes);
-  return e.sellAll ? { pauseYears: e.pauseYears || 0 } : null;
+  return e.sellAll ? { pauseYears: e.pauseYears || 0, fraction: e.sellAll === true ? 1 : e.sellAll } : null;
 }
 
 function marketReturn(s, A, z) {
@@ -309,6 +319,8 @@ export function simulateYear(state, strategy, year, choiceIndex, data) {
   if (year.cardId) {
     const card = data.cards.find((c) => c.id === year.cardId);
     const idx = pickOption(card, strategy, choiceIndex);
+    // 華南配置替玩家選的那幾張卡（股災不賣、詐騙匯款被攔下），在日誌寫一行為什麼
+    if (card.huananNote && strategy.autoDiscipline && card.huananPick != null) notes.push(card.huananNote);
     const opt = card.options[idx];
     pending.push(applyEffects(s, card.effects, ctx), applyEffects(s, opt.effects, ctx));
     s.choices.push({ age: s.age, cardId: card.id, title: card.title, label: opt.label });
@@ -329,9 +341,11 @@ export function simulateYear(state, strategy, year, choiceIndex, data) {
   // Step 4.
   const sell = pending.find(Boolean);
   if (sell) {
-    if (s.invest > 0) notes.push(`投資全部賣出，拿回 ${formatMoney(s.invest)} 現金`);
-    s.cash += s.invest;
-    s.invest = 0;
+    // sellAll 是 true 全賣，是 0 到 1 的數字就只賣那個比例（股災卡的「賣一半」）
+    const amount = s.invest * sell.fraction;
+    if (amount > 0) notes.push(`${sell.fraction < 1 ? `賣出 ${Math.round(sell.fraction * 100)}% 投資` : "投資全部賣出"}，拿回 ${formatMoney(amount)} 現金`);
+    s.cash += amount;
+    s.invest -= amount;
     s.pausedUntil = s.age + sell.pauseYears;
   }
 
@@ -517,6 +531,27 @@ export function odds(persona, choices, data, n = 1000, seed0 = 1) {
   return { n, win, winRate: win / n, bankrupt, medianGain: pct(gains, 0.5), bands };
 }
 
+// 結算頁的成就徽章，只看這一生的紀錄，不影響評級
+export function achievements(result, data) {
+  const chose = (id) => {
+    const c = result.choices.find((x) => x.cardId === id);
+    return c ? data.cards.find((k) => k.id === id).options.findIndex((o) => o.label === c.label) : null;
+  };
+  const had = (id) => chose(id) !== null;
+  const out = [];
+  const add = (id, label, detail) => out.push({ id, label, detail });
+  if (chose("crash") === 1) add("diamond", "鑽石手", "股災一股都沒賣，扣款照常");
+  if (chose("crash") === 0) add("bottom", "賣在阿呆谷", "股災時全部停損");
+  if (chose("fraud") === 2) add("antifraud", "識破詐騙", "飆股群組的老師沒騙到你");
+  if (chose("fraud") === 0) add("leek", "被割韭菜", "匯了 30 萬給飆股群組");
+  if (!result.years.some((y) => y.debt > 0)) add("nodebt", "零卡債人生", "一輩子沒有刷卡循環");
+  if (had("black_swan") && !result.bankrupt) add("swan", "撐過黑天鵝", "開刀之後現金流沒有斷");
+  if (had("elder_care") && !result.bankrupt) add("pillar", "家庭支柱", "照顧爸爸六年，帳戶還撐得住");
+  if (result.fiAge != null && result.fiAge <= 55) add("free", "提早自由", `${result.fiAge} 歲就達到退休目標`);
+  if (result.years.filter((y) => y.cash >= 1_000_000 && y.invest === 0).length >= 10) add("idle", "通膨的好朋友", "超過 100 萬放活存不動超過 10 年");
+  return out;
+}
+
 // 開局「跟同齡、同城市的人比」：數字出處在 assumptions.peers（主計總處 113 年），回傳給畫面顯示的幾行
 export function peers(persona, assumptions) {
   const P = assumptions.peers;
@@ -572,7 +607,10 @@ export function describeEffects(effects, salary) {
   if (e.toInvest) parts.push(`轉入投資 ${formatMoney(e.toInvest)}`);
   if (e.autoInvest) parts.push(`每月定期定額 ${money(e.autoInvest)}`);
   if (e.buyHouse) parts.push("買房");
-  if (e.sellAll) parts.push(e.pauseYears ? `投資全部賣出、停扣 ${e.pauseYears} 年` : "投資全部賣出");
+  if (e.sellAll) {
+    const what = e.sellAll === true ? "投資全部賣出" : `投資賣出 ${Math.round(e.sellAll * 100)}%`;
+    parts.push(e.pauseYears ? `${what}、停扣 ${e.pauseYears} 年` : what);
+  }
   if (e.recurring) parts.push(`${e.recurring.label || "固定支出"}每月 ${formatMoney(e.recurring.monthly)}、${e.recurring.years} 年`);
   if (e.incomeCut) parts.push(`月薪剩 ${Math.round(e.incomeCut.factor * 100)}%、${e.incomeCut.years} 年`);
   return parts.join("、");
