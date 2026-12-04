@@ -789,8 +789,9 @@ def handle(body, api, clock=None, guard=None):
             _seen[eid] = 1
             while len(_seen) > 2000:
                 _seen.pop(next(iter(_seen)))
-        if (e.get("deliveryContext") or {}).get("isRedelivery"):
-            log.info("event=%s redelivery=1", e.get("type"))  # 沒看過的重送照處理（第一次可能剛好在重開）
+        if (e.get("deliveryContext") or {}).get("isRedelivery"):  # 先回 200 之後 LINE 不該再重送；重開後補送的舊事件權杖早過期，處理只會變推播再發一次
+            log.info("event=%s redelivery=1 skip=1", e.get("type"))
+            continue
         try:
             on_event(e, api, clock, guard)
         except Exception as err:  # 一則壞掉不拖垮整批；只記錯誤種類，不記內容
@@ -1063,12 +1064,18 @@ def handler(secret, api, guard=None):
                 return self.done(400)
             if not isinstance(data, dict):
                 return self.done(400)
-            with lock:
-                if self.path == "/webhook":
+            if self.path == "/webhook":
+                # 12/04 使用者：同一句發兩次。先回 200 再處理：等模型那幾秒 LINE 等不及就會重送同一事件
+                self.send_response(200)
+                self.send_header("Content-Length", "0")  # 通道看到長度就轉回 LINE，不等連線關
+                self.end_headers()
+                self.wfile.flush()
+                with lock:
                     host = self.headers.get("Host") or ""  # 通道轉進來的是對外網址；簽章驗過才算數
                     guard.base = "" if not host or host.startswith(("127.0.0.1", "localhost")) else f"https://{host}"
                     handle(data, api, guard=guard)
-                    return self.done(200)
+                return
+            with lock:
                 try:  # ponytail: 華南那端和 LINE 共用頻道密鑰簽名；正式版換成行內自己的密鑰
                     out = demo(data, api, guard) if open_demo else bank(data, api, guard)
                 except rules.RuleError:

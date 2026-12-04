@@ -6,6 +6,7 @@
 每 10 分鐘更新，當天的圖也先畫好；抓壞了舊資料照用。LINE_CHART=0 全關，測試用，免得連網。
 """
 import glob
+import logging
 import io
 import os
 import re
@@ -88,6 +89,7 @@ def year_0050():
 def _plt():
     import matplotlib
     matplotlib.use("Agg")
+    logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)  # 粗體找不到改用 600 的警告會洗掉 bot.log
     import matplotlib.pyplot as plt
     from matplotlib import font_manager as fm
     f = next((p for p in FONTS if Path(p).is_file()), None)

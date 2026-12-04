@@ -130,3 +130,6 @@ def test_line_redelivery_same_event_replies_once():
     bot.handle({"events": [e]}, api, lambda: NOW, bot.Guard(group_mode=True))
     bot.handle({"events": [e | {"deliveryContext": {"isRedelivery": True}}]}, api, lambda: NOW + 62, bot.Guard(group_mode=True))
     assert len(api.sent) == 1
+    fresh = text("我上個月獲利200%") | {"webhookEventId": "01HTESTNEW", "deliveryContext": {"isRedelivery": True}}
+    bot.handle({"events": [fresh]}, api, lambda: NOW + 62, bot.Guard(group_mode=True))
+    assert len(api.sent) == 1  # 重開後沒看過的重送也跳過，不然權杖過期會變推播再發一次

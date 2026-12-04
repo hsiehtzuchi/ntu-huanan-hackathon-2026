@@ -6,6 +6,7 @@ import json
 import logging
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -162,6 +163,10 @@ def test_webhook_server_with_fake_line_api(monkeypatch):
         assert e.value.code == 401 and FakeLine.got == []
         ok = urllib.request.Request(url + "/webhook", body, {"X-Line-Signature": sign(body, "s3cret")})
         assert urllib.request.urlopen(ok).status == 200
+        for _ in range(100):  # 12/04 起先回 200 再處理，等它把回覆送完
+            if len(FakeLine.got) >= 2:
+                break
+            time.sleep(0.05)
         (gpath, auth, _), (ppath, _, payload) = FakeLine.got
         assert gpath == "/v2/bot/message/img1/content" and auth == "Bearer fake-token"
         assert ppath == "/v2/bot/message/reply" and payload["messages"][-2]["text"].startswith("紅燈")
