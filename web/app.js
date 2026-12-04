@@ -129,6 +129,13 @@ async function boot() {
 
 function wireStaticButtons() {
   $('btn-import').addEventListener('click', () => runImport());
+  // 手機上旁白和診斷預設折疊，點一下展開
+  for (const id of ['narration', 'result-pane']) {
+    $(id).addEventListener('click', (e) => {
+      const t = e.target.closest('.narration, .diagnosis');
+      if (t) t.classList.toggle('expanded');
+    });
+  }
   $('cta-close').addEventListener('click', () => show($('cta-overlay'), false));
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') show($('cta-overlay'), false);
@@ -175,6 +182,7 @@ async function runImport() {
   list.replaceChildren();
   show($('import-total'), false);
   show($('import-panel'));
+  $('import-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   let total = 0;
   for (const acc of persona.accounts) {
     await sleep(450);
@@ -643,6 +651,8 @@ async function rerunHuanan(btn) {
   const runId = S.runId;
   btn.disabled = true;
   btn.textContent = '平行宇宙重開中…';
+  // 手機上圖表可能在畫面外，重開時把綠線長出來的地方帶進視野
+  $('chart').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   const huananStrategy = S.E.resolveStrategy('huanan', S.persona, S.data.assumptions);
   renderGear(huananStrategy.gear || []);
   S.huanan = S.E.runLife(S.persona, 'huanan', S.timeline, S.choices, S.data);
