@@ -64,3 +64,18 @@ def test_bedrock_failure_falls_back_to_offline(monkeypatch):
 
     ev, source = server.next_event(Life("癸", age=40), random.Random(1), ask=boom)
     assert source == "offline" and ev["choices"]
+
+
+def test_next_year_is_written_right_after_choosing(base_url, monkeypatch):
+    calls = []
+
+    def fake(life, rng):
+        calls.append(life.age)
+        return server.offline_event(life, rng), "offline"
+
+    monkeypatch.setattr(server, "next_event", fake)
+    _, game = post(base_url + "/api/new", {"name": "子"})
+    post(base_url + "/api/event", {"id": game["id"]})
+    post(base_url + "/api/choose", {"id": game["id"], "choice": 0})
+    post(base_url + "/api/event", {"id": game["id"]})
+    assert calls == [0, 1]  # 1 歲是選完就先寫的，按「過一年」時不會再寫一次

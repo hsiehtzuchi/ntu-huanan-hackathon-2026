@@ -92,7 +92,7 @@ uv run --no-project --with pytest python -m pytest -q
 
 - 金鑰不在這個 repo。照 AWS 預設的順序找：環境變數 → `~/.aws`（要指定 profile 就設 `AWS_PROFILE`）→ EC2 的 IAM role。本機開發把 Workshop Studio 給的那幾行 `export` 貼進終端機就好，那組幾個小時後會過期，過期再去複製新的。
 - 區域固定 us-west-2（`LIFE_AWS_REGION`），這個帳號只開放 us-east-1 和 us-west-2。
-- 預設模型 `us.anthropic.claude-sonnet-5-5`，一年大約 7 秒。換模型設 `LIFE_MODEL`，要用 `us.` 或 `global.` 開頭的 ID，直接 `anthropic.` 開頭的叫不動。
+- 預設模型 `us.anthropic.claude-sonnet-5-5`，寫一年大約 4～5 秒；選完選項伺服器就先寫下一年，玩家看結果的時候同時在寫，按「過一年」通常只要再等 1～2 秒。換模型設 `LIFE_MODEL`，要用 `us.` 或 `global.` 開頭的 ID，直接 `anthropic.` 開頭的叫不動。
 - 全隊每秒不超過 1 次請求：每次叫之前先排 `/tmp/hackathon_bedrock_slot.lock` 的名額，兩次至少隔 2 秒（`BEDROCK_SLOT_GAP`，最少 1.2）。
 - Bedrock 失敗或回的格式不對，那一年改用內建事件，畫面會標「這一年用的是內建事件」，原因印在伺服器的終端機。
 - 送出去的只有角色名字、年紀、四個數值和最近 12 年的紀錄，都是遊戲裡編的。
