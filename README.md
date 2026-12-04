@@ -78,17 +78,17 @@ open deck/index.html               # 5 頁簡報，方向鍵換頁
 
 網址參數：`?seed=1` 固定命運（彩排用），`?persona=A|B|C` 直接選人設，`?speed=30` 每年幾毫秒，`?autoplay=1` 卡片自動選第一個、自動按重開。
 
-彩排建議（`node tools/sweep.mjs`，卡片都選第一個）：
-- `?persona=B&seed=1`：原本 44 歲現金流斷裂，華南配置 60 歲達成退休目標，65 歲多 1,197 萬。
-- `?persona=A&seed=1`：原本 65 歲只有 106 萬（C 級），華南配置 64 歲達標、多 1,152 萬。
-- 不要用 C 的 seed 5，兩邊差距小。
+台上用的命運（卡片都選第一個；差距都挑接近 1,000 條命運的中位數，不是挑最好看的）：
+- `?persona=A&seed=2289`：5 張卡（投資啟蒙 26、結婚 30、飆股群組 38、黑天鵝 43、股災 45 歲）。原本 C 級，華南配置 65 歲達標（A 級），65 歲可動用資產多 745 萬；1,000 條命運裡華南配置 100% 比較好，中位數多 727 萬。
+- `?persona=B&seed=2415`：第一輪 36 歲現金流斷裂（投資啟蒙 25、飆股群組 30、居住 32、黑天鵝 34 歲），華南配置 58 歲達標（S 級），多 498 萬；1,000 條命運 99% 比較好，中位數多 499 萬。
+- 卡片和觸發年紀都跟著 seed 走；改了 `web/data/` 之後要重跑確認。
 
 ### 計算與敘事分離
 
 - 錢全部由 `web/engine.js` 算：純函式、同 seed 同結果，在瀏覽器裡跑，不連網。金額都換算成今天的錢（實質）。
 - LLM 只用兩次：開局旁白、結算診斷書。送去的數字都是引擎算好的，提示詞要求不能自己算、不推薦個股、不保證報酬。回應存在 `cache/llm/`，彩排過的劇情現場秒回。Bedrock 要想十幾秒，畫面先放本地文案，寫好再換。
 - Bedrock 憑證照 AWS 預設順序找（環境變數 → `~/.aws` → EC2 的 IAM role），金鑰不在 repo；環境裡沒設任何憑證、本機又有 `~/.aws` 的 `hackathon` profile 時自動用它。每次叫之前排 `/tmp/hackathon_bedrock_slot.lock` 的全機節流，這台機器每 2 秒最多一次（全隊額度每秒 1 次）。
-- Open Finance 匯入畫面是模擬資料，畫面上有標「模擬整合多行資產」。
+- Open Finance 匯入畫面是模擬資料，畫面上有標「模擬整合多行資產」。對照開放銀行三個階段：第一階段公開利率（SnY）、第二階段跨行帳戶（模擬匯入）、第三階段交易（結算按鈕，模擬串接）。
 
 ### 檔案
 
@@ -97,15 +97,16 @@ open deck/index.html               # 5 頁簡報，方向鍵換頁
 | `web/engine.js` | 確定性財務引擎：timeline、simulateYear、runLife、評級、debuff |
 | `web/app.js`、`web/plot.js`、`web/index.html`、`web/style.css` | 單頁 App 和 SVG 折線圖 |
 | `web/data/assumptions.json` | 利率、通膨、房價、保險、退休目標的假設；標「假設」的上台前要確認 |
-| `web/data/personas.json`、`cards.json`、`events.json`、`fallback.json` | 人設、5 張關鍵卡、日常事件、斷網文案 |
+| `web/data/personas.json`、`cards.json`、`events.json`、`fallback.json` | 人設、8 張關鍵卡（每局抽最多 7 張）、日常事件、斷網文案 |
 | `server.py`、`life/story.py`、`life/bedrock.py` | 靜態檔、`/api/narration`、`/api/diagnosis`、快取、叫 Bedrock |
 | `Dockerfile`、`deploy/deploy.sh` | 部署到 us-west-2 的 EC2，見下面「部署」 |
 | `deck/index.html`、`docs/講稿.md`、`docs/QA.md` | 簡報、3 分鐘講稿、評審 QA（【待填】的數字彩排後補） |
 
 ### 要確認的假設
 
-- SnY 高利活存年利率 1.5%、醫療險每月 1,500 元理賠八成、勞保勞退每月 2 萬，都是示範假設，在 `web/data/assumptions.json`。
-- 房價 600 萬、房貸 2.2% 30 年、頭期不夠跟爸媽無息借，月付當成實質固定金額（偏保守）。
+- SnY 2.3% 照華南現行活動（只算 10 萬以內、每月要完成任務、活動到 115/12/31），上台前到官網確認；醫療險每月 1,500 元理賠八成、勞保勞退每月 2 萬（對照勞保公式約 2.1 萬）是示範假設。
+- 房價 600 萬、房貸 2.309%（內政部 115Q2）30 年、頭期不夠跟爸媽無息借，月付當成實質固定金額（偏保守）。
+- 每個數字的出處列在 `web/data/assumptions.json` 的 `sources`，原始統計在 `data/stats/`（主計總處、內政部、證交所）。
 
 ### 部署
 
