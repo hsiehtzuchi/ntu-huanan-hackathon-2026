@@ -50,9 +50,12 @@
   .start__note { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.6; color: var(--ink); }
   @media (max-width: 639px) { .start__form .composer .btn { padding-inline: var(--s-4); } .start__form .composer textarea { padding-inline: 4px; }
     .start__form .composer textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-  /* 最後一站：165 大數字（選擇器要壓過 .s3d-card p 的 18px，字級同 h2）、撥打鍵、隱私一句話 */
+  /* 最後一站：165 大數字（選擇器要壓過 .s3d-card p 的 18px，字級同 h2）、撥打鍵、LINE 條碼（電腦上）、隱私一句話 */
   .s3d-card .call-num { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 2.4vw + 10px, 40px); line-height: 1; color: var(--accent); }
   .call-num span { display: block; margin-top: var(--s-2); font-family: var(--font-text); font-size: 17px; font-weight: 400; line-height: 1.6; color: var(--muted); }
+  .qr { display: flex; align-items: center; gap: var(--s-4); margin: 0; color: var(--muted); font-size: 17px; }
+  .qr img { width: 112px; height: 112px; flex: none; padding: 8px; background: #ffffff; border-radius: var(--r-md); }
+  @media (max-width: 1023px) { .qr { display: none; } }
   .footer__legal { color: var(--muted); font-size: 17px; }
 </style>
 <script>
@@ -99,7 +102,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGL2RenderingC
       <div class="hero-text">
         <div class="hero-copy">
           <h1 id="hero-h">收到怪訊息<br><span class="gold">先問我</span>再動作</h1>
-          <p class="t-lead">可疑簡訊、怪電話、叫你去轉帳，先貼給防詐小幫手看。在這個網站就能問，答案附上資料來源。</p>
+          <p class="t-lead">可疑簡訊、怪電話、叫你去轉帳，先貼給防詐小幫手看，答案附上資料來源。</p>
           <dl class="hero-facts nums">
             <div><dt>反詐騙諮詢專線</dt><dd>165</dd></div>
             <div><dt>件事幫你擋</dt><dd>4</dd></div>

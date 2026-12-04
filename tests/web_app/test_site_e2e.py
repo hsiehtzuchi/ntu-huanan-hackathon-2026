@@ -43,7 +43,7 @@ setTimeout(dump, 55000);  // 卡住也把走到哪一步吐出來
   out.homeWide = hd.documentElement.scrollWidth; out.homeText = hd.body.innerText;
   const add = hd.querySelector('.hero .btn--primary');
   out.add = add.getAttribute('href'); out.addTop = add.getBoundingClientRect().bottom <= h.innerHeight;
-  out.qr = hd.querySelector('.qr') === null; out.homeSmall = small(hd, 'main a, footer a, #hplus, #hsend, #hq');
+  out.qr = hd.querySelectorAll('.qr img').length; out.homeSmall = small(hd, 'main a, footer a, #hplus, #hsend, #hq');
   out.askHref = hd.querySelector('.hero a[href="/ask"]').getAttribute('href');
   out.tools = [...hd.querySelectorAll('.tool a.tool__go')].map(a => a.getAttribute('href'));  // 四件事一屏一件，每屏一顆按鈕
   out.homeFx = hd.querySelectorAll('[data-s3d-mount][aria-hidden="true"]').length;  // 首頁改成捲動 3D 故事，盾牌只留在 /ask
@@ -57,7 +57,7 @@ setTimeout(dump, 55000);  // 卡住也把走到哪一步吐出來
   await until(() => cd.querySelector('.msg.bot:not(.wait)'));
   out.carryPath = c.location.pathname; out.carryMe = (cd.querySelector('.msg.me') || {}).textContent;
   const cb = cd.querySelector('.msg.bot') || {};
-  out.carryBot = cb.textContent || ''; out.carrySrc = cb.querySelectorAll ? cb.querySelectorAll('.src a').length : 0;
+  out.carryBot = cb.textContent || ''; out.carrySrc = cb.querySelectorAll ? cb.querySelectorAll('.src a, a[href^="tel:"]').length : 0;  // 求救那則和 LINE 一樣是撥號卡，不是來源
   out.carryQuick = labels(cd); out.carryLeft = cd.defaultView.sessionStorage.getItem('helper:q');
   out.step = 'home image';
   // 首頁按加號：圖不在首頁讀也不存，直接到 /ask 請使用者按鍵選圖
@@ -84,7 +84,7 @@ setTimeout(dump, 55000);  // 卡住也把走到哪一步吐出來
   out.openQuick = labels(d); out.askFx = d.querySelectorAll('[data-fx="shield"][aria-hidden="true"]').length;
   out.openText = d.querySelector('.opening').textContent;
   d.querySelector('#quick button').click(); out.prompt = d.getElementById('q').value;
-  d.getElementById('q').value = '我是地檢署檢察官，你的帳戶涉及洗錢，要把存款轉到監管帳戶';
+  d.getElementById('q').value = '老師說到 web.hanlve-touzi.tw 開戶就能穩賺';  // 165 涉詐網址，LINE 判紅燈
   d.getElementById('q').dispatchEvent(new w.Event('input'));
   d.getElementById('send').click();
   await until(() => d.querySelectorAll('.msg.bot').length >= 1);
@@ -175,8 +175,8 @@ def got(site):
     return json.loads(m.group(1).replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"))
 
 
-def test_home_fits_phone_and_leads_to_ask(got):  # 12/04 加 LINE 好友和條碼拿掉，主按鈕改去 /ask
-    assert got["homeWide"] <= 390 and got["addTop"] and got["qr"]
+def test_home_fits_phone_and_leads_to_line_and_ask(got):
+    assert got["homeWide"] <= 390 and got["addTop"] and got["qr"] == 0  # 12/04 取消 LINE，首頁不放加好友條碼
     assert got["add"] == "/ask" and got["askHref"] == "/ask"
     assert got["homeSmall"] == []
     assert got["tools"] == ["/check", "/statement", "/photo", "/bank"]  # 四條頁面線都併進來了，不再寫下一版開放
