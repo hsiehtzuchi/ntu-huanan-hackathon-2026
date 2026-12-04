@@ -999,9 +999,20 @@ function renderComparison(a, b) {
 
 // 兩個宇宙的時間軸並排：同一條命運，差在哪幾年。預設只列關鍵年份，展開看每一年
 const TL2_KEY = /華南|理賠|負債|欠債|斷裂|信貸|借/;
+// 市場是同一個，只是持有的東西不同，漲跌和被迫賣出每年都會差一點；不算「不一樣」，不然每一年都被標
+const TL2_NOISE = /台股|股市|被迫賣出/;
+
+const tl2Notes = (log) => ((log && log.notes) || []).filter((n) => !TL2_NOISE.test(n));
+
+function tl2Differs(la, lb) {
+  if (!la || !lb) return false;
+  if (la.text !== lb.text || la.kind !== lb.kind) return true;
+  return tl2Notes(la).join('|') !== tl2Notes(lb).join('|');
+}
 
 function renderUniverses(a, b) {
   const wrap = h('div', 'tl2');
+  const logAt = (r, age) => r.logs.find((x) => x.age === age);
   const rows = (ages) => {
     const grid = h('div', 'tl2-grid');
     grid.append(h('div', 'tl2-head'), h('div', 'tl2-head tl2-red', '原本的你'), h('div', 'tl2-head tl2-green', '華南防禦配置'));
@@ -1013,16 +1024,19 @@ function renderUniverses(a, b) {
     const year = S.timeline.find((y) => y.age === age);
     const card = year && year.cardId ? cardById(year.cardId) : null;
     if (card && !card.opening) return true;
-    return [a, b].some((r) => {
-      const l = r.logs.find((x) => x.age === age);
-      return l && (l.kind === 'bankrupt' || (l.notes || []).some((n) => TL2_KEY.test(n)));
-    });
+    const la = logAt(a, age);
+    const lb = logAt(b, age);
+    if (tl2Differs(la, lb)) return true;
+    return [la, lb].some((l) => l && (l.kind === 'bankrupt' || (l.notes || []).some((n) => TL2_KEY.test(n))));
   };
   const key = ages.filter(isKey);
+  const diffCount = ages.filter((age) => tl2Differs(logAt(a, age), logAt(b, age))).length;
   const top = h('details', 'tl2-box');
   top.open = true;
-  top.appendChild(h('summary', 'tl2-title', `兩個宇宙的時間軸：差在這 ${key.length} 年`));
-  top.appendChild(rows(key));
+  top.appendChild(h('summary', 'tl2-title', `兩個宇宙有 ${diffCount} 年結果不一樣`));
+  const legend = h('div', 'tl2-legend');
+  legend.append(h('span', 'tl2-mark', '螢光'), document.createTextNode(' 是兩邊不一樣的地方；股市漲跌兩邊同一個，只是持有的東西不同，不另外標'));
+  top.append(legend, rows(key));
   const all = h('details', 'tl2-box tl2-all');
   all.appendChild(h('summary', 'tl2-more', `看每一年（${ages.length} 年）`));
   all.appendChild(rows(ages));
@@ -1030,32 +1044,73 @@ function renderUniverses(a, b) {
   return wrap;
 }
 
+// 兩邊的句子開頭一樣（同一件事、同一張卡）就抽出來共用，只標後面不一樣的結果；切在標點上，不切在字中間
+function tl2Split(x, y) {
+  let n = 0;
+  while (n < x.length && n < y.length && x[n] === y[n]) n++;
+  const whole = n === x.length || n === y.length;
+  if (!whole) {
+    const cut = Math.max(x.lastIndexOf('：', n - 1), x.lastIndexOf('。', n - 1));
+    n = cut >= 0 && cut < n ? cut + 1 : 0;
+  }
+  if (n < 4) return null;
+  const rest = (s) => s.slice(n).replace(/^[。：，]/, '');
+  return [x.slice(0, n).replace(/[：，]$/, ''), rest(x), rest(y)];
+}
+
 function universeRow(age, a, b) {
   const la = a.logs.find((x) => x.age === age);
   const lb = b.logs.find((x) => x.age === age);
-  const cells = [h('div', 'tl2-age', `${age} 歲`)];
-  const shared = la && lb && la.text === lb.text && la.kind === lb.kind;
-  if (shared) cells.push(h('div', `tl2-shared tl2-${la.kind}`, la.text));
-  cells.push(universeCell(la, a, 'red', shared), universeCell(lb, b, 'green', shared));
+  const differs = tl2Differs(la, lb);
+  const ageCell = h('div', `tl2-age${differs ? ' tl2-age-diff' : ''}`, `${age} 歲`);
+  if (differs) ageCell.appendChild(h('span', 'tl2-badge', '不一樣'));
+  const cells = [ageCell];
+  let ta = la ? la.text : '';
+  let tb = lb ? lb.text : '';
+  if (la && lb) {
+    const kind = la.kind === lb.kind ? la.kind : 'daily';
+    const split = la.text === lb.text ? [la.text, '', ''] : tl2Split(la.text, lb.text);
+    if (split) {
+      ageCell.classList.add('tl2-age-span');
+      cells.push(h('div', `tl2-shared tl2-${kind}`, split[0]));
+      [, ta, tb] = split;
+    }
+  }
+  cells.push(universeCell(la, lb, a, b, 'red', ta), universeCell(lb, la, b, a, 'green', tb));
   return cells;
 }
 
-function universeCell(log, result, tone, shared) {
+function universeCell(log, other, result, otherResult, tone, ownText) {
   const cell = h('div', `tl2-cell tl2-cell-${tone}`);
   if (!log) {
     cell.classList.add('tl2-over');
     cell.textContent = result.bankrupt ? `這個宇宙在 ${result.endAge} 歲現金流斷裂` : '';
     return cell;
   }
-  if (!shared) cell.appendChild(h('div', `tl2-text tl2-${log.kind}`, log.text));
+  if (ownText) {
+    const text = h('div', `tl2-text tl2-${log.kind}`);
+    text.appendChild(h('span', other ? 'tl2-mark' : '', ownText));
+    cell.appendChild(text);
+  }
+  const otherNotes = tl2Notes(other);
   for (const n of log.notes || []) {
     const hn = /華南|理賠/.test(n);
     const bad = /負債|欠債|斷裂|借/.test(n);
-    cell.appendChild(h('div', `tl2-note${hn ? ' tl2-hn' : ''}${bad ? ' tl2-bad' : ''}`, n));
+    const note = h('div', `tl2-note${hn ? ' tl2-hn' : ''}${bad ? ' tl2-bad' : ''}`);
+    const only = other && !TL2_NOISE.test(n) && !otherNotes.includes(n);
+    note.appendChild(h('span', only ? 'tl2-mark' : '', n));
+    cell.appendChild(note);
   }
   const i = result.logs.indexOf(log);
   const snap = result.years[i + 1];
-  if (snap) cell.appendChild(h('div', 'tl2-money', `可動用 ${fm(snap.liquid)}`));
+  if (snap) {
+    cell.appendChild(h('div', 'tl2-money', `可動用 ${fm(snap.liquid)}`));
+    const o = other ? otherResult.years[otherResult.logs.indexOf(other) + 1] : null;
+    if (tone === 'green' && o) {
+      const gap = snap.liquid - o.liquid;
+      if (Math.abs(gap) >= 1000) cell.appendChild(h('div', `tl2-gap ${gap > 0 ? 'tl2-gap-up' : 'tl2-gap-down'}`, `比原本${gap > 0 ? '多' : '少'} ${fm(Math.abs(gap))}`));
+    }
+  }
   return cell;
 }
 

@@ -890,3 +890,14 @@ body:has(#screen-select:not(.hidden)) .speed-ctl { display: none; }
 .tl2-pane { flex: 1; min-height: 0; overflow-y: auto; }
 .tl2-pane .tl2 { margin-top: 0; }
 .tl2-pane .tl2-box:first-child { border-top: none; padding-top: 0; }
+
+/* 兩個宇宙不一樣的地方：螢光筆標記和「不一樣」小標 */
+.tl2-mark { background: linear-gradient(transparent 55%, var(--highlight) 55%); }
+.tl2-legend { color: var(--muted); font-size: 13px; margin: -4px 0 8px; }
+.tl2-age-diff { color: var(--ink); font-weight: 800; }
+.tl2-badge { display: block; width: max-content; margin-top: 4px; padding: 1px 6px; border-radius: 6px; background: var(--highlight); color: var(--ink); font-size: 12px; font-weight: 800; }
+.tl2-gap { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tl2-gap-up { color: var(--green); }
+.tl2-gap-down { color: var(--red); }
+@media (max-width: 800px) { .tl2-grid { grid-template-columns: 52px 1fr 1fr; } }
+.tl2-age-span { grid-row: span 2; }
