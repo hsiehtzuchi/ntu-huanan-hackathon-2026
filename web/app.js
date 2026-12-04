@@ -1,147 +1,868 @@
-// 畫面只負責顯示；規則和隨機都在伺服器。模型寫的字一律用 textContent 放，不當 HTML。
+// app.js — Money Multiverse frontend. Vanilla ES module, no build step.
+// All model/LLM text is inserted with textContent only.
+import { createChart } from './plot.js';
+
+const BUILTIN_NARRATION = '接下來 40 年，會有加班、喜帖、颱風假，也會有讓人措手不及的大事。命運已經洗好牌，看看你的理財習慣能把你帶到哪裡。';
+const BUILTIN_DIAGNOSIS = '{persona}這一生的結算是「{title}」。退休目標是 {target}。命運一樣，差別在配置：緊急預備金、基礎保障和定期定額的紀律，決定了風暴來時你站不站得住。';
+const API_TIMEOUT_MS = 60000; // 快取沒中時 Bedrock 要先思考，常常超過 15 秒；等待期間畫面先用本地文案
+
+// ---------- single state object ----------
+const S = {
+  E: null,               // engine module
+  data: null,            // {assumptions, personas, events, cards}
+  fallback: null,
+  params: null,          // {seed, speed, autoplay, persona}
+  personaId: null,
+  persona: null,
+  strategy: null,
+  timeline: null,
+  choices: {},
+  sim: null,             // live engine State
+  prevSnap: null,
+  result: null,          // default-strategy Result
+  huanan: null,          // huanan Result
+  chart: null,
+  runId: 0,              // increments to cancel in-flight runs
+  statusEls: {},
+};
+
+// ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
-const STATS = [["health", "健康"], ["happiness", "快樂"], ["smarts", "智力"]];
-let gameId = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const show = (node, on = true) => node.classList.toggle('hidden', !on);
+const fm = (n) => (S.E ? S.E.formatMoney(n) : String(Math.round(n)));
 
-async function api(path, body) {
-  const res = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "伺服器出錯了");
-  return data;
+function h(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
 }
 
-function showError(err) {
-  $("error").textContent = err ? `出錯了：${err.message}` : "";
-  $("error").hidden = !err;
+function readParams() {
+  const q = new URLSearchParams(location.search);
+  const seedRaw = q.get('seed');
+  const seed = seedRaw !== null && seedRaw !== '' && Number.isFinite(Number(seedRaw))
+    ? Math.floor(Number(seedRaw)) : Math.floor(Math.random() * 1e6);
+  const speed = Number(q.get('speed'));
+  return {
+    seed,
+    speed: Number.isFinite(speed) && speed > 0 ? speed : 700,
+    autoplay: q.get('autoplay') === '1',
+    persona: q.get('persona'),
+  };
 }
 
-function money(n) {
-  return `NT$${n.toLocaleString("zh-TW")}`;
-}
-
-function renderLife(life) {
-  $("who").textContent = life.name;
-  $("age").textContent = `${life.age} 歲・${life.stage}`;
-  renderStats(life);
-  renderLog(life.log);
-  if (!life.alive) {
-    $("card").hidden = true;
-    $("dead").hidden = false;
-    $("epitaph").textContent = `${life.name}${life.cause}，享年 ${life.age} 歲，存款 ${money(life.money)}。`;
-  }
-}
-
-function renderStats(life) {
-  const rows = [];
-  for (const [key, label] of STATS) {
-    const bar = document.createElement("meter");
-    Object.assign(bar, { min: 0, max: 100, low: 30, high: 70, optimum: 100, value: life[key] });
-    const num = document.createElement("span");
-    num.textContent = life[key];
-    rows.push([label, bar, num]);
-  }
-  rows.push(["存款", money(life.money)]);
-
-  $("stats").replaceChildren();
-  for (const [label, ...value] of rows) {
-    const dt = document.createElement("dt");
-    dt.textContent = label;
-    const dd = document.createElement("dd");
-    dd.append(...value);
-    $("stats").append(dt, dd);
-  }
-}
-
-function renderLog(log) {
-  $("log").replaceChildren();
-  for (const e of [...log].reverse()) {
-    const li = document.createElement("li");
-    const age = document.createElement("b");
-    age.textContent = `${e.age} 歲`;
-    li.append(age, ` ${e.event} 你選了「${e.choice}」。${e.result}`);
-    $("log").append(li);
-  }
-}
-
-function deltaText(fx) {
-  const parts = STATS.filter(([k]) => fx[k]).map(([k, label]) => `${label} ${fx[k] > 0 ? "+" : ""}${fx[k]}`);
-  if (fx.money) parts.push(`存款 ${fx.money > 0 ? "+" : "−"}${money(Math.abs(fx.money))}`);
-  return parts.join("、") || "沒什麼變化";
-}
-
-async function loadEvent() {
-  showError(null);
-  $("event").textContent = "命運正在寫下這一年…";
-  $("choices").replaceChildren();
-  for (const id of ["result", "deltas", "next", "source"]) $(id).hidden = true;
+async function fetchJson(url, fallbackValue) {
   try {
-    const data = await api("/api/event", { id: gameId });
-    renderLife(data.life);
-    $("event").textContent = data.event.event;
-    $("source").hidden = data.source !== "offline";
-    data.event.choices.forEach((label, i) => {
-      const btn = document.createElement("button");
-      btn.textContent = label;
-      btn.onclick = () => pick(i);
-      $("choices").append(btn);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } catch (err) {
+    if (fallbackValue !== undefined) return fallbackValue;
+    throw new Error(`讀取 ${url} 失敗：${err.message}`);
+  }
+}
+
+async function postApi(path, payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), API_TIMEOUT_MS);
+  try {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
     });
-  } catch (err) {
-    showError(err);
-    $("event").textContent = "這一年還沒寫出來。";
-    $("next").hidden = false;
-    $("next").textContent = "再試一次";
+    if (!res.ok) return null;
+    const body = await res.json();
+    return typeof body.text === 'string' && body.text.trim() ? body : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-async function pick(i) {
-  showError(null);
-  for (const btn of $("choices").querySelectorAll("button")) btn.disabled = true;
+function pick(list, salt = 0) {
+  if (!Array.isArray(list) || !list.length) return null;
+  return list[Math.abs(S.params.seed + salt) % list.length];
+}
+
+function safeDescribe(effects, salary) {
+  if (!effects) return '';
+  try { return S.E.describeEffects(effects, salary) || ''; } catch { return ''; }
+}
+
+function bootError(msg) {
+  const box = $('boot-error');
+  box.textContent = msg;
+  show(box);
+}
+
+// ---------- boot ----------
+async function boot() {
+  S.params = readParams();
+  $('seed-tag').textContent = `命運 #${S.params.seed}`;
   try {
-    const data = await api("/api/choose", { id: gameId, choice: i });
-    $("choices").replaceChildren();
-    $("result").textContent = data.result;
-    $("deltas").textContent = deltaText(data.effects);
-    $("result").hidden = false;
-    $("deltas").hidden = false;
-    renderLife(data.life);
-    if (data.life.alive) {
-      $("next").textContent = "過一年";
-      $("next").hidden = false;
+    S.E = await import('./engine.js');
+  } catch (err) {
+    bootError(`引擎 engine.js 載入失敗：${err.message}`);
+    return;
+  }
+  try {
+    const [assumptions, personas, events, cards] = await Promise.all(
+      ['assumptions', 'personas', 'events', 'cards'].map((n) => fetchJson(`./data/${n}.json`)),
+    );
+    S.data = { assumptions, personas, events, cards };
+  } catch (err) {
+    bootError(err.message);
+    return;
+  }
+  S.fallback = await fetchJson('./data/fallback.json', null);
+  wireStaticButtons();
+  renderPersonas();
+  const okIds = [...S.data.personas.slice(0, PRESET_COUNT).map((p) => p.id), CUSTOM_ID];
+  // 網址指定 C、D、E 這類沒放在開局的人設也照樣能跑，彩排用
+  selectPersona(S.params.persona && (okIds.includes(S.params.persona) || S.data.personas.some((p) => p.id === S.params.persona))
+    ? S.params.persona : S.data.personas[0].id);
+  if (S.params.autoplay) setTimeout(() => runImport(), 500);
+}
+
+function wireStaticButtons() {
+  $('btn-import').addEventListener('click', () => runImport());
+  setupSpeed();
+  // 抉擇卡可以先收起來看圖表和狀態，再點浮動按鈕回來；選項的 Promise 一直等著，不影響流程
+  $('card-peek').addEventListener('click', () => { show($('card-overlay'), false); show($('card-return')); });
+  $('card-return').addEventListener('click', () => { show($('card-return'), false); show($('card-overlay')); });
+  // 手機上旁白和診斷預設折疊，點一下展開
+  for (const id of ['narration', 'result-pane']) {
+    $(id).addEventListener('click', (e) => {
+      const t = e.target.closest('.narration, .diagnosis');
+      if (t) t.classList.toggle('expanded');
+    });
+  }
+  $('cta-close').addEventListener('click', () => show($('cta-overlay'), false));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') show($('cta-overlay'), false);
+  });
+}
+
+// ---------- screen 1: persona select ----------
+const PRESET_COUNT = 2; // 開局只放前兩個預設人設，第三格是自訂；其他人設留在 personas.json 給測試和 sweep 用
+const CUSTOM_ID = 'custom';
+
+function renderPersonas() {
+  const list = $('persona-list');
+  list.replaceChildren();
+  for (const p of S.data.personas.slice(0, PRESET_COUNT)) {
+    const card = h('button', 'persona-card');
+    card.type = 'button';
+    card.dataset.id = p.id;
+    card.appendChild(h('div', 'persona-id', `人設 ${p.id}`));
+    card.appendChild(h('div', 'persona-label', p.label));
+    card.appendChild(h('div', 'persona-blurb', p.blurb));
+    const facts = h('div', 'persona-facts');
+    facts.appendChild(h('span', '', `月薪 ${fm(p.salary)}`));
+    facts.appendChild(h('span', '', `現金 ${fm(p.cash)}`));
+    facts.appendChild(h('span', '', `投資 ${fm(p.invest)}`));
+    card.appendChild(facts);
+    card.addEventListener('click', () => selectPersona(p.id));
+    list.appendChild(card);
+  }
+  const custom = h('button', 'persona-card persona-custom');
+  custom.type = 'button';
+  custom.dataset.id = CUSTOM_ID;
+  custom.appendChild(h('div', 'persona-id', '自訂'));
+  custom.appendChild(h('div', 'persona-label', '輸入你自己的人生'));
+  custom.appendChild(h('div', 'persona-blurb', '年齡、月薪、存款、房租、花錢習慣都自己填，用同一套命運跑你的 40 年'));
+  custom.addEventListener('click', () => selectPersona(CUSTOM_ID));
+  list.appendChild(custom);
+  buildCustomForm();
+}
+
+// 自訂欄位：[key, 標籤, 最小, 最大, 間距]；預設值從人設 A 帶入
+const CUSTOM_FIELDS = [
+  ['age', '現在幾歲', 18, 60, 1],
+  ['salary', '月薪（元）', 0, 500000, 1000],
+  ['cash', '活存現金（元）', 0, 50000000, 10000],
+  ['invest', '投資部位（元）', 0, 50000000, 10000],
+  ['rent', '每月房租（元，住家裡填 0）', 0, 200000, 1000],
+  ['living', '每月基本生活費（元）', 0, 300000, 1000],
+  ['spendRatio', '月光程度（可支配所得花掉幾 %）', 0, 100, 5],
+];
+
+function buildCustomForm() {
+  const form = $('custom-form');
+  form.replaceChildren();
+  const base = S.data.personas[0];
+  const init = { ...base, spendRatio: Math.round(base.spendRatio * 100) };
+  for (const [key, label, min, max, step] of CUSTOM_FIELDS) {
+    const row = h('label', 'custom-field');
+    row.appendChild(h('span', 'custom-label', label));
+    const input = h('input');
+    Object.assign(input, { type: 'number', name: key, min, max, step, value: init[key] ?? 0, required: true });
+    row.appendChild(input);
+    form.appendChild(row);
+  }
+  const hold = h('label', 'custom-field');
+  hold.appendChild(h('span', 'custom-label', '投資放在哪'));
+  const sel = h('select');
+  sel.name = 'holding';
+  for (const [v, t] of [['diversified', '分散型 ETF'], ['single', '單一標的']]) {
+    const o = h('option', '', t);
+    o.value = v;
+    sel.appendChild(o);
+  }
+  hold.appendChild(sel);
+  form.appendChild(hold);
+  const cities = Object.keys(S.data.assumptions.peers?.savingsByCity || {});
+  if (cities.length) { // 有同城比較資料的版本才問城市
+    const city = h('label', 'custom-field');
+    city.appendChild(h('span', 'custom-label', '住在哪個城市'));
+    const csel = h('select');
+    csel.name = 'city';
+    for (const c of cities) {
+      const o = h('option', '', c);
+      o.value = c;
+      if (c === base.city) o.selected = true;
+      csel.appendChild(o);
     }
-  } catch (err) {
-    showError(err);
-    for (const btn of $("choices").querySelectorAll("button")) btn.disabled = false;
+    city.appendChild(csel);
+    form.appendChild(city);
   }
 }
 
-async function start(name) {
-  showError(null);
-  try {
-    const data = await api("/api/new", { name });
-    gameId = data.id;
-    $("start").hidden = true;
-    $("game").hidden = false;
-    $("card").hidden = false;
-    $("dead").hidden = true;
-    renderLife(data.life);
-    await loadEvent();
-  } catch (err) {
-    showError(err);
+function customPersona() {
+  const form = $('custom-form');
+  const num = (key) => {
+    const [, , min, max] = CUSTOM_FIELDS.find((f) => f[0] === key);
+    const v = Number(form.elements[key].value);
+    return Math.min(max, Math.max(min, Number.isFinite(v) ? Math.round(v) : min));
+  };
+  const age = num('age');
+  const salary = num('salary');
+  const cash = num('cash');
+  const invest = num('invest');
+  const holding = form.elements.holding.value;
+  const accounts = [{ bank: '你的帳戶', type: '活存', balance: cash }];
+  if (invest > 0) accounts.push({ bank: '你的證券戶', type: holding === 'single' ? '單一標的' : '分散型 ETF', balance: invest });
+  return {
+    id: CUSTOM_ID,
+    label: `${age} 歲的自訂人生`,
+    blurb: `月薪 ${fm(salary)}、活存 ${fm(cash)}、投資 ${fm(invest)}`,
+    age,
+    salary,
+    cash,
+    invest,
+    holding,
+    rent: num('rent'),
+    living: num('living'),
+    spendRatio: num('spendRatio') / 100,
+    accounts,
+    ...(form.elements.city ? { city: form.elements.city.value } : {}),
+  };
+}
+
+function currentPersona() {
+  if (S.personaId === CUSTOM_ID) return customPersona();
+  return S.data.personas.find((p) => p.id === S.personaId);
+}
+
+// 速度只改每年之間的停頓，不影響計算結果
+function setupSpeed() {
+  const btns = [...document.querySelectorAll('#speed-ctl button')];
+  const mark = () => btns.forEach((b) => b.classList.toggle('on', Number(b.dataset.speed) === S.params.speed));
+  for (const b of btns) b.addEventListener('click', () => { S.params.speed = Number(b.dataset.speed); mark(); });
+  mark();
+}
+
+function selectPersona(id) {
+  S.runId++; // 取消還在跑的 Open Finance 匯入動畫，不然會用舊人設開局
+  S.personaId = id;
+  for (const node of document.querySelectorAll('.persona-card')) {
+    node.classList.toggle('selected', node.dataset.id === id);
+  }
+  show($('custom-form'), id === CUSTOM_ID);
+  show($('import-panel'), false);
+  $('btn-import').disabled = false;
+}
+
+async function runImport() {
+  const persona = currentPersona();
+  if (!persona) return;
+  const runId = ++S.runId;
+  $('btn-import').disabled = true;
+  const list = $('import-list');
+  list.replaceChildren();
+  show($('import-total'), false);
+  show($('import-panel'));
+  $('import-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  let total = 0;
+  for (const acc of persona.accounts) {
+    await sleep(450);
+    if (runId !== S.runId) return;
+    total += acc.balance;
+    const row = h('li', 'import-row-item');
+    row.appendChild(h('span', 'import-bank', acc.bank));
+    row.appendChild(h('span', 'import-type', acc.type));
+    row.appendChild(h('span', 'import-bal', fm(acc.balance)));
+    row.appendChild(h('span', 'import-ok', '✓ 已匯入'));
+    list.appendChild(row);
+  }
+  await sleep(350);
+  if (runId !== S.runId) return;
+  const tot = $('import-total');
+  tot.textContent = `整合完成：${persona.accounts.length} 個帳戶，合計 ${fm(total)}（現金 ${fm(persona.cash)}＋投資 ${fm(persona.invest)}）`;
+  show(tot);
+  await sleep(900);
+  if (runId !== S.runId) return;
+  enterGame(persona);
+}
+
+// ---------- screen 2: intro + fast-forward ----------
+function enterGame(persona) {
+  const { E, data } = S;
+  S.persona = persona;
+  S.strategy = E.resolveStrategy('default', persona, data.assumptions);
+  S.timeline = E.makeTimeline(S.params.seed, persona, data);
+  S.choices = {};
+  S.sim = E.createState(persona, S.strategy, data.assumptions);
+  S.result = null;
+  S.huanan = null;
+  S.prevSnap = null;
+
+  show($('screen-select'), false);
+  show($('screen-game'));
+  document.body.classList.remove('phase-result');
+  show($('result-pane'), false);
+  show(document.querySelector('.narration-panel'));
+  $('log').replaceChildren(h('li', 'log-empty', '按下「開始人生」，命運開始快轉。'));
+
+  setupChart(persona);
+  buildStatus();
+  updateStatus(E.snapshot(S.sim));
+  renderDebuffs(E.debuffs(persona, S.strategy, data.assumptions));
+  renderIntroStage(persona);
+  loadNarration(persona);
+}
+
+function setupChart(persona) {
+  const box = $('chart');
+  if (!S.chart) S.chart = createChart(box, { formatMoney: fm });
+  S.chart.clear();
+  S.chart.setDomain(persona.age, S.data.assumptions.retireAge);
+  S.chart.setTarget(S.E.retireTarget(persona, S.data.assumptions));
+  S.chart.addPoint('red', { x: persona.age, y: S.E.snapshot(S.sim).liquid });
+}
+
+// ----- status bar -----
+const STAT_DEFS = [
+  { key: 'age', label: '年齡', fmt: (v) => `${v} 歲` },
+  { key: 'liquid', label: '可動用資產', fmt: (v) => fm(v), sub: '以今天的錢計算' },
+  { key: 'monthlyFlow', label: '每月淨現金流', fmt: (v) => `${v >= 0 ? '+' : ''}${fm(v)}` },
+  { key: 'happiness', label: '快樂', fmt: (v) => `${Math.round(v)}` },
+  { key: 'health', label: '健康', fmt: (v) => `${Math.round(v)}` },
+];
+
+function buildStatus() {
+  const box = $('status');
+  box.replaceChildren();
+  S.statusEls = {};
+  for (const def of STAT_DEFS) {
+    const cell = h('div', `stat stat-${def.key}`);
+    const label = h('div', 'stat-label', def.label);
+    if (def.sub) label.appendChild(h('span', 'stat-sub', def.sub));
+    const value = h('div', 'stat-value', '—');
+    const bar = h('div', 'bar');
+    const fill = h('div', 'bar-fill');
+    bar.appendChild(fill);
+    cell.append(label, value, bar);
+    box.appendChild(cell);
+    S.statusEls[def.key] = { cell, value, fill };
   }
 }
 
-$("start").onsubmit = (e) => {
-  e.preventDefault();
-  start($("name").value);
-};
-$("next").onclick = loadEvent;
-$("again").onclick = () => {
-  $("game").hidden = true;
-  $("start").hidden = false;
-  $("name").value = "";
-  $("name").focus();
-};
+function barFraction(key, snap) {
+  const p = S.persona;
+  const retire = S.data.assumptions.retireAge;
+  switch (key) {
+    case 'age': return (snap.age - p.age) / (retire - p.age);
+    case 'liquid': return snap.liquid / (S.chart ? S.E.retireTarget(p, S.data.assumptions) || 1 : 1);
+    case 'monthlyFlow': return 0.5 + snap.monthlyFlow / (2 * Math.max(1, snap.salary || p.salary));
+    default: return snap[key] / 100;
+  }
+}
+
+function barTone(key, snap) {
+  if (key === 'liquid') return snap.liquid < 0 ? 'bad' : 'good';
+  if (key === 'monthlyFlow') return snap.monthlyFlow < 0 ? 'bad' : 'good';
+  if (key === 'happiness' || key === 'health') return snap[key] < 35 ? 'bad' : snap[key] < 60 ? 'warn' : 'good';
+  return 'neutral';
+}
+
+function flash(cell, dir) {
+  cell.classList.remove('flash-up', 'flash-down');
+  void cell.offsetWidth; // restart animation
+  cell.classList.add(dir > 0 ? 'flash-up' : 'flash-down');
+}
+
+function updateStatus(snap, tone = 'red') {
+  const prev = S.prevSnap;
+  for (const def of STAT_DEFS) {
+    const els = S.statusEls[def.key];
+    const v = snap[def.key];
+    els.value.textContent = def.fmt(v);
+    const frac = Math.max(0, Math.min(1, barFraction(def.key, snap)));
+    els.fill.style.width = `${(frac * 100).toFixed(1)}%`;
+    els.fill.dataset.tone = barTone(def.key, snap);
+    if (prev && def.key !== 'age' && Math.abs(v - prev[def.key]) > 0.5) flash(els.cell, v - prev[def.key]);
+  }
+  $('status').dataset.universe = tone;
+  S.prevSnap = snap;
+}
+
+function renderDebuffs(list) {
+  const box = $('debuffs');
+  box.replaceChildren();
+  if (!list.length) {
+    box.appendChild(h('span', 'chip chip-ok', '✓ 沒有財務 Debuff'));
+    return;
+  }
+  for (const d of list) {
+    const chip = h('span', 'chip');
+    chip.appendChild(h('span', 'chip-icon', '▼'));
+    chip.appendChild(h('span', 'chip-label', d.label));
+    if (d.detail) chip.title = d.detail;
+    box.appendChild(chip);
+  }
+}
+
+// 重開後狀態列顯示華南配置的全程；起始 Debuff 是開局的狀態，放在這裡會像華南配置還有病
+function renderGear(gear) {
+  const box = $('debuffs');
+  box.replaceChildren();
+  for (const g of gear) box.appendChild(h('span', 'chip chip-ok', `✓ ${g}`));
+}
+
+// ----- narration -----
+function fallbackNarration(debuffList) {
+  const fb = S.fallback;
+  if (!fb) return BUILTIN_NARRATION;
+  const lines = [];
+  debuffList.slice(0, 3).forEach((d, i) => {
+    const line = pick(fb.narration && fb.narration[d.id], i);
+    if (line) lines.push(line);
+  });
+  if (lines.length < 2) {
+    const def = pick(fb.narrationDefault);
+    if (def) lines.push(def);
+  }
+  return lines.join('') || BUILTIN_NARRATION;
+}
+
+async function loadNarration(persona) {
+  const runId = S.runId;
+  const list = S.E.debuffs(persona, S.strategy, S.data.assumptions);
+  $('narration').textContent = fallbackNarration(list);
+  $('narration-source').textContent = '本地文案';
+  const snap = S.E.snapshot(S.sim);
+  const body = await postApi('/api/narration', {
+    persona: persona.label,
+    age: snap.age,
+    cash: snap.cash,
+    invest: snap.invest,
+    monthlyFlow: snap.monthlyFlow,
+    debuffs: list.map((d) => d.label),
+  });
+  if (body && runId === S.runId && !S.result) {
+    $('narration').textContent = body.text;
+    $('narration-source').textContent = body.source === 'cache' ? 'AI 旁白（快取）' : 'AI 旁白';
+  }
+}
+
+function renderIntroStage(persona) {
+  const stage = $('stage');
+  stage.replaceChildren();
+  const box = h('div', 'panel intro-stage');
+  box.appendChild(h('div', 'intro-who', persona.label));
+  box.appendChild(h('div', 'intro-blurb', `${persona.blurb}。從 ${persona.age} 歲快轉到 ${S.data.assumptions.retireAge} 歲，途中有 ${S.timeline.filter((y) => y.cardId).length} 個關鍵抉擇。`));
+  const row = h('div', 'btn-row');
+  const start = h('button', 'btn btn-primary btn-big', '開始人生 ▶');
+  start.type = 'button';
+  start.id = 'btn-start';
+  start.addEventListener('click', () => startLife());
+  row.append(start, resetButton());
+  box.appendChild(row);
+  stage.appendChild(box);
+  if (S.params.autoplay) setTimeout(() => start.click(), 1000);
+}
+
+function resetButton() {
+  const b = h('button', 'btn btn-ghost', '換一個人生');
+  b.type = 'button';
+  b.addEventListener('click', () => resetToSelect());
+  return b;
+}
+
+function resetToSelect() {
+  S.runId++;
+  for (const id of ['card-overlay', 'card-return', 'gameover-overlay', 'cta-overlay']) show($(id), false);
+  show($('screen-game'), false);
+  show($('screen-select'));
+  selectPersona(S.personaId);
+  window.scrollTo(0, 0);
+}
+
+// ----- the life loop -----
+async function startLife() {
+  const runId = ++S.runId;
+  $('log').replaceChildren();
+  const stage = $('stage');
+  stage.replaceChildren(h('div', 'panel running-stage', '人生快轉中… 以今天的錢計算'));
+  for (const year of S.timeline) {
+    if (runId !== S.runId) return;
+    let choice;
+    if (year.cardId) {
+      S.chart.markCard('red', year.age);
+      choice = await askCard(year, runId);
+      if (choice === null) return;
+      S.choices[year.cardId] = choice;
+    }
+    const before = S.E.snapshot(S.sim);
+    const { state, log } = S.E.simulateYear(S.sim, S.strategy, year, choice, S.data);
+    S.sim = state;
+    const snap = S.E.snapshot(state);
+    appendLog(log);
+    S.chart.addPoint('red', { x: snap.age, y: snap.liquid });
+    updateStatus(snap);
+    if (year.cardId) await showCardOutcome(year, choice, before, snap, runId);
+    if (state.bankrupt || log.kind === 'bankrupt') {
+      await gameOver(state, log.age, runId);
+      break;
+    }
+    await sleep(S.params.speed);
+  }
+  if (runId !== S.runId) return;
+  finishLife();
+}
+
+function appendLog(log) {
+  const ol = $('log');
+  const li = h('li', `log-item log-${log.kind}`);
+  li.appendChild(h('span', 'log-age', `${log.age} 歲`));
+  const body = h('div', 'log-body');
+  body.appendChild(h('div', 'log-text', log.text));
+  for (const note of log.notes || []) body.appendChild(h('div', 'log-note', note));
+  li.appendChild(body);
+  ol.appendChild(li);
+  ol.scrollTop = ol.scrollHeight;
+}
+
+// ----- Reigns-style card -----
+function cardById(id) {
+  return S.data.cards.find((c) => c.id === id);
+}
+
+function askCard(year, runId) {
+  const card = cardById(year.cardId);
+  if (!card) return Promise.resolve(0);
+  $('card-age').textContent = `${year.age} 歲 · 關鍵抉擇`;
+  $('card-title').textContent = card.title;
+  $('card-text').textContent = card.text;
+  const fx = safeDescribe(card.effects, S.sim && S.sim.salary);
+  $('card-effects').textContent = fx ? `本年：${fx}` : '';
+  show($('card-effects'), !!fx);
+  show($('card-result'), false);
+  const opts = $('card-options');
+  opts.replaceChildren();
+  show(opts);
+  show($('card-peek'));
+  show($('card-return'), false);
+  show($('card-overlay'));
+  $('life-card').classList.remove('card-enter');
+  void $('life-card').offsetWidth;
+  $('life-card').classList.add('card-enter');
+  return new Promise((resolve) => {
+    card.options.forEach((opt, i) => {
+      const b = h('button', `btn option option-${i}`);
+      b.type = 'button';
+      b.appendChild(h('span', 'option-key', i === 0 ? 'A' : 'B'));
+      b.appendChild(h('span', 'option-label', opt.label));
+      b.addEventListener('click', () => resolve(runId === S.runId ? i : null), { once: true });
+      opts.appendChild(b);
+    });
+    if (S.params.autoplay) setTimeout(() => resolve(runId === S.runId ? 0 : null), 800);
+  });
+}
+
+function showCardOutcome(year, choice, before, after, runId) {
+  const card = cardById(year.cardId);
+  const opt = card && card.options[choice];
+  show($('card-options'), false);
+  show($('card-peek'), false);
+  $('card-result-text').textContent = opt ? `你選了「${opt.label}」。${opt.result}` : '';
+  const fx = safeDescribe(opt && opt.effects, before.salary);
+  const dLiquid = after.liquid - before.liquid;
+  const parts = [];
+  if (fx) parts.push(fx);
+  parts.push(`可動用資產 ${fm(before.liquid)} → ${fm(after.liquid)}（${dLiquid >= 0 ? '+' : ''}${fm(dLiquid)}）`);
+  $('card-result-delta').textContent = parts.join('　｜　');
+  $('card-result-delta').dataset.tone = dLiquid >= 0 ? 'good' : 'bad';
+  show($('card-result'));
+  return new Promise((resolve) => {
+    const done = () => { show($('card-overlay'), false); resolve(); };
+    const timer = setTimeout(done, S.params.autoplay ? 700 : 2600);
+    $('card-continue').onclick = () => { clearTimeout(timer); done(); };
+    if (runId !== S.runId) { clearTimeout(timer); done(); }
+  });
+}
+
+// ----- game over -----
+function gameOver(state, age, runId) {
+  $('gameover-age').textContent = `${age} 歲 · 現金流斷裂`;
+  $('gameover-reason').textContent = state.reason || '負債超過 12 個月薪水，現金流斷裂';
+  show($('gameover-overlay'));
+  document.body.classList.add('shake');
+  setTimeout(() => document.body.classList.remove('shake'), 700);
+  return new Promise((resolve) => {
+    const done = () => { show($('gameover-overlay'), false); resolve(); };
+    $('gameover-continue').onclick = done;
+    if (S.params.autoplay) setTimeout(done, 1500);
+    if (runId !== S.runId) done();
+  });
+}
+
+// ---------- screen 3: result ----------
+function finishLife() {
+  const { E } = S;
+  S.result = E.runLife(S.persona, 'default', S.timeline, S.choices, S.data);
+  checkConsistency();
+  document.body.classList.add('phase-result');
+  show(document.querySelector('.narration-panel'), false);
+  renderResultPane(S.result);
+  renderRerunStage();
+  const log = $('log');
+  requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+  loadDiagnosis(S.result);
+}
+
+function checkConsistency() {
+  const last = S.result.years[S.result.years.length - 1];
+  const live = S.E.snapshot(S.sim);
+  if (Math.abs(last.liquid - live.liquid) > 1 || last.age !== live.age) {
+    console.warn('[mm] interactive run differs from runLife', live, last);
+  }
+}
+
+function lastSnap(result) {
+  return result.years[result.years.length - 1];
+}
+
+function renderResultPane(result) {
+  const pane = $('result-pane');
+  pane.replaceChildren();
+  const grade = result.rating.grade;
+  const head = h('div', 'grade-row');
+  head.appendChild(h('div', `grade grade-${grade}`, grade));
+  const titleBox = h('div', 'grade-title-box');
+  titleBox.appendChild(h('div', 'grade-kicker', `${S.persona.label} · 原本的你`));
+  titleBox.appendChild(h('div', 'grade-title', result.rating.title));
+  head.appendChild(titleBox);
+  pane.appendChild(head);
+  pane.appendChild(keyNumbers(result));
+  pane.appendChild(h('div', 'panel-label', '人生財務診斷書'));
+  const diag = h('p', 'diagnosis', '診斷中…');
+  diag.id = 'diagnosis';
+  pane.appendChild(diag);
+  const src = h('div', 'source-tag');
+  src.id = 'diagnosis-source';
+  pane.appendChild(src);
+  show(pane);
+}
+
+function keyNumbers(result) {
+  const end = lastSnap(result);
+  const grid = h('div', 'key-numbers');
+  const items = [
+    [result.bankrupt ? `${result.endAge} 歲資產` : '65 歲資產', fm(end.liquid)],
+    ['退休目標', fm(result.target)],
+    ['缺口', result.gap > 0 ? fm(result.gap) : '無'],
+    ['達標年齡', result.fiAge != null ? `${result.fiAge} 歲` : '未達成'],
+  ];
+  for (const [k, v] of items) {
+    const cell = h('div', 'kn');
+    cell.appendChild(h('div', 'kn-label', k));
+    cell.appendChild(h('div', 'kn-value', v));
+    grid.appendChild(cell);
+  }
+  return grid;
+}
+
+function diagnosisPayload(result) {
+  const end = lastSnap(result);
+  return {
+    persona: S.persona.label,
+    grade: result.rating.grade,
+    title: result.rating.title,
+    endAge: result.endAge,
+    bankrupt: !!result.bankrupt,
+    reason: result.reason || '',
+    liquid: end.liquid,
+    target: result.target,
+    gap: result.gap,
+    fiAge: result.fiAge,
+    choices: (result.choices || []).map((c) => ({ age: c.age, title: c.title, label: c.label })),
+  };
+}
+
+function fillTemplate(tpl, result) {
+  const vals = {
+    persona: S.persona.label,
+    title: result.rating.title,
+    endAge: String(result.endAge),
+    gap: fm(result.gap),
+    target: fm(result.target),
+    fiAge: result.fiAge != null ? String(result.fiAge) : '—',
+  };
+  return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m));
+}
+
+function fallbackDiagnosis(result) {
+  const list = S.fallback && S.fallback.diagnosis && S.fallback.diagnosis[result.rating.grade];
+  return fillTemplate(pick(list) || BUILTIN_DIAGNOSIS, result);
+}
+
+async function loadDiagnosis(result) {
+  const runId = S.runId;
+  // 模型要想十幾秒：先放本地模板，台上不用等，AI 寫好再換掉
+  $('diagnosis').textContent = fallbackDiagnosis(result);
+  $('diagnosis-source').textContent = '本地診斷模板（AI 撰寫中…）';
+  const body = await postApi('/api/diagnosis', diagnosisPayload(result));
+  if (runId !== S.runId || !$('diagnosis')) return;
+  if (!body) {
+    $('diagnosis-source').textContent = '本地診斷模板';
+    return;
+  }
+  $('diagnosis').textContent = body.text;
+  $('diagnosis-source').textContent = body.source === 'cache' ? 'AI 診斷（快取）' : 'AI 診斷';
+}
+
+function renderRerunStage() {
+  const stage = $('stage');
+  stage.replaceChildren();
+  const box = h('div', 'panel rerun-stage');
+  const btn = h('button', 'btn btn-green btn-huge', '保留同一套命運，套用華南防禦配置重開這一生');
+  btn.type = 'button';
+  btn.id = 'btn-rerun';
+  btn.addEventListener('click', () => rerunHuanan(btn), { once: true });
+  box.appendChild(btn);
+  box.appendChild(h('div', 'rerun-note', `同一條命運 #${S.params.seed}：一模一樣的生病、股災、年終。唯一的差別是理財配置。`));
+  box.appendChild(h('div', 'rerun-note', `把這條命運丟給朋友挑戰：${location.origin}${location.pathname}?seed=${S.params.seed}`));
+  const row = h('div', 'btn-row');
+  row.appendChild(resetButton());
+  box.appendChild(row);
+  stage.appendChild(box);
+  if (S.params.autoplay) setTimeout(() => btn.click(), 1500);
+}
+
+async function rerunHuanan(btn) {
+  const runId = S.runId;
+  btn.disabled = true;
+  btn.textContent = '平行宇宙重開中…';
+  // 手機上圖表可能在畫面外，重開時把綠線長出來的地方帶進視野
+  $('chart').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const huananStrategy = S.E.resolveStrategy('huanan', S.persona, S.data.assumptions);
+  renderGear(huananStrategy.gear || []);
+  S.huanan = S.E.runLife(S.persona, 'huanan', S.timeline, S.choices, S.data);
+  const years = S.huanan.years;
+  S.chart.reserve(years.map((y) => y.liquid));
+  const step = Math.max(20, Math.min(90, 2600 / years.length));
+  S.prevSnap = null;
+  for (const snap of years) {
+    if (runId !== S.runId) return;
+    const isCard = S.timeline.some((y) => y.cardId && y.age === snap.age);
+    S.chart.addPoint('green', { x: snap.age, y: snap.liquid, card: isCard });
+    updateStatus(snap, 'green');
+    await sleep(step);
+  }
+  if (runId !== S.runId) return;
+  renderComparison(S.result, S.huanan);
+}
+
+// ----- comparison panel -----
+function compareHeadline(a, b) {
+  const ea = lastSnap(a);
+  const eb = lastSnap(b);
+  const diff = eb.liquid - ea.liquid;
+  if (a.bankrupt && b.bankrupt) {
+    const more = b.endAge - a.endAge;
+    return more > 0 ? `同樣的命運，華南配置多撐了 ${more} 年（${a.endAge} → ${b.endAge} 歲）` : `兩個宇宙都在 ${b.endAge} 歲前後現金流斷裂`;
+  }
+  if (a.bankrupt && !b.bankrupt) {
+    return `原本 ${a.endAge} 歲現金流斷裂；華南配置撐到 ${b.endAge} 歲，還有 ${fm(eb.liquid)}`;
+  }
+  return `${b.endAge} 歲時資產${diff >= 0 ? '多出' : '少了'} ${fm(Math.abs(diff))}`;
+}
+
+function compareFi(a, b) {
+  if (a.fiAge != null && b.fiAge != null) {
+    const d = a.fiAge - b.fiAge;
+    if (d > 0) return `提早 ${d} 年達成退休目標（${a.fiAge} → ${b.fiAge} 歲）`;
+    if (d === 0) return `兩邊都在 ${b.fiAge} 歲達成退休目標`;
+    return `華南配置 ${b.fiAge} 歲達成（原本 ${a.fiAge} 歲）`;
+  }
+  if (a.fiAge == null && b.fiAge != null) return `原本到 65 歲都達不到，華南配置 ${b.fiAge} 歲達成`;
+  if (a.fiAge != null && b.fiAge == null) return `原本 ${a.fiAge} 歲達成；華南配置未達成`;
+  if (a.bankrupt || b.bankrupt) return b.bankrupt ? '兩個宇宙都沒撐到退休目標：這套命運連防禦配置都很吃力' : `原本 ${a.endAge} 歲斷裂；華南配置 65 歲缺口 ${fm(b.gap)}`;
+  return `兩邊都還沒達標，但缺口從 ${fm(a.gap)} 縮小到 ${fm(b.gap)}`;
+}
+
+function gradeChip(label, result, tone) {
+  const box = h('div', `cmp-grade cmp-${tone}`);
+  box.appendChild(h('div', 'cmp-grade-label', label));
+  box.appendChild(h('div', `grade grade-sm grade-${result.rating.grade}`, result.rating.grade));
+  box.appendChild(h('div', 'cmp-grade-title', result.rating.title));
+  return box;
+}
+
+function renderComparison(a, b) {
+  const stage = $('stage');
+  stage.replaceChildren();
+  const box = h('div', 'panel compare');
+  box.appendChild(h('div', 'compare-headline', compareHeadline(a, b)));
+  box.appendChild(h('div', 'compare-fi', compareFi(a, b)));
+  const grades = h('div', 'cmp-grades');
+  grades.append(gradeChip('原本的你', a, 'red'), h('div', 'cmp-arrow', '→'), gradeChip('華南防禦配置', b, 'green'));
+  box.appendChild(grades);
+  box.appendChild(h('div', 'panel-label', '華南防禦配置裝備'));
+  box.appendChild(gearList());
+  const row = h('div', 'btn-row');
+  const cta = h('button', 'btn btn-green btn-big', '一鍵在華南開啟此配置');
+  cta.type = 'button';
+  cta.addEventListener('click', () => openCta());
+  row.append(cta, resetButton());
+  box.appendChild(row);
+  box.appendChild(h('div', 'fine-print', '以今天的錢計算；報酬與利率為假設，僅供情境模擬，不構成投資建議。'));
+  stage.appendChild(box);
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function gearList() {
+  const ul = h('ul', 'gear-list');
+  const gear = (S.data.assumptions.strategies.huanan.gear) || [];
+  for (const g of gear) {
+    const li = h('li', 'gear');
+    li.appendChild(h('span', 'gear-check', '✓'));
+    li.appendChild(h('span', '', g));
+    ul.appendChild(li);
+  }
+  return ul;
+}
+
+function openCta() {
+  $('cta-gear').replaceChildren(...gearList().children);
+  show($('cta-overlay'));
+}
+
+boot();

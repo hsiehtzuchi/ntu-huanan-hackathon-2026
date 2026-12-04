@@ -1,0 +1,732 @@
+[
+ {
+  "id": "overtime_bonus",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "加班趕完專案，年終比去年多一點",
+  "effects": {
+   "bonusMonths": 1,
+   "health": -4
+  }
+ },
+ {
+  "id": "year_end_good",
+  "ages": [
+   23,
+   64
+  ],
+  "text": "公司今年賺錢，年終領得很有感",
+  "effects": {
+   "bonusMonths": 2,
+   "happiness": 4
+  }
+ },
+ {
+  "id": "year_end_bad",
+  "ages": [
+   23,
+   64
+  ],
+  "text": "業績不好，年終只剩象徵性的一點點",
+  "effects": {
+   "bonusMonths": 0.5,
+   "happiness": -3
+  }
+ },
+ {
+  "id": "typhoon_day",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "颱風假在家追劇睡到自然醒，難得沒罪惡感",
+  "effects": {
+   "happiness": 6
+  }
+ },
+ {
+  "id": "wedding_invite",
+  "ages": [
+   24,
+   45
+  ],
+  "text": "一個月內收到三張喜帖，紅包包到手軟",
+  "effects": {
+   "cash": -18000,
+   "happiness": -1
+  }
+ },
+ {
+  "id": "job_hop",
+  "ages": [
+   24,
+   45
+  ],
+  "text": "跳槽到新公司，薪水談得比舊的高",
+  "effects": {
+   "raise": 0.12,
+   "happiness": 3,
+   "health": -2
+  }
+ },
+ {
+  "id": "japan_trip",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "連假飛日本玩一趟，藥妝和甜點都沒放過",
+  "effects": {
+   "cash": -45000,
+   "happiness": 8
+  }
+ },
+ {
+  "id": "bubble_tea",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "整個月每天一杯手搖，月底看帳單才驚覺",
+  "effects": {
+   "cash": -3500,
+   "happiness": 2
+  }
+ },
+ {
+  "id": "scooter_ticket",
+  "ages": [
+   22,
+   60
+  ],
+  "text": "機車違停被拍，罰單寄到家",
+  "effects": {
+   "cash": -900,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "promote_lead",
+  "ages": [
+   30,
+   50
+  ],
+  "text": "被升為小主管，責任變重、薪水也跟著調",
+  "effects": {
+   "raise": 0.1,
+   "health": -3,
+   "happiness": 4
+  }
+ },
+ {
+  "id": "cram_school",
+  "ages": [
+   35,
+   52
+  ],
+  "text": "小孩要上補習班，一個學期學費繳下去",
+  "effects": {
+   "cash": -60000,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "dentist",
+  "ages": [
+   25,
+   64
+  ],
+  "text": "牙齒痛到受不了，去看牙醫做了根管治療",
+  "effects": {
+   "cash": -15000,
+   "health": 3,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "checkup_red",
+  "ages": [
+   33,
+   64
+  ],
+  "text": "健檢報告出現紅字，醫師叫你別再熬夜",
+  "effects": {
+   "health": -6,
+   "cash": -5000,
+   "happiness": -3
+  }
+ },
+ {
+  "id": "knee_rehab",
+  "ages": [
+   40,
+   64
+  ],
+  "text": "打球拉傷膝蓋，跑了好幾趟復健科",
+  "effects": {
+   "cash": -12000,
+   "health": -5
+  }
+ },
+ {
+  "id": "reunion_compare",
+  "ages": [
+   26,
+   50
+  ],
+  "text": "同學會上被比較，有人買房有人創業，你默默吃菜",
+  "effects": {
+   "happiness": -6
+  }
+ },
+ {
+  "id": "invoice_win",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "統一發票中了獎，領了兩千塊請自己吃頓好的",
+  "effects": {
+   "cash": 2000,
+   "happiness": 4
+  }
+ },
+ {
+  "id": "scam_group",
+  "ages": [
+   25,
+   64
+  ],
+  "text": "LINE 投資群組一直報明牌，差點就掏錢，最後及時刪群",
+  "effects": {
+   "happiness": -2,
+   "health": -1
+  }
+ },
+ {
+  "id": "scam_lost",
+  "ages": [
+   30,
+   64
+  ],
+  "text": "接到假冒客服的電話，一時緊張被騙走一筆錢",
+  "effects": {
+   "cash": -40000,
+   "happiness": -8
+  }
+ },
+ {
+  "id": "phone_broken",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "手機螢幕摔到全碎，只好換一支新的",
+  "effects": {
+   "cash": -28000,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "laptop_dead",
+  "ages": [
+   22,
+   50
+  ],
+  "text": "用了多年的筆電突然開不了機",
+  "effects": {
+   "cash": -35000,
+   "happiness": -3
+  }
+ },
+ {
+  "id": "gym_card",
+  "ages": [
+   22,
+   50
+  ],
+  "text": "辦了年費健身房，去了三次就沒再去",
+  "effects": {
+   "cash": -15000,
+   "health": 2,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "run_marathon",
+  "ages": [
+   24,
+   50
+  ],
+  "text": "下定決心跑完半馬，腿痠了一週但很爽",
+  "effects": {
+   "health": 6,
+   "happiness": 6,
+   "cash": -2500
+  }
+ },
+ {
+  "id": "lunar_new_year",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "過年回老家，紅包包給晚輩，長輩又催你結婚",
+  "effects": {
+   "cash": -20000,
+   "happiness": 2
+  }
+ },
+ {
+  "id": "parents_allowance",
+  "ages": [
+   25,
+   64
+  ],
+  "text": "每個月固定孝親費，這年又被媽媽暗示要加碼",
+  "effects": {
+   "cash": -24000,
+   "happiness": 1
+  }
+ },
+ {
+  "id": "friend_loan",
+  "ages": [
+   24,
+   60
+  ],
+  "text": "朋友開口借錢，你想了很久還是借了",
+  "effects": {
+   "cash": -30000,
+   "happiness": -4
+  }
+ },
+ {
+  "id": "side_gig",
+  "ages": [
+   24,
+   55
+  ],
+  "text": "接了朋友的案子賺外快，週末都賠進去",
+  "effects": {
+   "cash": 35000,
+   "health": -4,
+   "happiness": -1
+  }
+ },
+ {
+  "id": "tax_refund",
+  "ages": [
+   25,
+   64
+  ],
+  "text": "五月報稅意外退稅，帳戶多了一筆小錢",
+  "effects": {
+   "cash": 18000,
+   "happiness": 4
+  }
+ },
+ {
+  "id": "tax_pay",
+  "ages": [
+   30,
+   64
+  ],
+  "text": "報稅一算還要補繳稅金，心有點涼",
+  "effects": {
+   "cash": -25000,
+   "happiness": -3
+  }
+ },
+ {
+  "id": "moto_repair",
+  "ages": [
+   22,
+   55
+  ],
+  "text": "機車半路拋錨，拖去修理行大保養",
+  "effects": {
+   "cash": -8000,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "rent_up",
+  "ages": [
+   22,
+   45
+  ],
+  "text": "房東通知續約要漲房租，講得很理直氣壯",
+  "effects": {
+   "cash": -24000,
+   "happiness": -4
+  }
+ },
+ {
+  "id": "pet_vet",
+  "ages": [
+   24,
+   64
+  ],
+  "text": "家裡的毛小孩生病，動物醫院帳單嚇死人",
+  "effects": {
+   "cash": -22000,
+   "happiness": -1
+  }
+ },
+ {
+  "id": "pet_joy",
+  "ages": [
+   24,
+   64
+  ],
+  "text": "家裡的貓狗今天特別黏人，下班心情全好了",
+  "effects": {
+   "happiness": 5
+  }
+ },
+ {
+  "id": "online_course",
+  "ages": [
+   22,
+   50
+  ],
+  "text": "報名線上課程認真學習，履歷多了一行技能",
+  "effects": {
+   "cash": -6000,
+   "raise": 0.03,
+   "happiness": 2
+  }
+ },
+ {
+  "id": "certificate",
+  "ages": [
+   24,
+   55
+  ],
+  "text": "考到專業證照，主管看你的眼神不一樣了",
+  "effects": {
+   "raise": 0.05,
+   "happiness": 4,
+   "health": -2
+  }
+ },
+ {
+  "id": "laid_off_scare",
+  "ages": [
+   28,
+   60
+  ],
+  "text": "公司傳出裁員消息，整季都睡不好，最後逃過一劫",
+  "effects": {
+   "health": -5,
+   "happiness": -6
+  }
+ },
+ {
+  "id": "burnout",
+  "ages": [
+   28,
+   55
+  ],
+  "text": "連續加班撐了三個月，身體終於發出警告",
+  "effects": {
+   "health": -9,
+   "happiness": -5,
+   "cash": -6000
+  }
+ },
+ {
+  "id": "sick_leave",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "重感冒躺三天，請假扣了薪水還要看醫生",
+  "effects": {
+   "cash": -6000,
+   "health": -4
+  }
+ },
+ {
+  "id": "flu_vaccine",
+  "ages": [
+   25,
+   64
+  ],
+  "text": "今年有乖乖去打流感疫苗，整個冬天都沒中",
+  "effects": {
+   "cash": -1500,
+   "health": 3
+  }
+ },
+ {
+  "id": "typhoon_flood",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "颱風淹水，一樓的東西泡了湯",
+  "effects": {
+   "cash": -30000,
+   "happiness": -5
+  }
+ },
+ {
+  "id": "night_market",
+  "ages": [
+   22,
+   64
+  ],
+  "text": "和朋友逛夜市吃到飽，鹹酥雞配珍奶，罪惡但快樂",
+  "effects": {
+   "cash": -1200,
+   "happiness": 4,
+   "health": -1
+  }
+ },
+ {
+  "id": "concert",
+  "ages": [
+   22,
+   50
+  ],
+  "text": "搶到五月天演唱會的票，現場全場大合唱",
+  "effects": {
+   "cash": -9000,
+   "happiness": 8
+  }
+ },
+ {
+  "id": "sale_1111",
+  "ages": [
+   22,
+   55
+  ],
+  "text": "雙十一手滑，購物車清空後一整個後悔",
+  "effects": {
+   "cash": -22000,
+   "happiness": 2
+  }
+ },
+ {
+  "id": "coworker_resign",
+  "ages": [
+   26,
+   60
+  ],
+  "text": "最要好的同事離職，辦公室瞬間冷清",
+  "effects": {
+   "happiness": -4
+  }
+ },
+ {
+  "id": "boss_praise",
+  "ages": [
+   24,
+   60
+  ],
+  "text": "專案被老闆當面稱讚，還在會議上點名你",
+  "effects": {
+   "happiness": 5,
+   "raise": 0.03
+  }
+ },
+ {
+  "id": "salary_adjust",
+  "ages": [
+   25,
+   50
+  ],
+  "text": "年度調薪，人資說這已經是今年最高了",
+  "effects": {
+   "raise": 0.05,
+   "happiness": 2
+  }
+ },
+ {
+  "id": "kid_tuition",
+  "ages": [
+   34,
+   50
+  ],
+  "text": "小孩要上才藝班，鋼琴、游泳一起報",
+  "effects": {
+   "cash": -40000,
+   "happiness": 1
+  }
+ },
+ {
+  "id": "family_trip",
+  "ages": [
+   30,
+   60
+  ],
+  "text": "帶爸媽出國旅遊，他們一路拍照笑得合不攏嘴",
+  "effects": {
+   "cash": -60000,
+   "happiness": 9
+  }
+ },
+ {
+  "id": "reading_glasses",
+  "ages": [
+   40,
+   64
+  ],
+  "text": "老花眼報到，被迫配了一副漸進式眼鏡",
+  "effects": {
+   "cash": -12000,
+   "health": -2
+  }
+ },
+ {
+  "id": "back_pain",
+  "ages": [
+   35,
+   64
+  ],
+  "text": "久坐腰痛到爬不起來，只好去做推拿和復健",
+  "effects": {
+   "cash": -10000,
+   "health": -5
+  }
+ },
+ {
+  "id": "colonoscopy",
+  "ages": [
+   45,
+   64
+  ],
+  "text": "主管說該做大腸鏡了，檢查結果還好沒事",
+  "effects": {
+   "cash": -8000,
+   "health": 2,
+   "happiness": -1
+  }
+ },
+ {
+  "id": "hiking_trip",
+  "ages": [
+   40,
+   64
+  ],
+  "text": "週末爬了郊山，健康指數好像又回升了",
+  "effects": {
+   "health": 5,
+   "happiness": 5
+  }
+ },
+ {
+  "id": "retire_friend",
+  "ages": [
+   55,
+   64
+  ],
+  "text": "同事相繼提早退休，你開始認真算自己的帳",
+  "effects": {
+   "happiness": -3
+  }
+ },
+ {
+  "id": "health_supplement",
+  "ages": [
+   45,
+   64
+  ],
+  "text": "朋友推薦保健食品，一買就買了一年份",
+  "effects": {
+   "cash": -15000,
+   "health": 1,
+   "happiness": -1
+  }
+ },
+ {
+  "id": "home_repair",
+  "ages": [
+   35,
+   64
+  ],
+  "text": "家裡漏水跟熱水器同時壞，師傅一個接一個來",
+  "effects": {
+   "cash": -35000,
+   "happiness": -4
+  }
+ },
+ {
+  "id": "grandkid_born",
+  "ages": [
+   50,
+   64
+  ],
+  "text": "迎來第一個孫子，整個家族手機都被洗版",
+  "effects": {
+   "happiness": 9,
+   "cash": -8000
+  }
+ },
+ {
+  "id": "senior_mentor",
+  "ages": [
+   40,
+   64
+  ],
+  "text": "被公司派去帶新人，成就感比薪水還明顯",
+  "effects": {
+   "happiness": 5,
+   "raise": 0.03
+  }
+ },
+ {
+  "id": "stock_dividend",
+  "ages": [
+   30,
+   64
+  ],
+  "text": "配息入帳，這筆錢剛好夠請全家吃一頓好的",
+  "effects": {
+   "cash": 12000,
+   "happiness": 3
+  }
+ },
+ {
+  "id": "freelance_bonus",
+  "ages": [
+   26,
+   55
+  ],
+  "text": "專案提前完成，客戶多發了一筆獎金",
+  "effects": {
+   "cash": 45000,
+   "happiness": 4
+  }
+ },
+ {
+  "id": "sports_injury",
+  "ages": [
+   24,
+   50
+  ],
+  "text": "打籃球扭到腳踝，在家躺了兩週",
+  "effects": {
+   "cash": -6000,
+   "health": -5,
+   "happiness": -2
+  }
+ },
+ {
+  "id": "big_promotion",
+  "ages": [
+   36,
+   56
+  ],
+  "text": "被選為部門主管，頭銜響亮但每天都在開會",
+  "effects": {
+   "raise": 0.15,
+   "health": -4,
+   "happiness": 3
+  }
+ }
+]

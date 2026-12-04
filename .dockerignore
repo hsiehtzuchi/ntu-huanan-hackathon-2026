@@ -1,5 +1,6 @@
 *
 !life
 !web
+!cache
 !server.py
 **/__pycache__

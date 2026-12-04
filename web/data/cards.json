@@ -1,0 +1,324 @@
+[
+  {
+    "id": "invest_start",
+    "age": 26,
+    "flexible": true,
+    "title": "投資啟蒙",
+    "text": "年終入帳 15 萬。同事在揪團買重機去環島，也有人說該開始定期定額了。",
+    "effects": {
+      "cash": 150000
+    },
+    "options": [
+      {
+        "label": "買夢想重機去環島",
+        "result": "風很自由，15 萬一個月就騎完了。",
+        "effects": {
+          "cash": -150000,
+          "happiness": 15
+        }
+      },
+      {
+        "label": "年終投進 ETF（留足預備金），再開每月 5,000 定期定額",
+        "result": "帳戶看起來沒什麼變化，但複利開始偷偷工作。",
+        "effects": {
+          "toInvest": 150000,
+          "autoInvest": 5000,
+          "happiness": 2
+        }
+      },
+      {
+        "label": "先放 SnY 高利活存，想清楚再說",
+        "result": "錢沒有跑掉，也沒有長大多少。",
+        "effects": {
+          "happiness": 1
+        }
+      }
+    ],
+    "ages": [
+      24,
+      28
+    ],
+    "required": true
+  },
+  {
+    "id": "housing",
+    "age": 32,
+    "title": "居住抉擇",
+    "text": "房東要收回房子。看了一間 600 萬的桃園兩房，頭期款要 120 萬。",
+    "options": [
+      {
+        "label": "咬牙背 30 年房貸買房",
+        "result": "拿到鑰匙那天很感動，之後每個月薪水先繳給銀行。",
+        "effects": {
+          "buyHouse": true,
+          "happiness": 10
+        }
+      },
+      {
+        "label": "繼續租屋，把頭期款投入市場",
+        "result": "搬到隔壁巷子，手上能動用的頭期款改買 ETF。",
+        "effects": {
+          "toInvest": 1200000,
+          "happiness": -3
+        }
+      },
+      {
+        "label": "搬回家跟爸媽住 3 年，先存頭期款",
+        "result": "省下房租，但每天被問什麼時候要結婚。",
+        "effects": {
+          "recurring": {
+            "monthly": -10000,
+            "years": 3,
+            "label": "省下的房租"
+          },
+          "happiness": -6
+        }
+      }
+    ],
+    "ages": [
+      30,
+      36
+    ]
+  },
+  {
+    "id": "black_swan",
+    "age": 38,
+    "title": "突發黑天鵝",
+    "text": "半夜胸口劇痛送急診，醫生說要開刀。自費達文西 15 萬，健保傳統手術要休養半年。",
+    "options": [
+      {
+        "label": "自費達文西，三週回到工作",
+        "result": "傷口小、恢復快，帳單也很快。",
+        "effects": {
+          "medical": 150000,
+          "health": -10
+        }
+      },
+      {
+        "label": "健保傳統手術，休養 6 個月",
+        "result": "自費只要 3 萬，但半年沒有薪水。",
+        "effects": {
+          "medical": 30000,
+          "lostMonths": 6,
+          "health": -20
+        }
+      }
+    ],
+    "ages": [
+      33,
+      44
+    ],
+    "required": true
+  },
+  {
+    "id": "crash",
+    "age": 45,
+    "title": "市場大崩盤",
+    "text": "全球股市一年跌掉四成，像 2008 年金融海嘯，新聞天天在喊崩盤，你的投資部位一片綠。",
+    "huananPick": 1,
+    "options": [
+      {
+        "label": "恐慌停損，全部賣掉",
+        "result": "終於睡得著了。三年後才敢再回來，剛好錯過反彈。",
+        "effects": {
+          "sellAll": true,
+          "pauseYears": 3,
+          "happiness": 3
+        }
+      },
+      {
+        "label": "咬牙續扣，一股都不賣",
+        "result": "每天都很煎熬，但扣款日照樣買進。",
+        "effects": {
+          "happiness": -8
+        }
+      },
+      {
+        "label": "賣一半，剩下的繼續扣",
+        "result": "睡得比較好，但也只吃到一半的反彈。",
+        "effects": {
+          "sellAll": 0.5,
+          "happiness": -3
+        }
+      }
+    ],
+    "ages": [
+      40,
+      50
+    ],
+    "required": true,
+    "huananNote": "華南自動平衡：扣款不中斷，低點照樣買進"
+  },
+  {
+    "id": "elder_care",
+    "age": 52,
+    "title": "長照來敲門",
+    "text": "爸爸中風，需要有人 24 小時照顧。",
+    "options": [
+      {
+        "label": "請外籍看護，每月自付 2.5 萬",
+        "result": "工作保住了，每個月多一筆固定支出，連續 6 年。",
+        "effects": {
+          "recurring": {
+            "monthly": 25000,
+            "years": 6,
+            "label": "外籍看護"
+          },
+          "happiness": -5
+        }
+      },
+      {
+        "label": "改兼職自己顧，薪水剩六成",
+        "result": "陪在爸爸身邊，但收入少了一大截，連續 6 年。",
+        "effects": {
+          "incomeCut": {
+            "factor": 0.6,
+            "years": 6
+          },
+          "happiness": -12
+        }
+      },
+      {
+        "label": "和兄弟姊妹分攤，每月出 1.2 萬",
+        "result": "電話裡吵了幾次，最後還是談成了。",
+        "effects": {
+          "recurring": {
+            "monthly": 12000,
+            "years": 6,
+            "label": "分攤看護"
+          },
+          "happiness": -7
+        }
+      }
+    ],
+    "ages": [
+      48,
+      58
+    ]
+  },
+  {
+    "id": "marriage",
+    "ages": [
+      27,
+      35
+    ],
+    "title": "結婚",
+    "text": "交往五年，決定結婚。婚禮要辦多大、要不要生小孩，都會改變之後二十年的現金流。",
+    "options": [
+      {
+        "label": "辦 30 桌婚宴，隔年生小孩",
+        "result": "喜宴很熱鬧，紅包收支差不多打平，接下來是尿布和學費。",
+        "effects": {
+          "cash": -300000,
+          "recurring": {
+            "monthly": 15000,
+            "years": 20,
+            "label": "養小孩（你負擔的部分）"
+          },
+          "happiness": 12
+        }
+      },
+      {
+        "label": "簡單登記，隔年生小孩",
+        "result": "去戶政事務所拍了張照，省下來的錢先留給孩子。",
+        "effects": {
+          "cash": -50000,
+          "recurring": {
+            "monthly": 15000,
+            "years": 20,
+            "label": "養小孩（你負擔的部分）"
+          },
+          "happiness": 10
+        }
+      },
+      {
+        "label": "簡單登記，先不生",
+        "result": "兩個人的生活，週末可以睡到自然醒。",
+        "effects": {
+          "cash": -50000,
+          "happiness": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "fraud",
+    "ages": [
+      28,
+      42
+    ],
+    "title": "飆股群組",
+    "huananPick": 2,
+    "huananNote": "華南防詐守門：收款帳戶在警示名單，這筆匯款先攔下",
+    "text": "LINE 投資群組的老師說跟著他每月穩賺 10%，換成一年是 213.8%。助理請你先匯 30 萬到他的個人帳戶。",
+    "options": [
+      {
+        "label": "先匯 30 萬給助理試試",
+        "result": "三個月後老師的帳號消失了，30 萬拿不回來。",
+        "effects": {
+          "cash": -300000,
+          "happiness": -12
+        }
+      },
+      {
+        "label": "先匯 5 萬試水溫",
+        "result": "第一個月真的有「獲利」，第二個月平台就關了。",
+        "effects": {
+          "cash": -50000,
+          "happiness": -5
+        }
+      },
+      {
+        "label": "打 165 查證後封鎖",
+        "result": "165 說這是假投資群組，你順手檢舉了。",
+        "effects": {
+          "happiness": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "layoff",
+    "ages": [
+      36,
+      44
+    ],
+    "title": "裁員",
+    "text": "公司組織重整，你在裁員名單上，拿到 3 個月遣散費。",
+    "effects": {
+      "bonusMonths": 3
+    },
+    "options": [
+      {
+        "label": "休息半年去上課，轉職加薪 10%",
+        "result": "半年沒收入很焦慮，但新工作比較有前景。",
+        "effects": {
+          "lostMonths": 6,
+          "raise": 0.1,
+          "happiness": 4
+        }
+      },
+      {
+        "label": "馬上找工作，薪水先降 10%",
+        "result": "沒有空窗期，只是每個月少了一點。",
+        "effects": {
+          "raise": -0.1,
+          "happiness": -5
+        }
+      },
+      {
+        "label": "拿 30 萬存款創業",
+        "result": "前兩年收入剩一半，之後生意上軌道，比上班多兩成。",
+        "effects": {
+          "cash": -300000,
+          "raise": 0.2,
+          "incomeCut": {
+            "factor": 0.5,
+            "years": 2
+          },
+          "happiness": 8
+        }
+      }
+    ]
+  }
+]
