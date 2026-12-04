@@ -1,6 +1,7 @@
 """叫 Bedrock converse。
 
-金鑰不在這個 repo：用 ~/.aws 的 hackathon profile。這台機器上叫 Bedrock 的程式共用一個節流鎖檔，
+金鑰不在這個 repo：照 AWS 預設的順序找（環境變數 → ~/.aws → EC2 的 IAM role），要指定 profile 就設 AWS_PROFILE。
+這台機器上叫 Bedrock 的程式共用一個節流鎖檔，
 兩次請求之間至少隔 GAP 秒（全隊每秒不超過 1 次）。有 aws 指令就用它，沒有就用 boto3。
 """
 import fcntl
@@ -12,7 +13,6 @@ import tempfile
 import time
 
 MODEL = os.environ.get("LIFE_MODEL", "us.anthropic.claude-sonnet-5-5")
-PROFILE = os.environ.get("LIFE_AWS_PROFILE", "hackathon")
 REGION = os.environ.get("LIFE_AWS_REGION", "us-west-2")
 GAP = max(1.2, float(os.environ.get("BEDROCK_SLOT_GAP", "2.0") or 2.0))
 LOCK = os.environ.get("BEDROCK_SLOT_LOCK", "/tmp/hackathon_bedrock_slot.lock")
@@ -42,7 +42,7 @@ def _via_cli(req):
         json.dump(req, f)
         path = f.name
     try:
-        p = subprocess.run(["aws", "bedrock-runtime", "converse", "--profile", PROFILE, "--region", REGION,
+        p = subprocess.run(["aws", "bedrock-runtime", "converse", "--region", REGION,
                             "--cli-input-json", f"file://{path}", "--output", "json"],
                            capture_output=True, text=True, timeout=TIMEOUT, stdin=subprocess.DEVNULL)
     finally:
@@ -55,7 +55,7 @@ def _via_cli(req):
 def _via_boto3(req):
     import boto3  # 只有沒裝 aws 指令的機器才需要
 
-    client = boto3.Session(profile_name=PROFILE, region_name=REGION).client("bedrock-runtime")
+    client = boto3.client("bedrock-runtime", region_name=REGION)
     return client.converse(**req)
 
 

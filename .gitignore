@@ -229,3 +229,7 @@ work/
 tools/phone.json
 .env*
 .personal-blocklist
+
+# 人生模擬器（隊友的 claude/life-sim 合進來時補的）
+*.py[cod]
+.venv/
