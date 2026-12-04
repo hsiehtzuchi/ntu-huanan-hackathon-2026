@@ -1,0 +1,8 @@
+{
+ "text": "{\"flags\": [], \"stage\": {\"step\": 0, \"name\": \"沒有詐騙跡象\", \"next\": \"\"}}",
+ "model": "us.anthropic.claude-sonnet-5-5",
+ "time": "2026-12-02T05:33:59",
+ "files": [
+  "holdout_normal_01.txt"
+ ]
+}

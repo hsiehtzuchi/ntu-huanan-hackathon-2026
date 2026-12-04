@@ -1,0 +1,109 @@
+/* 防詐小幫手網站的共用設定，五頁都在 kit 的 system.css、cards.css、motion.css、layout.css 之後載入。
+   規則寫在 docs/web/設計系統.md：顏色照 iOS 系統色；標題用系統內建的宋體，內文用蘋方，都不從網路載字；圓角 round。
+   頁面自己只寫版面裡 kit 沒有的東西，顏色、字級、圓角、按鈕一律用這裡和 kit 的變數。 */
+:root {
+  --p-bg: #f2f2f7; --p-surface: #ffffff; --p-ink: #1c1c1e; --p-muted: #5e5e63;
+  --p-accent: #0a60d6; --p-accent-ink: #ffffff; --p-action: #0a60d6; --p-action-ink: #ffffff;
+  --p-inv-bg: #1c1c1e; --p-inv-surface: #28282a; --p-inv-ink: #f2f2f7; --p-inv-muted: #99999d;
+  --p-inv-accent: #f2f2f7; --p-inv-accent-ink: #1c1c1e; --p-inv-action: #f2f2f7; --p-inv-action-ink: #1c1c1e;
+  /* 標題：細的宋體，像報紙和銀行年報的標題；Windows 和 Android 沒有宋體時退回各自的明體或襯線字 */
+  --font-display: "Songti TC", "Songti SC", "Noto Serif TC", "Source Han Serif TC", PMingLiU, serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: 0;
+  --display-tracking-xl: 0;
+  /* 燈號：只用在圓點和一行字，不鋪整塊 */
+  --red: #c4281c; --yellow: #8a5a00; --green: #248a3d;
+}
+/* 長輩看的頁面：內文至少 17px，小字至少 15px */
+:root { --t-body: 17px; --t-small: 15px; --t-label: 15px; }
+body { font-size: var(--t-body); caret-color: var(--p-action); }
+/* 中文標題：kit 的行高照拉丁字母排，中文字會擠在一起；字距放一點點，宋體細筆畫才看得清 */
+h1, .t-h1 { line-height: 1.22; letter-spacing: .02em; }
+h2, .t-h2 { line-height: 1.3; letter-spacing: .02em; }
+h3, .t-h3 { line-height: 1.4; }
+.nav__logo { font-weight: 600; letter-spacing: .04em; }
+/* kit 照拉丁字母大寫高度切 h1 上緣，中文字比大寫高，會凸出欄頂；改照字型上緣切 */
+/* 查訊息、對帳單、照片三頁的左欄標題也一樣，才會和右邊的框同一條頂線 */
+.hero-copy > h1:first-child, .hero-text > .intro > h1:first-child { text-box: trim-start text alphabetic; }
+:focus-visible { outline: 3px solid var(--p-action); outline-offset: 2px; }
+/* 各頁共用：淺底卡片、補充字（17px，不再用 15px） */
+.pad, .box { background: var(--p-surface); border-radius: var(--r-lg); padding: var(--s-5); }
+.note { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.5; color: var(--p-muted); }
+::selection { background: color-mix(in srgb, var(--p-action) 22%, transparent); }
+
+/* 對話：首頁的畫面和 /ask 共用同一套泡泡，照 iOS 訊息 App：白底、收到的灰泡泡、送出的藍泡泡 */
+:root { --bubble: #e9e9eb; }
+.chat-frame { display: flex; flex-direction: column; min-height: 0; background: var(--p-surface);
+  border: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); border-radius: var(--r-lg); overflow: hidden; }
+.chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-5); }
+.msg { max-width: 86%; padding: var(--s-3) var(--s-4); border-radius: 20px; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: 17px; line-height: 1.5; }
+.msg.me { align-self: flex-end; background: var(--p-action); color: var(--p-action-ink); }
+.msg.bot { align-self: flex-start; background: var(--bubble); color: var(--p-ink); }
+.light { display: flex; align-items: center; gap: var(--s-2); font-weight: 500; }
+.light::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+.light.red { color: var(--red); } .light.yellow { color: var(--yellow); } .light.green { color: var(--green); }
+.src { margin-top: var(--s-2); font-size: 15px; line-height: 1.5; color: var(--p-muted); }
+.src a { color: var(--p-action); }
+
+/* 輸入列：首頁和 /ask 共用。左邊加號傳圖、中間打字、右邊送出，整條是一個白底圓角框 */
+.composer { display: flex; align-items: flex-end; gap: var(--s-2); padding: var(--s-2); background: var(--p-surface);
+  border: 1px solid color-mix(in srgb, var(--p-ink) 14%, transparent); border-radius: 28px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(0 0 0 / .12); }
+.composer:focus-within { border-color: var(--p-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-action) 22%, transparent); }
+.composer textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 168px; padding: 10px var(--s-2); border: 0; outline: 0; resize: none;
+  background: transparent; color: var(--p-ink); font: inherit; font-size: 17px; line-height: 24px; }
+.composer textarea::placeholder { color: var(--p-muted); }
+.composer .btn { flex: none; }
+.plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer;
+  background: color-mix(in srgb, var(--p-ink) 6%, transparent); color: var(--p-ink); }
+.plus:hover { background: color-mix(in srgb, var(--p-ink) 11%, transparent); }
+.plus:focus-visible { outline: 3px solid var(--p-action); outline-offset: 2px; }
+/* 線條圖示和導覽列的選單鍵同一種筆畫：1.6 粗、圓頭，跟著字的顏色 */
+.plus svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+:is(.plus, .btn):disabled { opacity: .5; cursor: default; }
+
+/* /ask 的整頁對話：小幫手的話不包泡泡，直接排在欄裡；你送的是右邊的灰泡泡 */
+.talk .msg { max-width: 100%; padding: 0; border-radius: 0; background: none; white-space: normal; }
+.talk .msg.me { max-width: min(80%, 32em); padding: var(--s-3) var(--s-4); border-radius: 22px; background: var(--bubble); color: var(--p-ink); white-space: pre-wrap; }
+.talk .msg.bot { align-self: stretch; }
+.talk .msg.bot > * + * { margin-top: var(--s-2); }
+.talk .msg.pic { padding: 0; background: none; }
+.talk .msg.pic img { display: block; max-width: min(240px, 60vw); max-height: 320px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); }
+.talk .msg.wait { color: var(--p-muted); }
+/* 新訊息淡入往上 8px，0.3 秒，全站同一條減速曲線；要減少動態時直接出現 */
+:root { --ease: cubic-bezier(.22, 1, .36, 1); }
+.talk .msg { transition: opacity .3s var(--ease), translate .3s var(--ease); }
+@starting-style { .talk .msg { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .talk .msg { transition: none; } }
+.talk .msg .ttl { font-weight: 500; }
+.talk .msg .call { margin-top: var(--s-3); }
+.talk .msg.result { padding: var(--s-5); border-radius: var(--r-lg); background: var(--p-surface); border: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); }
+.talk .msg.result .light { font-size: 19px; }
+.talk .msg ul { margin: 0; padding: 0; list-style: none; }
+.talk .msg .why li { padding-left: 1.1em; text-indent: -1.1em; }
+.talk .msg .why li::before { content: "・"; }
+.talk .msg .money { font-weight: 500; font-variant-numeric: tabular-nums; }
+.talk .trades, .talk .checks { border-top: 1px solid color-mix(in srgb, var(--p-ink) 10%, transparent); }
+.talk .trades li, .talk .checks li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); flex-wrap: wrap;
+  padding: var(--s-3) 0; border-bottom: 1px solid color-mix(in srgb, var(--p-ink) 8%, transparent); }
+.talk .trades small, .talk .checks small { display: block; flex-basis: 100%; color: var(--p-muted); font-size: 15px; }
+.talk .trades li > div { flex: 1; min-width: 0; }
+.talk .got { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--green); }
+.talk .got.bad { color: var(--red); } .talk .got.low { color: var(--yellow); }
+.talk .checks i { font-style: normal; color: var(--p-muted); }
+.talk .checks li.hit i { color: var(--yellow); font-weight: 500; }
+#quick { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+#quick:empty { display: none; }
+#quick .btn { flex: none; }
+
+/* 3D 盾牌的掛載點：另一條線接 three.js；沒接上、沒有 WebGL 或要減少動態時，這裡只是一面靜止的盾牌輪廓 */
+:is([data-fx="shield"], [data-fx-shield]) { pointer-events: none; color: var(--p-action);
+  --shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'%3E%3Cpath d='M32 3 6 13v19c0 17 11 30 26 37 15-7 26-20 26-37V13L32 3Z' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='m21 36 8 8 14-16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:is([data-fx="shield"], [data-fx-shield]):empty::before { content: ""; display: block; width: 100%; height: 100%; background: currentColor; opacity: .55;
+  -webkit-mask: var(--shield) center / contain no-repeat; mask: var(--shield) center / contain no-repeat; }
+html[data-light="red"] [data-fx="shield"] { color: var(--red); }
+html[data-light="yellow"] [data-fx="shield"] { color: var(--yellow); }
+html[data-light="green"] [data-fx="shield"] { color: var(--green); }

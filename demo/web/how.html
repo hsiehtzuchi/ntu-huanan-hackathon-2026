@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7">
+<title>怎麼用｜防詐小幫手</title>
+<!-- 手寫的靜態頁，圖文選單開的；機器人伺服器正式模式也出這頁 -->
+<style>
+:root { --bg: #f2f2f7; --card: #fff; --ink: #000; --soft: #636366; --sep: #c6c6c8; --tint: #0066cc; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; touch-action: manipulation;
+       font: 17px/1.47 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
+h1 { font-size: 34px; font-weight: 700; line-height: 1.2; margin: 12px 4px 6px; }
+.lead { margin: 10px 4px 0; font-size: 20px; line-height: 1.4; }
+h2 { font-size: 13px; font-weight: 400; color: var(--soft); margin: 26px 16px 6px; }
+ol, ul { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 10px; overflow: hidden; }
+li { position: relative; padding: 12px 16px; min-height: 44px; }
+li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--sep); }
+li b { display: block; font-weight: 600; }
+li span { display: block; font-size: 15px; color: var(--soft); }
+li a { color: var(--tint); display: flex; align-items: center; min-height: 44px; }  /* 獨立一行，手機點擊至少 44 */
+.btn { display: block; margin-top: 26px; min-height: 50px; border-radius: 12px; font-weight: 600; line-height: 50px;
+       text-align: center; text-decoration: none; background: var(--tint); color: #fff; }
+.btn:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+a { -webkit-tap-highlight-color: rgba(0, 102, 204, 0.15); }  /* 按下時淡藍高亮，LINE 內建瀏覽器不保證有 :active */
+li a:hover { color: #0055aa; text-decoration: underline; }  /* 滑過、按下深一階，對比只升不降 */
+li a:active { color: #004488; }
+li a:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; border-radius: 4px; }
+.btn:hover { background: #0055aa; }
+.btn:active { background: #004488; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color 0.15s, transform 0.2s; }
+  .btn:active { transform: scale(0.98); }
+}
+.foot { margin: 10px 16px 0; font-size: 13px; color: var(--soft); }
+</style></head>
+<body><main>
+<h1>怎麼用</h1>
+<p class="lead">防詐小幫手是一個 LINE 官方帳號，看到可疑的才出聲，沒事完全安靜。</p>
+<h2>三種用法</h2><ol><li><b>拉進群組</b><span>家人把我拉進投資群組，我會自己看每一則訊息，看到假網址、假對帳單才在群組說話。</span></li><li><b>一對一問我</b><span>把網址、截圖或訊息傳給我。判得出來，我回燈號和理由；判不出來，我照實說查了什麼，沒中不代表安全。<a href="/guide.html">可以傳哪些、怎麼傳</a></span></li><li><b>綁定家人</b><span>按選單的綁定家人拿 6 碼，請家人加我好友打這 6 碼。之後匯款被擋下、群組有可疑訊息、我被踢出群組，都會通知家人。</span></li></ol><h2>隱私</h2><ul><li><b>群組訊息只在本機比對，不存原文、不送雲端，紀錄只留燈號。</b><span>對帳單截圖也是在機器人那台電腦讀，讀完不留。</span></li><li><b>不想要我了</b><span>把我踢出群組就好；綁定的家人會收到一則通知。</span></li></ul>
+<h2>量過什麼</h2><ul><li><b>一對一來求救</b><span>用 272 句固定的話測過：求救 124 句有 120 句按兩下內拿到該做的事，日常話 148 句有 1 句被當成求救、8 句被多問一句。這些句子是開發時一路拿來修規則的，算回歸測試，不是沒看過的新句子。</span></li><li><b>和華南的數字比</b><span>華南 114 年每件平均攔下約 87 萬元，多擋 28 件，客戶少損失的錢約和華南一年防詐預算 2,400 萬元同一個量級；這不是銀行的收入，也不是成效預測，這個小幫手能多擋幾件還沒有資料。<a href="https://www.cna.com.tw/news/afe/202602140052.aspx">出處：中央社談華南防詐預算</a></span></li></ul>
+<a class="btn" href="tel:165">撥 165 反詐騙專線</a>
+<p class="foot">比對用的是 165 公布的涉詐網站名單和常見話術，新的騙法不一定認得，有疑問一律撥 165。</p>
+</main></body></html>

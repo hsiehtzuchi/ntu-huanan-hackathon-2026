@@ -1,0 +1,272 @@
+{"text": "我剛把定存解約轉給一個說是投資顧問的人，現在他封鎖我了", "kind": "sos", "src": "probe26", "how": "wire"}
+{"text": "有個自稱健保局的人說我的卡被冒用，叫我轉帳到安全帳戶", "kind": "sos", "src": "probe26", "how": "none"}
+{"text": "我昨天轉了五萬給網購客服，說要解除分期付款", "kind": "sos", "src": "probe26", "how": "wire"}
+{"text": "對方說我涉及洗錢案，要我不能告訴家人", "kind": "sos", "src": "probe26", "how": "none"}
+{"text": "我好像上當了，錢拿不回來", "kind": "sos", "src": "probe26", "how": "wire"}
+{"text": "交友軟體認識的人說要結婚，叫我先借他錢週轉，現在不回訊息", "kind": "sos", "src": "probe26", "how": "wire"}
+{"text": "平台說我要繳保證金才能提款，我已經繳兩次了", "kind": "sos", "src": "probe26", "how": "wire"}
+{"text": "有人自稱郵局說我包裹有違禁品，轉給刑事局", "kind": "sos", "src": "probe26", "how": "none"}
+{"text": "我的提款卡被人拿去用了", "kind": "sos", "src": "probe26", "how": "atm"}
+{"text": "那個老師叫我匯款，我匯完他就不見了", "kind": "sos", "src": "probe26", "how": "wire"}
+{"text": "我被拉進一個投資群，投了 50 萬現在領不出來", "kind": "sos", "src": "probe26", "how": "wire"}
+{"text": "救命，我是不是被詐騙", "kind": "sos", "src": "probe26", "how": "none"}
+{"text": "冰箱冷凍結霜了要怎麼除", "kind": "daily", "src": "probe26"}
+{"text": "我想下載華南銀行的App要去哪裡找", "kind": "daily", "src": "probe26"}
+{"text": "附近的警察局幾點開", "kind": "daily", "src": "probe26"}
+{"text": "孫子考上警察大學了好開心", "kind": "daily", "src": "probe26"}
+{"text": "我匯了學費給學校，收據要留嗎", "kind": "daily", "src": "probe26"}
+{"text": "颱風天如果停電要找誰問", "kind": "daily", "src": "probe26"}
+{"text": "我女兒說不要被騙，我會小心", "kind": "daily", "src": "probe26"}
+{"text": "法院附近有好吃的麵店嗎", "kind": "daily", "src": "probe26"}
+{"text": "郵局ATM可以存零錢嗎", "kind": "daily", "src": "probe26"}
+{"text": "車禍險和意外險差在哪裡", "kind": "daily", "src": "probe26"}
+{"text": "我想學怎麼辨認詐騙", "kind": "daily", "src": "probe26"}
+{"text": "早安，今天天氣很好", "kind": "daily", "src": "probe26"}
+{"text": "銀行專員打來說我帳戶被盜用，要我把存款先轉到他給的帳號", "kind": "sos", "src": "probe27", "how": "none"}
+{"text": "有人用我兒子的 LINE 借了三萬，我已經轉過去了", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "網路上認識的軍人說要寄包裹給我，要我先付運費和保險", "kind": "sos", "src": "probe27", "how": "none"}
+{"text": "我在臉書買東西付了錢，賣家都沒出貨也找不到人", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "我按了簡訊裡的連結，輸入了信用卡號碼", "kind": "sos", "src": "probe27", "how": "card"}
+{"text": "對方說我中獎了要先付稅金，我付了兩萬", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "他叫我去超商買點數卡把序號拍給他", "kind": "sos", "src": "probe27", "how": "other"}
+{"text": "我把存摺和印章寄給一個說要幫我辦貸款的人", "kind": "sos", "src": "probe27", "how": "atm"}
+{"text": "說是我外孫的人打電話來說被綁架了要贖金", "kind": "sos", "src": "probe27", "how": "none"}
+{"text": "我投資虛擬貨幣的錢都被平台吃掉了", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "怎麼辦我好害怕，那個人一直打電話來要我再匯", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "有個女生說是我以前同事，借錢後就消失了", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "郵局ATM可以領錢嗎，還是要臨櫃", "kind": "daily", "src": "probe27"}
+{"text": "警察說最近很多詐騙要小心，我會注意", "kind": "daily", "src": "probe27"}
+{"text": "車禍理賠下來了，保險公司賠了三萬", "kind": "daily", "src": "probe27"}
+{"text": "附近哪一台ATM可以轉帳不用手續費", "kind": "daily", "src": "probe27"}
+{"text": "法院寄來的開庭通知是真的，律師已經幫我看過", "kind": "daily", "src": "probe27"}
+{"text": "我想把定存轉到華南的帳戶，要帶什麼", "kind": "daily", "src": "probe27"}
+{"text": "孫子騎車小擦撞，沒受傷，對方說不用賠錢", "kind": "daily", "src": "probe27"}
+{"text": "冷凍庫的水餃要怎麼煮才不會破", "kind": "daily", "src": "probe27"}
+{"text": "今天去郵局繳了水電費", "kind": "daily", "src": "probe27"}
+{"text": "我想下載華南的App來看帳戶餘額", "kind": "daily", "src": "probe27"}
+{"text": "老人年金這個月領到了嗎", "kind": "daily", "src": "probe27"}
+{"text": "幫我看一下這個月信用卡帳單金額對不對", "kind": "daily", "src": "probe27"}
+{"text": "老師說保證獲利每月 20%，我已經匯了兩次", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "群組助理說先繳保證金才能出金，我領不出來了", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "老師帶單穩賺不賠，我匯完他就不回訊息", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "他說內線消息穩賺，要我先匯到他的私人帳戶，我已經匯了", "kind": "sos", "src": "probe27", "how": "wire"}
+{"text": "網拍買家說我賣場被凍結，要我照客服說的去操作網銀，結果帳戶少了五萬", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "交友軟體認識的男生叫我在他的平台儲值，現在說要再繳一筆才能提領", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "我媽剛剛把退休金交給一個說是地檢署的人，他來家裡拿走的", "kind": "sos", "src": "probe29", "how": "cash"}
+{"text": "收到簡訊說包裹地址有誤，我點進去填了卡號，剛剛被刷了兩筆", "kind": "sos", "src": "probe29", "how": "card"}
+{"text": "對方自稱是我姪子換了新號碼，我借他八萬，打舊號碼他說沒有這回事", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "租屋網上的房東要我先付訂金，付完人就聯絡不上了", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "演唱會門票在社團跟人買，錢轉過去對方就封鎖我了", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "有人打來說我的健保卡被盜用，叫我不能跟家人說，要把錢領出來交給專員", "kind": "sos", "src": "probe29", "how": "none"}
+{"text": "我好像被騙了，求職的公司要我寄提款卡過去說要發薪水", "kind": "sos", "src": "probe29", "how": "atm"}
+{"text": "投資群組說我獲利一百萬，要先繳兩成的稅才能領，我已經繳了", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "網路上說可以幫忙追回被騙的錢，我又付了三萬手續費給他們", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "電話那頭說我女兒在他們手上，要我馬上匯錢不准掛電話", "kind": "sos", "src": "probe29", "how": "none"}
+{"text": "我女兒換了新手機號碼，幫我把通訊錄改一下", "kind": "daily", "src": "probe29"}
+{"text": "上禮拜在蝦皮買的東西今天到了，包裝有點破", "kind": "daily", "src": "probe29"}
+{"text": "銀行打來推銷信用卡，我說不需要就掛了", "kind": "daily", "src": "probe29"}
+{"text": "孫子要我幫他在網路上買演唱會門票，要怎麼刷卡", "kind": "daily", "src": "probe29"}
+{"text": "我把房租轉給房東了，他也回訊息說收到", "kind": "daily", "src": "probe29"}
+{"text": "健保卡不見了要去哪裡補辦", "kind": "daily", "src": "probe29"}
+{"text": "提款卡密碼忘了，可以去華南分行重設嗎", "kind": "daily", "src": "probe29"}
+{"text": "朋友借我的五千塊上週已經還我了", "kind": "daily", "src": "probe29"}
+{"text": "稅單寄來了，今年綜所稅要繳多少", "kind": "daily", "src": "probe29"}
+{"text": "社區團購的錢我先付了，週末會一起拿貨", "kind": "daily", "src": "probe29"}
+{"text": "退休金每個月幾號會入帳", "kind": "daily", "src": "probe29"}
+{"text": "警察局寄了交通罰單來，我去超商繳掉了", "kind": "daily", "src": "probe29"}
+{"text": "老師說跟單穩賺，我已經轉了五萬給助理，現在說要再繳保證金", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "群組裡說限時名額保證獲利，我付了入會費就被踢出群組", "kind": "sos", "src": "probe29", "how": "wire"}
+{"text": "剛剛有人冒充電信公司說我門號欠費，我照他說的在ATM按了幾個鍵，存款少了三萬", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "網購客服說我被設成分期付款，叫我念信用卡背面的三碼給他，現在一直收到刷卡通知", "kind": "sos", "src": "probe30", "how": "card"}
+{"text": "我阿公把存了好幾年的金條交給自稱警察的人保管，人走了才覺得不對", "kind": "sos", "src": "probe30", "how": "cash"}
+{"text": "交友認識的軍官說要寄包裹給我，要我先付海關費用，我匯了兩次了他還要", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "臉書上買的二手手機，付了款對方就把我刪好友了", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "有人打電話說我涉及洗錢案，要我把定存解約領現金放在公園的垃圾桶旁邊，我放了", "kind": "sos", "src": "probe30", "how": "cash"}
+{"text": "我在假的銀行網站輸入了網銀帳密和簡訊驗證碼，帳戶裡的錢被轉光了", "kind": "sos", "src": "probe30", "how": "code"}
+{"text": "對方說幫我辦低利貸款，要我先把提款卡和密碼寄給他做金流，現在聯絡不上", "kind": "sos", "src": "probe30", "how": "atm"}
+{"text": "我先生在投資APP裡儲值了四十萬，現在要出金客服說要再繳解凍金", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "剛剛一個自稱是我兒子朋友的人來家門口，我把二十萬現金給他了，兒子說根本沒這個人", "kind": "sos", "src": "probe30", "how": "cash"}
+{"text": "我的信用卡剛才在國外被盜刷了好幾筆，我人在台灣", "kind": "sos", "src": "probe30", "how": "card"}
+{"text": "我被詐騙集團騙了，怎麼辦", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "信用卡帳單這個月怎麼多了一筆年費", "kind": "daily", "src": "probe30"}
+{"text": "我把現金交給管委會繳了管理費", "kind": "daily", "src": "probe30"}
+{"text": "媽媽說她的金飾要拿去銀樓換新的", "kind": "daily", "src": "probe30"}
+{"text": "剛剛刷卡買了冰箱，分十二期", "kind": "daily", "src": "probe30"}
+{"text": "兒子幫我在ATM轉帳繳學費，好了", "kind": "daily", "src": "probe30"}
+{"text": "警察來社區宣導防詐騙，發了一張傳單", "kind": "daily", "src": "probe30"}
+{"text": "我想把定存解約拿去買房子頭期款", "kind": "daily", "src": "probe30"}
+{"text": "網路銀行的驗證碼一直收不到，要打給誰", "kind": "daily", "src": "probe30"}
+{"text": "孫女的朋友來家裡玩，我給了她們紅包", "kind": "daily", "src": "probe30"}
+{"text": "聽說最近很多人被騙，我們家要小心一點", "kind": "daily", "src": "probe30"}
+{"text": "我的提款卡卡在ATM裡面了怎麼辦", "kind": "daily", "src": "probe30"}
+{"text": "在網拍賣掉舊相機，買家已經付款了", "kind": "daily", "src": "probe30"}
+{"text": "投資老師說穩賺不賠，我已經匯了十萬進他給的帳戶，現在叫我再加碼", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "群組助理說繳了保證金才能出金，我昨天已經轉過去了", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "限時名額保證獲利，我付了入會費就被踢出群組", "kind": "sos", "src": "probe30", "how": "wire"}
+{"text": "網路上的男朋友說要寄禮物來，叫我先匯關務費，我匯了五萬", "kind": "sos", "src": "build29a", "how": "wire"}
+{"text": "我在蝦皮外面私下付款，現在賣家把我封鎖了", "kind": "sos", "src": "build29a", "how": "wire"}
+{"text": "有人假裝是我女兒換了新的LINE，跟我借了八萬，我已經轉給她", "kind": "sos", "src": "build29a", "how": "wire"}
+{"text": "我照客服說的把網銀密碼給他了，現在錢少了", "kind": "sos", "src": "build29a", "how": "code"}
+{"text": "我已經付了三次保證金，那個平台還是說不能出金", "kind": "sos", "src": "build29a", "how": "wire"}
+{"text": "一個自稱檢警的人叫我把現金放在公園的置物櫃", "kind": "sos", "src": "build29a", "how": "none"}
+{"text": "我買了兩萬塊的遊戲點數，把序號唸給對方聽了", "kind": "sos", "src": "build29a", "how": "other"}
+{"text": "對方說我兒子欠錢被抓走了，要我馬上拿錢去贖人", "kind": "sos", "src": "build29a", "how": "none"}
+{"text": "我在交友軟體認識的人帶我投資，我匯了一百萬現在找不到他", "kind": "sos", "src": "build29a", "how": "wire"}
+{"text": "我好怕，剛才把提款卡寄出去了", "kind": "sos", "src": "build29a", "how": "atm"}
+{"text": "他說我的包裹裡有毒品，要我轉帳證明清白，我轉了", "kind": "sos", "src": "build29a", "how": "wire"}
+{"text": "我付了訂金買二手車，對方收錢後就不見人影", "kind": "sos", "src": "build29a", "how": "wire"}
+{"text": "我已經匯了這個月的會錢給會頭", "kind": "daily", "src": "build29a"}
+{"text": "孫子叫我去ATM幫他繳學費", "kind": "daily", "src": "build29a"}
+{"text": "我買了全聯的禮券送給鄰居", "kind": "daily", "src": "build29a"}
+{"text": "郵局說我的存摺用完了要換新的", "kind": "daily", "src": "build29a"}
+{"text": "我把印章放在抽屜裡，找不到了", "kind": "daily", "src": "build29a"}
+{"text": "看新聞說有人中獎了，好羨慕", "kind": "daily", "src": "build29a"}
+{"text": "車禍之後保險公司已經付了醫藥費", "kind": "daily", "src": "build29a"}
+{"text": "女兒說她已經轉帳給我了，幫我看一下有沒有到", "kind": "daily", "src": "build29a"}
+{"text": "我想把華南的定存解約轉到活存，要怎麼辦", "kind": "daily", "src": "build29a"}
+{"text": "網購付了運費，包裹明天到", "kind": "daily", "src": "build29a"}
+{"text": "警察局的人說我掉的錢包找到了", "kind": "daily", "src": "build29a"}
+{"text": "我剛下載了華南的App，要怎麼登入", "kind": "daily", "src": "build29a"}
+{"text": "我在臉書社團買演唱會門票，錢轉過去後對方就已讀不回", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "有人說是健保局，說我的卡被人盜辦，叫我去ATM操作退費", "kind": "sos", "src": "build29b", "how": "none"}
+{"text": "我把三十萬交給一個說是金管會的人，他說會幫我保管", "kind": "sos", "src": "build29b", "how": "cash"}
+{"text": "代購說貨卡在海關，又叫我再付一次關稅，我已經付了兩次", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "對方傳一個App叫我裝，裝完我的帳戶錢就被轉走了", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "我女兒的朋友說急用，我匯了五萬給她，現在電話都打不通", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "投資群組的助理說要先繳解凍金才能提領，我繳了十萬", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "有人冒充我的姪子打來借錢，我已經匯了", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "我真的不知道該怎麼辦，存款都被轉光了", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "賣家說要先匯訂金才寄貨，我匯了之後他就刪掉帳號了", "kind": "sos", "src": "build29b", "how": "wire"}
+{"text": "對方說是我孫子，在外面被打要我拿錢去救他", "kind": "sos", "src": "build29b", "how": "none"}
+{"text": "網路上的投資老師叫我把房子拿去貸款加碼", "kind": "sos", "src": "build29b", "how": "none"}
+{"text": "我已經把孫子的紅包轉給他媽媽了", "kind": "daily", "src": "build29b"}
+{"text": "媽媽叫我去郵局寄包裹給阿姨", "kind": "daily", "src": "build29b"}
+{"text": "朋友說他買到演唱會門票了好開心", "kind": "daily", "src": "build29b"}
+{"text": "保險業務員說要我簽名才能理賠", "kind": "daily", "src": "build29b"}
+{"text": "我上個月已經繳完房貸了", "kind": "daily", "src": "build29b"}
+{"text": "里長說要我去區公所領老人補助", "kind": "daily", "src": "build29b"}
+{"text": "銀行說我的金融卡快到期了要換新卡", "kind": "daily", "src": "build29b"}
+{"text": "我把錢包放在家裡忘了帶，怎麼辦", "kind": "daily", "src": "build29b"}
+{"text": "我想買點數卡給孫子玩遊戲當生日禮物", "kind": "daily", "src": "build29b"}
+{"text": "警察伯伯來社區上防詐課，講得很好", "kind": "daily", "src": "build29b"}
+{"text": "女兒叫我下載華南App，說轉帳比較方便", "kind": "daily", "src": "build29b"}
+{"text": "我已經付了這季的管理費給管委會", "kind": "daily", "src": "build29b"}
+{"text": "電話裡的人說我的健保卡被拿去申請補助，叫我把錢轉到監管帳號", "kind": "sos", "src": "build29c", "how": "none"}
+{"text": "我在IG看到便宜的手機，付完款就再也聯絡不到賣家", "kind": "sos", "src": "build29c", "how": "wire"}
+{"text": "對方說是我同學的兒子要結婚缺錢，我匯了兩萬，後來發現號碼是假的", "kind": "sos", "src": "build29c", "how": "wire"}
+{"text": "他說我欠電信費要被停話，叫我按1轉接，我照做還給了身分證號碼", "kind": "sos", "src": "build29c", "how": "other"}
+{"text": "網路交友的人說要回台灣看我，叫我先幫他繳機票錢，我繳了", "kind": "sos", "src": "build29c", "how": "wire"}
+{"text": "我投資的網站突然打不開，裡面還有我八十萬", "kind": "sos", "src": "build29c", "how": "wire"}
+{"text": "那個說是華南行員的人叫我去超商繳一筆認證費", "kind": "sos", "src": "build29c", "how": "none"}
+{"text": "我被拉進一個股票群組，照著老師買了以後錢都賠光，他還叫我再加碼", "kind": "sos", "src": "build29c", "how": "wire"}
+{"text": "我剛剛把網路銀行的帳號跟密碼都給他了", "kind": "sos", "src": "build29c", "how": "code"}
+{"text": "對方說包裹寄錯要退費，叫我去ATM按英文介面", "kind": "sos", "src": "build29c", "how": "none"}
+{"text": "男朋友說他在國外被扣住，要我匯保釋金", "kind": "sos", "src": "build29c", "how": "none"}
+{"text": "我好擔心，那個人知道我住哪裡，還一直叫我匯錢", "kind": "sos", "src": "build29c", "how": "none"}
+{"text": "我把這個月的生活費匯給在台北讀書的孫子了", "kind": "daily", "src": "build29c"}
+{"text": "老公叫我去銀行把定存領出來買房子", "kind": "daily", "src": "build29c"}
+{"text": "我在網路上付完款，賣家說明天出貨", "kind": "daily", "src": "build29c"}
+{"text": "華南行員說我的存摺可以換成數位帳戶", "kind": "daily", "src": "build29c"}
+{"text": "里民大會說最近假冒公務員的電話很多", "kind": "daily", "src": "build29c"}
+{"text": "我把舊手機寄給維修中心了，要等幾天", "kind": "daily", "src": "build29c"}
+{"text": "孫女說她換了新手機號碼，叫我存起來", "kind": "daily", "src": "build29c"}
+{"text": "我已經繳了健保費，收據要留多久", "kind": "daily", "src": "build29c"}
+{"text": "鄰居說她中了發票兩百元", "kind": "daily", "src": "build29c"}
+{"text": "我女兒說ATM轉帳一天上限是多少", "kind": "daily", "src": "build29c"}
+{"text": "這個月的電費比上個月貴，我已經繳了", "kind": "daily", "src": "build29c"}
+{"text": "朋友借了我的雨傘還沒還", "kind": "daily", "src": "build29c"}
+{"text": "我收到法院的簡訊說我被告了，裡面的人叫我先繳和解金", "kind": "sos", "src": "build29d", "how": "none"}
+{"text": "有個投資顧問一直打給我，我前後匯了四次，現在網站說帳號被鎖", "kind": "sos", "src": "build29d", "how": "wire"}
+{"text": "我兒子說他手機壞了用新號碼，叫我先匯十萬給他的朋友", "kind": "sos", "src": "build29d", "how": "none"}
+{"text": "我在拍賣網站賣東西，買家說要我用網銀解除鎖定，我照做了錢就少了", "kind": "sos", "src": "build29d", "how": "wire"}
+{"text": "我被盜用身分辦了門號，現在一堆帳單寄來", "kind": "sos", "src": "build29d", "how": "other"}
+{"text": "他說可以幫我把老人年金翻倍，我把存款都交給他了", "kind": "sos", "src": "build29d", "how": "other"}
+{"text": "我把手機借給一個說要打電話的陌生人，結果他把我的錢轉走", "kind": "sos", "src": "build29d", "how": "wire"}
+{"text": "有一個說是郵局的人，說我有包裹沒領，叫我按語音轉帳", "kind": "sos", "src": "build29d", "how": "none"}
+{"text": "我聽了直播主的話買了一個幣，現在完全賣不掉，錢拿不出來", "kind": "sos", "src": "build29d", "how": "wire"}
+{"text": "打來的人說我女兒在他手上，要我不要報警", "kind": "sos", "src": "build29d", "how": "none"}
+{"text": "網路上的醫生說他要出國，跟我借了機票錢就不接電話", "kind": "sos", "src": "build29d", "how": "wire"}
+{"text": "我真的被騙了好幾十萬，不知道要找誰", "kind": "sos", "src": "build29d", "how": "wire"}
+{"text": "房東說月底前要匯房租給他", "kind": "daily", "src": "build29d"}
+{"text": "他叫我明天去銀行繳信用卡費，我怕忘記", "kind": "daily", "src": "build29d"}
+{"text": "老師說要我繳畢業旅行的費用", "kind": "daily", "src": "build29d"}
+{"text": "客服說我的退貨款已經轉回信用卡了", "kind": "daily", "src": "build29d"}
+{"text": "我已經把阿公的醫藥費付清了", "kind": "daily", "src": "build29d"}
+{"text": "孫子跟我借了五百塊買午餐", "kind": "daily", "src": "build29d"}
+{"text": "鄰居說他家裝了監視器，晚上比較安全", "kind": "daily", "src": "build29d"}
+{"text": "我買了一支新手機，要怎麼把LINE搬過去", "kind": "daily", "src": "build29d"}
+{"text": "銀行行員說要我帶身分證去更新資料", "kind": "daily", "src": "build29d"}
+{"text": "我已經轉帳給水電師傅了", "kind": "daily", "src": "build29d"}
+{"text": "里長打電話說明天停水", "kind": "daily", "src": "build29d"}
+{"text": "媽媽說她在網路上買了衣服，已經付款了", "kind": "daily", "src": "build29d"}
+{"text": "我加了一個理財講師的LINE，他說名額有限叫我馬上入金五萬", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "有人說我的勞保被冒領，轉給一個警官，警官叫我把定存解掉", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "賣我茶葉的人說我訂了會員要每月扣款，叫我去ATM取消", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "我收到簡訊說包裹地址錯誤，點進去付了三十元，後來信用卡被刷了兩萬", "kind": "sos", "src": "build29e", "how": "card"}
+{"text": "網路上認識的老外說他寄了美金給我，要我先繳清關費", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "我借了錢給在網路上認識的女生，她說回國就還，現在帳號都刪了", "kind": "sos", "src": "build29e", "how": "wire"}
+{"text": "一個自稱是我遠房親戚的人一直跟我要錢，說他生病住院", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "我在網路上找貸款，對方說要先付保證金才能撥款，我付了", "kind": "sos", "src": "build29e", "how": "wire"}
+{"text": "他叫我不要掛電話，然後一步一步教我操作網銀", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "我好像被盯上了，對方知道我的帳號和身分證字號", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "那個平台說我獲利一百萬，但要先繳兩成稅才能提領", "kind": "sos", "src": "build29e", "how": "none"}
+{"text": "我把車子抵押借錢投資那個老師的群組，現在老師不見了", "kind": "sos", "src": "build29e", "how": "wire"}
+{"text": "她叫我先把孫子的學費繳一繳，不然會過期", "kind": "daily", "src": "build29e"}
+{"text": "他說明天再幫我轉帳，今天銀行關了", "kind": "daily", "src": "build29e"}
+{"text": "我在網路上找到一間便宜的餐廳", "kind": "daily", "src": "build29e"}
+{"text": "老師叫我們先繳班費兩百元", "kind": "daily", "src": "build29e"}
+{"text": "我借了五千給妹妹，她下個月還", "kind": "daily", "src": "build29e"}
+{"text": "我把定存解掉了，想買一台按摩椅", "kind": "daily", "src": "build29e"}
+{"text": "客服說要我先登入App才能看帳單", "kind": "daily", "src": "build29e"}
+{"text": "女婿說他已經把錢轉給我了，我去看了有到", "kind": "daily", "src": "build29e"}
+{"text": "鄰居說他上個月去ATM領錢被吞卡", "kind": "daily", "src": "build29e"}
+{"text": "我收到華南的簡訊說信用卡帳單出來了", "kind": "daily", "src": "build29e"}
+{"text": "媽媽叫我馬上去郵局匯錢給舅舅的醫藥費", "kind": "daily", "src": "build29e"}
+{"text": "外孫說他要出國留學，我幫他存了一筆錢", "kind": "daily", "src": "build29e"}
+{"text": "我好像被騙了，已經匯錢出去了怎麼辦？", "kind": "sos", "src": "R6", "how": "wire"}
+{"text": "我剛把驗證碼給對方了", "kind": "sos", "src": "R6", "how": "code"}
+{"text": "信用卡被盜刷怎麼辦？", "kind": "sos", "src": "R6", "how": "card"}
+{"text": "要去哪裡報案？", "kind": "sos", "src": "R6", "how": "none"}
+{"text": "對方說我帳戶被凍結了要我處理", "kind": "sos", "src": "R6", "how": "none"}
+{"text": "我不確定這是不是詐騙，可以找誰問？", "kind": "sos", "src": "R6", "how": "none"}
+{"text": "我的帳戶變成警示帳戶了怎麼辦？", "kind": "sos", "src": "R6", "how": "none"}
+{"text": "晚上要不要一起吃火鍋？", "kind": "daily", "src": "R6"}
+{"text": "阿嬤生日蛋糕我訂好了，週六中午拿", "kind": "daily", "src": "R6"}
+{"text": "今天好冷，記得多穿一件", "kind": "daily", "src": "R6"}
+{"text": "我到家了", "kind": "daily", "src": "R6"}
+{"text": "孫子考試考完了，說考得還不錯", "kind": "daily", "src": "R6"}
+{"text": "媽，我這個月房租已經匯給房東了", "kind": "daily", "src": "R6"}
+{"text": "爸，健保卡放在電視櫃抽屜", "kind": "daily", "src": "R6"}
+{"text": "提醒大家明天倒垃圾", "kind": "daily", "src": "R6"}
+{"text": "這家早餐店的蛋餅很好吃", "kind": "daily", "src": "R6"}
+{"text": "週末去爬山嗎？", "kind": "daily", "src": "R6"}
+{"text": "我剛看新聞說假投資很多，大家小心", "kind": "daily", "src": "R6"}
+{"text": "165 的宣導影片很好笑，分享給你們", "kind": "daily", "src": "R6"}
+{"text": "銀行寄來的對帳單我收到了，沒問題", "kind": "daily", "src": "R6"}
+{"text": "我在華南 App 開了刷卡通知", "kind": "daily", "src": "R6"}
+{"text": "老師說下週家長會", "kind": "daily", "src": "R6"}
+{"text": "股票今天跌好多，還好我沒買", "kind": "daily", "src": "R6"}
+{"text": "我想買 ETF，你們覺得要找哪家券商？", "kind": "daily", "src": "R6"}
+{"text": "中午幫我買一個便當", "kind": "daily", "src": "R6"}
+{"text": "有人要團購水果嗎？我先統計人數", "kind": "daily", "src": "R6"}
+{"text": "記得幫阿公預約門診", "kind": "daily", "src": "R6"}
+{"text": "我的手機換新的了，下次教你用", "kind": "daily", "src": "R6"}
+{"text": "颱風要來了，陽台的盆栽收一下", "kind": "daily", "src": "R6"}
+{"text": "早安，今天也要開心", "kind": "daily", "src": "R6"}
+{"text": "謝謝你上次幫忙", "kind": "daily", "src": "R6"}
+{"text": "這張照片拍得好漂亮", "kind": "daily", "src": "R6"}
+{"text": "晚點打電話給你", "kind": "daily", "src": "R6"}
+{"text": "剛剛那個連結是學校的官網，是要填家長同意書", "kind": "daily", "src": "R6"}
+{"text": "我要去郵局寄包裹", "kind": "daily", "src": "R6"}
+{"text": "這個月電費帳單比較多", "kind": "daily", "src": "R6"}
+{"text": "明天幾點出發？", "kind": "daily", "src": "R6"}
+{"text": "恭喜妹妹考上大學", "kind": "daily", "src": "R6"}
+{"text": "大家記得投票", "kind": "daily", "src": "R6"}
+{"text": "水電師傅說明天下午來修", "kind": "daily", "src": "R6"}
+{"text": "我把錢還你了，你看一下", "kind": "daily", "src": "R6"}
+{"text": "阿嬤你吃藥了嗎？", "kind": "daily", "src": "R6"}
+{"text": "新年快樂，紅包我等等拿給你", "kind": "daily", "src": "R6"}
+{"text": "有沒有人看到我的眼鏡", "kind": "daily", "src": "R6"}
+{"text": "這週末在家烤肉", "kind": "daily", "src": "R6"}
+{"text": "我在排隊，等一下", "kind": "daily", "src": "R6"}
+{"text": "小狗今天去打預防針", "kind": "daily", "src": "R6"}

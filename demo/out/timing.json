@@ -1,0 +1,11 @@
+{
+ "file": "fake_statement_01.png",
+ "read": 3.26,
+ "price": 0.01,
+ "verdict": 0.0,
+ "total": 3.28,
+ "light": "red",
+ "cached": false,
+ "model": "us.anthropic.claude-sonnet-5-5",
+ "time": "2026-12-02T07:32:34"
+}

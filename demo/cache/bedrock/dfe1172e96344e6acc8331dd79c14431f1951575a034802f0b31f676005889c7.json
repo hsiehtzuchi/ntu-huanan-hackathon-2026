@@ -1,0 +1,8 @@
+{
+ "text": "[\n  {\"code\": \"2330\", \"buy_date\": \"2025-11-05\", \"buy_price\": 1455, \"sell_date\": \"2025-11-10\", \"sell_price\": 1475},\n  {\"code\": \"2454\", \"buy_date\": \"2025-11-14\", \"buy_price\": 1245, \"sell_date\": \"2025-11-17\", \"sell_price\": 1250},\n  {\"code\": \"2330\", \"buy_date\": \"2025-11-20\", \"buy_price\": 1445, \"sell_date\": \"2025-11-26\", \"sell_price\": 1435}\n]",
+ "model": "us.anthropic.claude-sonnet-5-5",
+ "time": "2026-12-02T08:38:18",
+ "files": [
+  "fake_statement_ok_02.png"
+ ]
+}

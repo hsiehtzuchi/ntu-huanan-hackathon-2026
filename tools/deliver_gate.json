@@ -1,0 +1,21 @@
+{
+  "_說明": "交件關卡設定，見 tools/deliver_gate.py 開頭。deliver_dirs／deliver_ext／skip 給 Stop hook 用：這個 session 改過這些檔卻沒跑關卡就不讓它收工。",
+  "deliver_dirs": ["deliver"],
+  "deliver_ext": [".md", ".txt", ".pdf", ".docx", ".pptx", ".xlsx", ".html", ".png", ".jpg", ".mp4", ".zip", ".json"],
+  "skip": ["_draft", "_bak", "_tmp"],
+  "max_mb": 200,
+  "text_ext": [".md", ".txt", ".html", ".csv", ".json", ".py", ".js", ".ts"],
+  "forbidden": ["TODO", "FIXME", "待補", "lorem ipsum", "{{"],
+  "forbidden_regex": [],
+  "warn": [],
+  "warn_regex": [],
+  "checks": [
+    {"ext": ".py", "cmd": ["python3", "-m", "py_compile", "{file}"]},
+    {"ext": ".json", "cmd": ["python3", "-m", "json.tool", "{file}"]}
+  ],
+  "_examples": {
+    "替使用者寫的字（humanizer 鐵律）": {"warn": ["「", "」", "“", "”"], "warn_regex": ["[\\u4e00-\\u9fff]（[A-Za-z]"]},
+    "程式專案跑測試": {"checks": [{"ext": ".py", "cmd": ["python3", "-m", "pytest", "-q"]}]},
+    "影片長度和聲音": {"checks": [{"ext": ".mp4", "cmd": ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", "{file}"]}]}
+  }
+}

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<!-- 第 9 頁右圖：人審核，把 11/5 的 1440 改成 1460 再重新判斷；加 ?raw 只拍原本的紅燈。用法見 shoot.sh -->
+<style>body { margin: 0 }</style>
+<iframe id="f" src="../demo/web/index.html#fake_statement_01" width="390" height="1900" style="border:0"></iframe>
+<script>
+document.getElementById('f').onload = () => {
+  if (location.search === '?raw') return;
+  const d = document.getElementById('f').contentWindow.document;
+  d.getElementById('proof').open = true;
+  d.querySelector('#evidence input[data-i="0"]').value = '1460';
+  d.getElementById('rejudge').click();
+};
+</script>

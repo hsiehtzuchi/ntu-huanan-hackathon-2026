@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# 產品程式（和黑客松主 repo 同一套）
+.DS_Store
+logs/
+work/
+tools/phone.json
+.env*
+.personal-blocklist

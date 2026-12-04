@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant" data-type="software" data-radius="round" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>轉帳先問家人｜防詐小幫手</title>
+<meta name="description" content="轉給沒匯過的帳戶、金額又大，先停下來等家人回覆。">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="/kit/system.css">
+<link rel="stylesheet" href="/kit/ui/cards.css">
+<link rel="stylesheet" href="/kit/motion/motion.css">
+<link rel="stylesheet" href="/kit/layout/layout.css">
+<link rel="stylesheet" href="/kit/site.css">
+<style>
+  /* 顏色、字、圓角、按鈕都吃 kit 和 site.css；這裡只有這頁才有的版面：左邊本人的網銀，右邊女兒手機上那則 LINE */
+  main > #bank { height: auto; min-height: 100svh; }  /* 兩欄操作畫面比一屏長，讓它往下長，不切掉 */
+  #bank > .wrap { display: block; height: auto; }
+  .sim { line-height: 1.5; color: var(--p-muted); margin: var(--s-3) 0 var(--s-4); max-width: 40em; }
+  .cols { margin-top: var(--s-5); align-items: start; }  /* 兩欄照 kit 的 12 欄格線，1024 以上並排 */
+  @media (max-width: 1023px) { .fam:has(#none:not([hidden])) { display: none; } }  /* 疊成一欄時，女兒還沒收到通知就先不佔位置 */
+  .lab { font: 600 var(--t-card)/1.35 var(--font-text); color: var(--p-ink); margin: 0 0 var(--s-3); }  /* 小標：和內文同一個墨色，靠字重分層 */
+  .list { background: var(--p-surface); border-radius: var(--r-md); padding: var(--s-1) var(--s-4); margin-bottom: var(--s-3); }
+  .pick { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; cursor: pointer; }
+  .pick + .pick, .pick + .acct { border-top: .5px solid var(--line); }
+  .pick input { width: 24px; height: 24px; margin: 0; accent-color: var(--p-action); flex: none; }
+  .pick small { display: block; font-size: 17px; color: var(--p-muted); }
+  .acct { padding: var(--s-1) 0 var(--s-3) calc(24px + var(--s-3)); }  /* 和上面帳戶名稱對齊 */
+  label.f { display: block; color: var(--p-muted); padding-top: var(--s-3); }
+  input.t { width: 100%; min-height: 48px; border: 0; padding: 0; font: inherit; font-size: 24px; background: transparent; color: var(--p-ink); caret-color: var(--p-action); }
+  input.t::placeholder { color: var(--p-muted); }
+  input.t:focus-visible { outline: none; }  /* 欄位本身只靠游標，和 iOS 設定一樣；外框畫在整格上 */
+  .list:has(input.t:focus-visible) { outline: 3px solid var(--p-action); outline-offset: 2px; }
+  .money { display: flex; align-items: center; gap: var(--s-2); padding-bottom: var(--s-2); }
+  .rule { line-height: 1.5; color: var(--p-muted); margin: 0 0 var(--s-3); }
+  .full { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .out { padding: var(--s-4); }
+  .out > * + * { margin-top: var(--s-2); }
+  .out ol { padding-left: 1.4em; list-style: decimal; }
+  #resHead { font-size: var(--t-card); }
+  .err { color: var(--red); margin: 0 0 var(--s-3); }
+  .err:empty { display: none; }
+  .hint { color: var(--p-muted); }
+  @media (min-width: 1024px) { .hint { display: none; } }
+  #res { margin-top: var(--s-3); scroll-margin-top: calc(var(--nav) + 64px); }  /* 手機捲到結果卡時，上面那行你設的保護整行看得到，不被頂端列切半 */
+  /* 女兒的手機：和問小幫手同一個對話框、同一種泡泡 */
+  .phone .chat { padding: var(--s-4); }
+  #msg { display: flex; flex-direction: column; gap: var(--s-3); }
+  .empty { color: var(--p-muted); margin: 0; }
+  .who { font-size: 17px; line-height: 1.45; color: var(--p-muted); }
+  .only { line-height: 1.5; color: var(--p-muted); }
+  .acts { display: grid; gap: var(--s-2); }
+  .foot { line-height: 1.5; color: var(--p-muted); margin: var(--s-3) 0; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="/">防詐小幫手</a>
+    <nav class="nav__links" aria-label="主選單">
+      <div class="nav__item"><a class="nav__link" href="/ask">問問題</a></div>
+      <div class="nav__item"><a class="nav__link" href="/check">查訊息</a></div>
+      <div class="nav__item"><a class="nav__link" href="/statement">對帳單</a></div>
+      <div class="nav__item"><a class="nav__link" href="/photo">照片</a></div>
+      <div class="nav__item"><a class="nav__link" href="/bank" aria-current="page">轉帳</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://line.me/R/ti/p/@555msalb" rel="noopener">加 LINE 好友</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="選單">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<main id="top">
+<section id="bank" aria-labelledby="bank-h"><div class="wrap"><div class="hero-text">
+  <h1 id="bank-h">轉帳先問家人</h1>
+  <p class="sim" id="sim">這一頁模擬華南網銀的轉帳畫面，按了不會真的轉錢。上線時接華南核心轉帳系統：在你按下轉出之前先比對你設的保護，碰到了就停住，通知你指定的家人。</p>
+  <div class="btn-row"><a class="btn btn--primary" href="tel:0221810101">打華南客服 (02)2181-0101</a></div>
+  <div class="cols grid">
+    <div class="ui ui-app span-6" role="region" aria-labelledby="bankH">
+      <p class="lab" id="bankH">你的網路銀行　轉帳</p>
+      <form id="f" novalidate>
+        <div class="list" role="radiogroup" aria-label="轉給誰">
+          <label class="pick"><input type="radio" name="to" value="008-000111222" checked><span>女兒的帳戶<small>華南 008　尾號 1222　常轉</small></span></label>
+          <label class="pick"><input type="radio" name="to" value="new"><span>新的帳戶<small>第一次轉給這個帳戶</small></span></label>
+          <div class="acct" id="acctBox" hidden>
+            <label class="f" for="acct">銀行代碼和帳號</label>
+            <input class="t" id="acct" inputmode="numeric" autocomplete="off" placeholder="例如 822-000123456" maxlength="24">
+          </div>
+        </div>
+        <div class="list">
+          <label class="f" for="amount">金額</label>
+          <div class="money"><input class="t" id="amount" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="11"><span>元</span></div>
+        </div>
+        <p class="rule">你設的保護：新帳戶、5 萬元以上，先等 24 小時並通知女兒</p>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn btn--primary full" id="go" type="submit">轉出</button>
+      </form>
+      <div class="list out" id="res" hidden aria-live="polite">
+        <p class="light" id="resHead"></p>
+        <ol id="why"></ol>
+        <p id="resSay"></p>
+        <p class="hint" id="hint" hidden>女兒手機上看到的，往下看。</p>
+        <p class="err" id="resErr" role="alert"></p>
+        <button class="btn btn--primary full" id="ok" type="button" hidden>我確定，轉出</button>
+      </div>
+    </div>
+    <div class="fam span-6 start-7" role="region" aria-labelledby="famH">
+      <p class="lab" id="famH">女兒手機上看到的</p>
+      <div class="chat-frame phone ui ui-app" aria-live="polite"><div class="chat">
+        <p class="empty" id="none">還沒有通知。碰到你設的保護，這裡會出現女兒收到的那則 LINE。</p>
+        <div id="msg" hidden>
+          <p class="who" id="who"></p>
+          <div class="msg bot" id="famText"></div>
+          <p class="only" id="only">下面兩顆按鈕在女兒的手機上，你這邊不用按。想看她按了會怎樣，可以在這裡替她按。</p>
+          <div class="acts" id="acts">
+            <button class="btn btn--primary" id="release" type="button">我問過了放行</button>
+            <button class="btn btn--secondary" id="stop" type="button">先擋著</button>
+          </div>
+          <div class="msg me" id="famPick" hidden></div>
+          <div class="msg bot" id="famSay" hidden></div>
+          <p class="err" id="famErr" role="alert"></p>
+        </div>
+      </div></div>
+      <p class="foot">上線後，這則只推到你在防詐小幫手 LINE 綁定的家人手機。加好友後打綁定家人，就能設定。</p>
+    </div>
+  </div>
+</div></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ERRS = ['err', 'resErr', 'famErr'];
+let hid = null, busy = false;
+
+// 錯誤字寫在按的那顆按鈕那一欄；伺服器 10 秒不回就放手，按鈕亮回來
+async function call(body, errId) {
+  if (busy) return null;  // 連按只送一次
+  busy = true; document.querySelectorAll('button').forEach(b => b.disabled = true);
+  ERRS.forEach(i => $(i).textContent = '');
+  const stop = new AbortController();
+  let timer;
+  const late = new Promise((_, no) => timer = setTimeout(() => {
+    stop.abort(); no({friendly: '等了 10 秒沒有回應，請再按一次；急的話先撥 165 反詐騙專線。'});
+  }, 10000));
+  try {
+    return await Promise.race([late, (async () => {
+      const res = await fetch('/api/bank', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                            body: JSON.stringify(body), signal: stop.signal});
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw {friendly: out.error};
+      return out;
+    })()]);
+  } catch (e) {
+    $(errId).textContent = e.friendly || '連不上，請稍後再試；急的話先撥 165 反詐騙專線。';
+    return null;
+  } finally { clearTimeout(timer); busy = false; document.querySelectorAll('button').forEach(b => b.disabled = false); }
+}
+
+document.querySelectorAll('input[name=to]').forEach(r => r.onchange = () => {
+  $('acctBox').hidden = r.value !== 'new' || !r.checked;
+  if (!$('acctBox').hidden) $('acct').focus();
+});
+
+const LAMP = {red: '紅燈　', green: '綠燈　'};  // 燈號寫出字，不只靠顏色
+function head(text, light) { $('resHead').textContent = LAMP[light] + text; $('resHead').className = 'light ' + light; $('resHead').hidden = false; }
+
+// 一筆結束（轉出或擋著）：只留結果那一句，金額清空，轉出鈕換成再轉一筆
+function finish(done) {
+  hid = null; $('why').replaceChildren(); $('hint').hidden = true; $('ok').hidden = true;
+  $('resHead').hidden = done; $('amount').value = ''; $('go').textContent = '再轉一筆'; $('go').hidden = false;
+}
+
+function again() {
+  $('res').hidden = true; $('resSay').textContent = ''; $('resHead').hidden = false; $('go').textContent = '轉出';
+  $('none').hidden = false; $('msg').hidden = true; $('amount').focus();
+}
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  if ($('go').textContent !== '轉出') return again();
+  const to = document.querySelector('input[name=to]:checked').value;
+  const payee = to === 'new' ? $('acct').value.trim() : to;
+  const amount = Number($('amount').value.replace(/[,，\s]/g, ''));  // 打錯的交給伺服器回白話
+  const out = await call({do: 'transfer', amount, payee}, 'err');
+  if (!out) return;
+  hid = out.hold ? out.id : null;
+  $('res').hidden = false; $('ok').hidden = true;
+  if (out.hold) head('這筆先等一下', 'red'); else head('已轉出', 'green');
+  $('go').hidden = !!out.hold; $('hint').hidden = !out.hold;
+  $('why').replaceChildren(...(out.reasons || []).map(x => Object.assign(document.createElement('li'), {textContent: x})));
+  $('resSay').textContent = out.say;
+  $('none').hidden = out.hold; $('msg').hidden = !out.hold;
+  if (out.hold) {
+    $('who').textContent = '防詐小幫手　' + new Date().toTimeString().slice(0, 5);
+    $('famText').textContent = out.family; $('acts').hidden = false; $('only').hidden = false;
+    $('famPick').hidden = true; $('famSay').hidden = true;
+  }
+  if (!out.hold) finish(true);
+  $('res').scrollIntoView({block: innerWidth < 1024 ? 'start' : 'nearest'});  // 手機捲到結果那張，大標整段捲出去，不壓在頂端列底下
+};
+
+async function answer(doIt, btn) {
+  const out = await call({do: doIt, id: hid}, doIt === 'confirm' ? 'resErr' : 'famErr');
+  if (!out) return;
+  $('resSay').textContent = out.me;
+  $('ok').hidden = out.status !== 'confirm';
+  const [text, light] = {confirm: ['女兒放行了', 'green'], counter: ['先擋著', 'red'], done: ['已轉出', 'green'], waiting: ['這筆先等一下', 'red']}[out.status];
+  head(text, light);
+  if (out.family) {  // 女兒按了：她那邊像 LINE 一樣多一則她按的，加小幫手的回覆
+    $('acts').hidden = true; $('only').hidden = true;
+    if (btn) { $('famPick').textContent = btn.textContent; $('famPick').hidden = false; }
+    $('famSay').textContent = out.family; $('famSay').hidden = false;
+  }
+  if (out.status === 'done' || out.status === 'counter') finish(out.status === 'done');
+}
+$('release').onclick = () => answer('release', $('release'));
+$('stop').onclick = () => answer('stop', $('stop'));
+$('ok').onclick = () => answer('confirm');
+</script>
+<script type="module" src="/kit/system.js"></script>
+<script type="module" src="/kit/motion/motion.js"></script>
+</body>
+</html>
