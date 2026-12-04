@@ -5,18 +5,31 @@
     "flexible": true,
     "title": "投資啟蒙",
     "text": "年終入帳 15 萬。同事在揪團買重機去環島，也有人說該開始定期定額了。",
-    "effects": { "cash": 150000 },
+    "effects": {
+      "cash": 150000
+    },
     "options": [
       {
         "label": "買夢想重機去環島",
         "result": "風很自由，15 萬一個月就騎完了。",
-        "effects": { "cash": -150000, "happiness": 15 }
+        "effects": {
+          "cash": -150000,
+          "happiness": 15
+        }
       },
       {
         "label": "年終投進 ETF（留足預備金），再開每月 5,000 定期定額",
         "result": "帳戶看起來沒什麼變化，但複利開始偷偷工作。",
-        "effects": { "toInvest": 150000, "autoInvest": 5000, "happiness": 2 }
+        "effects": {
+          "toInvest": 150000,
+          "autoInvest": 5000,
+          "happiness": 2
+        }
       }
+    ],
+    "ages": [
+      24,
+      28
     ]
   },
   {
@@ -28,13 +41,23 @@
       {
         "label": "咬牙背 30 年房貸買房",
         "result": "拿到鑰匙那天很感動，之後每個月薪水先繳給銀行。",
-        "effects": { "buyHouse": true, "happiness": 10 }
+        "effects": {
+          "buyHouse": true,
+          "happiness": 10
+        }
       },
       {
         "label": "繼續租屋，把頭期款投入市場",
         "result": "搬到隔壁巷子，手上能動用的頭期款改買 ETF。",
-        "effects": { "toInvest": 1200000, "happiness": -3 }
+        "effects": {
+          "toInvest": 1200000,
+          "happiness": -3
+        }
       }
+    ],
+    "ages": [
+      30,
+      36
     ]
   },
   {
@@ -46,32 +69,53 @@
       {
         "label": "自費達文西，三週回到工作",
         "result": "傷口小、恢復快，帳單也很快。",
-        "effects": { "medical": 150000, "health": -10 }
+        "effects": {
+          "medical": 150000,
+          "health": -10
+        }
       },
       {
         "label": "健保傳統手術，休養 6 個月",
         "result": "自費只要 3 萬，但半年沒有薪水。",
-        "effects": { "medical": 30000, "lostMonths": 6, "health": -20 }
+        "effects": {
+          "medical": 30000,
+          "lostMonths": 6,
+          "health": -20
+        }
       }
+    ],
+    "ages": [
+      33,
+      44
     ]
   },
   {
     "id": "crash",
     "age": 45,
     "title": "市場大崩盤",
-    "text": "全球股市重挫三成，新聞天天在喊崩盤，你的投資部位一片綠。",
+    "text": "全球股市一年跌掉四成，像 2008 年金融海嘯，新聞天天在喊崩盤，你的投資部位一片綠。",
     "huananPick": 1,
     "options": [
       {
         "label": "恐慌停損，全部賣掉",
         "result": "終於睡得著了。三年後才敢再回來，剛好錯過反彈。",
-        "effects": { "sellAll": true, "pauseYears": 3, "happiness": 3 }
+        "effects": {
+          "sellAll": true,
+          "pauseYears": 3,
+          "happiness": 3
+        }
       },
       {
         "label": "咬牙續扣，一股都不賣",
         "result": "每天都很煎熬，但扣款日照樣買進。",
-        "effects": { "happiness": -8 }
+        "effects": {
+          "happiness": -8
+        }
       }
+    ],
+    "ages": [
+      40,
+      50
     ]
   },
   {
@@ -83,13 +127,30 @@
       {
         "label": "請外籍看護，每月自付 2.5 萬",
         "result": "工作保住了，每個月多一筆固定支出，連續 6 年。",
-        "effects": { "recurring": { "monthly": 25000, "years": 6, "label": "外籍看護" }, "happiness": -5 }
+        "effects": {
+          "recurring": {
+            "monthly": 25000,
+            "years": 6,
+            "label": "外籍看護"
+          },
+          "happiness": -5
+        }
       },
       {
         "label": "改兼職自己顧，薪水剩六成",
         "result": "陪在爸爸身邊，但收入少了一大截，連續 6 年。",
-        "effects": { "incomeCut": { "factor": 0.6, "years": 6 }, "happiness": -12 }
+        "effects": {
+          "incomeCut": {
+            "factor": 0.6,
+            "years": 6
+          },
+          "happiness": -12
+        }
       }
+    ],
+    "ages": [
+      48,
+      58
     ]
   }
 ]
