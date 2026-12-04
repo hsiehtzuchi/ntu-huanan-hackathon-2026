@@ -106,6 +106,8 @@ export function resolveStrategy(key, persona, assumptions) {
     cashCap: assumptions.rates[`${s.cashRate}Cap`] || 0,
     overRate: assumptions.rates[`${s.cashRate}Over`] ?? assumptions.rates[s.cashRate],
     autoInvest: s.autoInvest || 0,
+    // 欠錢時的利率：原本的你是卡費週轉，華南配置轉成信貸
+    debtRate: assumptions.rates[s.debtRate || "debt"],
     emergencyMonths: s.emergencyMonths || 0,
     insured: !!s.insured,
     holding: s.holding === "persona" ? persona.holding : s.holding,
@@ -243,7 +245,7 @@ function growYear(s, strategy, A, m, z, notes) {
     const pct = Math.round(Math.abs(r) * 100);
     notes.push(r > 0 ? `台股多頭，投資部位上漲 ${pct}%` : `股市重挫，投資部位下跌 ${pct}%`);
   }
-  s.debt *= 1 + (A.rates.debt - A.inflation);
+  s.debt *= 1 + ((strategy.debtRate ?? A.rates.debt) - A.inflation);
   if (s.mortgage) {
     const interest = s.mortgage.balance * A.house.mortgageRate;
     s.mortgage.balance -= 12 * s.mortgage.payment - interest;
@@ -332,6 +334,8 @@ export function simulateYear(state, strategy, year, choiceIndex, data) {
     if (card.huananNote && strategy.autoDiscipline && card.huananPick != null) notes.push(card.huananNote);
     const opt = card.options[idx];
     pending.push(applyEffects(s, card.effects, ctx), applyEffects(s, opt.effects, ctx));
+    // 華南配置的額外動作（股災時定期不定額加碼），只花預備金以外的閒錢
+    if (strategy.autoDiscipline && card.huananEffects) pending.push(applyEffects(s, card.huananEffects, ctx));
     s.choices.push({ age: s.age, cardId: card.id, title: card.title, label: opt.label });
     kind = "card";
     text = `${card.title}：${opt.label}。${opt.result}`;
