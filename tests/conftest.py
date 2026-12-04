@@ -1,4 +1,20 @@
+import os
+from pathlib import Path
+
 import pytest
+
+# main 同時放著舊的防詐專案，它的測試要另外裝 PIL / numpy / pandas、會開 Chrome，跑一次要三分鐘。
+# 平常只跑《財務平行宇宙》的測試；要跑舊專案的設 OLD_TESTS=1。
+HERE = Path(__file__).parent
+KEEP = {"test_server.py", "test_story.py"}
+
+
+def pytest_ignore_collect(collection_path, config):
+    if os.environ.get("OLD_TESTS") == "1" or collection_path.parent != HERE:
+        return None
+    if collection_path.is_dir() or (collection_path.name.startswith("test_") and collection_path.name not in KEEP):
+        return True
+    return None
 
 
 @pytest.fixture(autouse=True, scope="session")
