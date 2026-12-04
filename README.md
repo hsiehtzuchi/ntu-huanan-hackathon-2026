@@ -1,60 +1,105 @@
-# 財務平行宇宙
+# 財務平行宇宙 Money Multiverse
 
-隊友 mtmatt、Hyper、lemonilemon 做的財務人生模擬器。
+> 同一套命運，兩種人生 —— 三分鐘預演四十年財務未來。
 
-2026 臺大×華南金融科技黑客松，賽道三 Open Finance × AI。財務人生模擬器：匯入（示範是模擬的）跨行帳戶建角，40 年人生快轉，5 張關鍵卡二選一，結算後用同一套命運、套用華南理財配置重開一次，紅線綠線疊在一起比。企劃見 `docs/企劃書.md`，工程合約見 `docs/SPEC.md`。
+**線上試玩：<https://lifesim.hyper.tw>**
 
-## 怎麼跑
+《財務平行宇宙》是一款財務人生模擬器。玩家用跨行帳戶資料建立角色，從二十出頭快轉到 65 歲，途中面對投資、買房、結婚、股災、詐騙等關鍵抉擇。結算後，系統會用**完全相同的命運與選擇**、只換上華南銀行的理財配置，再跑一次人生，把兩條資產曲線疊在一起比較。
 
+2026 臺大 × 華南金融科技黑客松參賽作品，賽道三：**Open Finance × AI**。
+
+## 為什麼做這個
+
+華南 SnY 數位帳戶累積了大量年輕客群，但他們多半只有活存、尚未開始長期理財；對理專推銷有戒心，對防詐宣導也無感。抽象的「複利」「風險」很難說服人，所以我們不講道理，而是讓玩家**親眼看見另一個自己**：同一個人、同一場人生，只差在有沒有提早配置，四十年後的差距一目了然。
+
+## 遊戲流程
+
+1. **建角**：選擇預設人設或自訂角色；也可以模擬 Open Finance 匯入跨行帳戶，把存款、投資轉成角色狀態，並自動標出「緊急預備金不足」「閒置現金被通膨侵蝕」等財務 debuff。
+2. **人生快轉**：每年一步，逐行記錄台灣在地的日常事件，資產折線圖即時更新；速度可調。
+3. **關鍵抉擇**：每局約 5 張關鍵卡，例如投資啟蒙、居住抉擇、飆股群組、市場大崩盤、長照來敲門。做決定前可以先收起卡片，看清楚目前的財務狀況。
+4. **結算**：顯示 65 歲資產、退休缺口、評級與成就，並由 AI 撰寫一份人生財務診斷書。
+5. **平行宇宙**：同一條 timeline、同樣的選擇，套用華南配置（SnY 數位帳戶、定期定額、緊急預備金、醫療保障）重跑。紅線是原本的你，綠線是平行宇宙的你，並以蒙地卡羅模擬 1,000 條隨機命運，呈現結果的分布範圍。
+
+## 設計原則：計算與敘事分離
+
+- **所有金額都由確定性引擎計算**（`web/engine.js`）：純函式，同一個 seed 一定得到同樣結果，全程在瀏覽器執行。所有金額都換算成今天的幣值（實質）。
+- **LLM 只負責寫字**：人設介紹、開局旁白、事件與卡片文案的在地化改寫、結算診斷書。送進提示詞的數字都已由引擎算好，並經過 `life/story.py` 的欄位白名單；提示詞也禁止模型自行計算、推薦個股或保證報酬。
+- **離線可用**：LLM 回應會快取在 `cache/llm/`；沒有快取時改用 `web/data/fallback.json` 的本地文案，畫面不會等待模型。
+- **假設透明**：利率、通膨、房價、保險、退休目標等參數集中在 `web/data/assumptions.json`，並在 `sources` 欄位註明出處；原始統計資料（主計總處、內政部、證交所）放在 `data/stats/`。
+
+## 快速開始
+
+需求：Python 3.10 以上。只用標準函式庫，不需要安裝套件。
+
+```sh
+LIFE_OFFLINE=1 python3 server.py   # 不呼叫 LLM，使用快取或本地文案
+# 開啟 http://127.0.0.1:8790/
 ```
-python3 server.py                  # 開 http://127.0.0.1:8790/ ，旁白和診斷書由 Bedrock 寫
-LIFE_OFFLINE=1 python3 server.py   # 斷網：只讀 cache/llm 的快取，沒有就用 web/data/fallback.json
-node --test tests/                 # 引擎測試
-uv run --no-project --with pytest python -m pytest -q tests   # 後端測試
-node tools/sweep.mjs               # 每個人設、seed、選項組合的兩個宇宙結果，調數字用
-open deck/index.html               # 5 頁簡報，方向鍵換頁
+
+要讓 LLM 即時生成文案，需要可以存取 Amazon Bedrock 的 AWS 憑證（依 AWS 預設順序讀取：環境變數 → `~/.aws` → EC2 IAM role）：
+
+```sh
+python3 server.py
 ```
 
-網址參數：`?seed=1` 固定命運（彩排用），`?persona=A|B|C` 直接選人設，`?speed=30` 每年幾毫秒，`?autoplay=1` 卡片自動選第一個、自動按重開。
+### 環境變數
 
-台上用的命運（卡片都選第一個；差距都挑接近 1,000 條命運的中位數，不是挑最好看的）：
-- `?persona=A&seed=2289`：5 張卡（投資啟蒙 26、結婚 30、飆股群組 38、黑天鵝 43、股災 45 歲）。原本 C 級，華南配置 B 級（65 歲離退休目標還差 65 萬），65 歲可動用資產多 698 萬；1,000 條命運裡華南配置 100% 比較好，中位數多 740 萬。
-- `?persona=B&seed=2415`：第一輪 35 歲現金流斷裂（投資啟蒙 25、飆股群組 30、居住 32、黑天鵝 34 歲），華南配置 53 歲達標（S 級），多 553 萬；1,000 條命運 99.5% 比較好，中位數多 528 萬。
-- 卡片和觸發年紀都跟著 seed 走；改了 `web/data/` 之後要重跑確認。
+| 變數 | 預設值 | 說明 |
+| --- | --- | --- |
+| `LIFE_HOST` / `LIFE_PORT` | `127.0.0.1` / `8790` | 伺服器監聽位址 |
+| `LIFE_OFFLINE` | 未設定 | 設為 `1` 時不呼叫 Bedrock |
+| `LIFE_MODEL` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Bedrock 模型 ID |
+| `LIFE_AWS_REGION` | `us-west-2` | Bedrock 區域 |
 
-## 計算與敘事分離
+### 網址參數
 
-- 錢全部由 `web/engine.js` 算：純函式、同 seed 同結果，在瀏覽器裡跑，不連網。金額都換算成今天的錢（實質）。
-- LLM 只寫字：首頁預設人設的身分和介紹、開局旁白、日常事件和關鍵卡的文案（依人設改寫，數字照原文）、結算診斷書。首頁 A、B 的數字每次開頁在原本附近隨機抽；網址有 `?seed=` 時照 `personas.json` 的原數字，上台的命運才對得上。送去的數字都是引擎算好的，提示詞要求不能自己算、不推薦個股、不保證報酬。回應存在 `cache/llm/`，彩排過的劇情現場秒回。Bedrock 要想十幾秒，畫面先放本地文案，寫好再換。
-- Bedrock 憑證照 AWS 預設順序找（環境變數 → `~/.aws` → EC2 的 IAM role），金鑰不在 repo；環境裡沒設任何憑證、本機又有 `~/.aws` 的 `hackathon` profile 時自動用它。每次叫之前排 `/tmp/hackathon_bedrock_slot.lock` 的全機節流，這台機器每 2 秒最多一次（全隊額度每秒 1 次）。
-- Open Finance 匯入畫面是模擬資料，畫面上有標「模擬整合多行資產」。對照開放銀行三個階段：第一階段公開利率（SnY）、第二階段跨行帳戶（模擬匯入）、第三階段交易（結算按鈕，模擬串接）。
-
-## 檔案
-
-| 檔案 | 做什麼 |
+| 參數 | 說明 |
 | --- | --- |
-| `web/engine.js` | 確定性財務引擎：timeline、simulateYear、runLife、評級、debuff |
-| `web/app.js`、`web/plot.js`、`web/index.html`、`web/style.css` | 單頁 App 和 SVG 折線圖 |
-| `web/data/assumptions.json` | 利率、通膨、房價、保險、退休目標的假設；標「假設」的上台前要確認 |
-| `web/data/personas.json`、`cards.json`、`events.json`、`fallback.json` | 人設、8 張關鍵卡（每局抽最多 7 張）、日常事件、斷網文案 |
-| `server.py`、`life/story.py`、`life/bedrock.py` | 靜態檔、`/api/narration`、`/api/diagnosis`、`/api/events`、`/api/cards`、`/api/personas`、快取、叫 Bedrock |
-| `Dockerfile`、`deploy/deploy.sh` | 部署到 us-west-2 的 EC2，見下面「部署」 |
-| `deck/index.html`、`docs/講稿.md`、`docs/QA.md` | 簡報、3 分鐘講稿、評審 QA（【待填】的數字彩排後補） |
+| `?persona=A` | 直接選擇人設（`A`–`E`） |
+| `?seed=1` | 固定命運，方便重現同一局 |
+| `?speed=30` | 每年推進的毫秒數 |
+| `?autoplay=1` | 關鍵卡自動選第一個選項，結算後自動進入平行宇宙 |
 
-## 要確認的假設
+例如 `?persona=A&seed=2289&autoplay=1&speed=30` 會自動跑完一整輪。
 
-- SnY 2.3% 照華南現行活動（只算 10 萬以內、每月要完成任務、活動到 115/12/31），上台前到官網確認；醫療險每月 1,500 元理賠八成、勞保勞退每月 2 萬（對照勞保公式約 2.1 萬）是示範假設。
-- 房價 600 萬、房貸 2.309%（內政部 115Q2）30 年、頭期不夠跟爸媽無息借，月付當成實質固定金額（偏保守）。
-- 每個數字的出處列在 `web/data/assumptions.json` 的 `sources`，原始統計在 `data/stats/`（主計總處、內政部、證交所）。
+## 專案結構
+
+| 路徑 | 說明 |
+| --- | --- |
+| `web/engine.js` | 確定性財務引擎：timeline、逐年模擬、評級、debuff |
+| `web/app.js`、`web/plot.js`、`web/index.html`、`web/style.css` | 單頁前端與 SVG 折線圖（純 HTML / CSS / ES module，無 build step） |
+| `web/data/` | 假設參數、人設、關鍵卡、日常事件、離線文案 |
+| `server.py` | 靜態檔伺服器與 API：`/api/narration`、`/api/diagnosis`、`/api/events`、`/api/cards`、`/api/personas` |
+| `life/story.py`、`life/bedrock.py` | 提示詞組裝、欄位白名單、快取、Bedrock 呼叫與節流 |
+| `data/stats/` | 原始公開統計資料 |
+| `tests/` | 引擎與後端測試 |
+| `tools/sweep.mjs` | 批次比較各人設、seed、選項組合下兩個宇宙的結果，用來校準數字 |
+| `docs/` | 企劃書、實作規格、研究筆記、講稿與評審 QA |
+| `deck/index.html` | 簡報（瀏覽器開啟，方向鍵換頁） |
+| `Dockerfile`、`deploy/deploy.sh` | 容器化與 AWS EC2 部署 |
+
+## 測試
+
+```sh
+node --test tests/                                            # 引擎
+uv run --no-project --with pytest python -m pytest -q tests   # 後端
+node tools/sweep.mjs                                          # 兩個宇宙的結果分布
+```
+
+測試不會呼叫 Bedrock。
 
 ## 部署
 
-```
+```sh
 ./deploy/deploy.sh
 ```
 
-對外動作，跑之前先跟大家說。需要 docker、`aws` 指令和有效的 AWS 憑證。第一次跑會建 ECR、IAM role、security group，開一台 t3.small（Amazon Linux 2023）；之後再跑只會推新的映像檔，用 SSM 重開容器。最後印出網址，對外只開 80 埠。
+需要 Docker、AWS CLI 與有效的 AWS 憑證。第一次執行會建立 ECR、IAM role、security group，並啟動一台 t3.small（Amazon Linux 2023）；之後再執行只會推送新映像檔，並透過 SSM 重啟容器。EC2 以 IAM role 呼叫 Bedrock，機器上不存放金鑰；映像檔內含 `cache/llm`，排練過的劇情可以直接秒回。對外只開放 80 埠。
 
-- 機器用 IAM role `life-sim-ec2` 叫 Bedrock，上面不放金鑰，所以不會因為 Workshop Studio 的憑證過期而斷掉。
-- 映像檔裡有 `cache/llm`，彩排過的劇情在 EC2 上也秒回。
-- 要進機器看 log：`aws ssm start-session --target <instance id>`，再 `sudo docker logs life-sim`。
+## 免責聲明
+
+本專案為黑客松原型，不構成任何投資建議。Open Finance 匯入畫面使用模擬資料，並非真實串接華南銀行或其他金融機構。利率、房價、保險等數字均為示範假設，實際條件請以各金融機構公告為準。
+
+## 團隊
+
+mtmatt、Hyper Hu、lemonilemon、hsiehtzuchi

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-# 只跑《財務平行宇宙》的測試（12/04 防詐網站從這個 repo 拿掉了）。
+# 只收這個目錄下列在 KEEP 的後端測試。
 HERE = Path(__file__).parent
 KEEP = {"test_server.py", "test_story.py"}
 
